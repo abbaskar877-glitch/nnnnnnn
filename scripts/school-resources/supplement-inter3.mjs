@@ -1,0 +1,408 @@
+const p = (en, ar) => ({ en, ar });
+const qa = (qEn, qAr, aEn, aAr, noteAr = "") =>
+  noteAr ? { qEn, qAr, aEn, aAr, noteAr } : { qEn, qAr, aEn, aAr };
+const exItem = (promptEn, answerEn, ar) => ({ promptEn, answerEn, ar });
+
+export const inter3Extra = {
+  essays: [
+    {
+      id: "essay-i3-u4",
+      unitNumber: 4,
+      lessonId: "i3-u4-l2",
+      titleAr: "إنشاء الوحدة 4: اكتب عن حياتك (Write About Your Life)",
+      titleEn: "Write about your life",
+      teacherCredit: "الإنشاء الوزاري المعتمد للوحدة الرابعة — الثالث متوسط",
+      paragraphs: [
+        p(
+          "My name is Mustafa and I am Iraqi. I was born in Baghdad in 2011 and I still live there with my parents and two brothers. When I was young, I used to ride my bike in the garden and play football with my friends after school.",
+          "اسمي مصطفى وأنا عراقي. ولدت في بغداد عام 2011 وما زلت أعيش هناك مع والديَّ وأخويَّ. عندما كنت صغيراً، اعتدت ركوب الدراجة في الحديقة ولعب كرة القدم مع أصدقائي بعد المدرسة."
+        ),
+        p(
+          "Now I am in the third intermediate class. My favourite subjects are English, Biology, and Maths. In my spare time, I enjoy reading stories and swimming. When I leave school, I hope to go to university and become a successful doctor to help people in Iraq.",
+          "والآن أنا في الصف الثالث متوسط. موادي المفضلة هي الإنجليزية والأحياء والرياضيات. وفي وقت فراغي أستمتع بقراءة القصص والسباحة. وعندما أنهي المدرسة، آمل أن أدخل الجامعة وأصبح طبيباً ناجحاً لأساعد الناس في العراق."
+        ),
+      ],
+      tipsAr: [
+        "اكتب بتسلسل زمني واضح: الطفولة (Past)، الحاضر (Present)، والطموح المستقبلي (Future).",
+      ],
+    },
+  ],
+  passagesAndStories: [
+    {
+      id: "ps-i3-hobby",
+      kind: "passage",
+      unitNumber: 2,
+      lessonId: "i3-u2-l4",
+      titleAr: "قطعة ما هي هوايتك؟ (What Is Your Hobby?)",
+      titleEn: "What Is Your Hobby?",
+      teacherCredit: "قطعة الوحدة الثانية كاملة + 20 سؤالاً وجواباً وزارياً للثالث متوسط",
+      paragraphs: [
+        p(
+          "A hobby is something you do in your spare time for enjoyment and relaxation rather than to earn money, though sometimes a hobby can turn into a job! Hobbies include collecting stamps or coins, making beautiful things like jewellery from shells, wood, or colourful glass beads, and enjoying outdoor activities.",
+          "الهواية هي شيء تمارسه في وقت فراغك للاستمتاع والاسترخاء وليس لكسب المال، مع أن الهواية قد تتحول أحياناً إلى مهنة! وتشمل الهوايات جمع الطوابع أو العملات، وصنع أشياء جميلة كالحلي من الأصداف أو الخشب أو الخرز الزجاجي الملون، والأنشطة الخارجية."
+        ),
+        p(
+          "If you live near the river, you may enjoy swimming or fishing. In the evening, people love watching films, reading interesting books, or blanket weaving! Traditional Iraqi blanket weaving is very popular—weavers use wool, felt, silk, or mohair on a wooden loom to create wonderful patterns.",
+          "وإذا كنت تسكن قرب النهر فقد تستمتع بالسباحة أو صيد السمك. وفي المساء يحب الناس مشاهدة الأفلام أو القراءة أو نسج البطانيات! ويعد نسج البطانيات التقليدي في العراق شائعاً جداً، حيث يستخدم النساجون الصوف أو اللباد أو الحرير أو الموهير على نول خشبي لإبداع نقوش رائعة."
+        ),
+      ],
+      bookletQAs: [
+        qa("What is a hobby?", "ما هي الهواية؟", "Something you do in your spare time for enjoyment and relaxation.", "نشاط تمارسه في وقت فراغك للمتعة والاسترخاء."),
+        qa("What can a hobby include?", "ماذا قد تشمل الهواية؟", "Collecting things, doing something creative/artistic, or playing sports.", "جمع الأشياء، الأعمال الإبداعية، أو ممارسة الرياضة."),
+        qa("How can anyone enter competitions and compete in Asian sports?", "كيف تفيد السباحة والصيد قرب النهر؟", "Swimming, fishing, and boating are fun if you live near water.", "السباحة وصيد السمك ممتعان قرب الماء."),
+        qa("What does blanket weaving use to create patterns?", "ماذا يُستخدم في نسج البطانيات؟", "Wool, felt, silk, or mohair on a loom.", "الصوف واللباد والحرير والموهير على النول."),
+        qa("Do you need much money to make jewellery?", "هل يتطلب صنع الحلي أموالاً كثيرة؟", "No, you can use inexpensive materials like shells, glass beads, and silver thread.", "لا، يمكن استخدام الأصداف والخرز."),
+        qa("Can a hobby turn into a job?", "هل يمكن للهواية أن تصبح عملاً؟", "Yes, sometimes a hobby can turn into a rewarding job.", "نعم، أحياناً تتحول لمهنة."),
+        qa("How do most people enjoy fishing?", "كيف يستمتع معظم الناس بالصيد؟", "Sitting calmly by a river or lake with simple equipment.", "بالجلوس بهدوء قرب النهر أو البحيرة."),
+        qa("Is blanket weaving still practised in many Iraqi homes?", "هل ما زال نسج البطانيات ممارساً في العراق؟", "Yes, it is still popular and creates lovely blankets.", "نعم، ما زال شائعاً."),
+        qa("Why is reading a good spare-time hobby?", "لماذا القراءة هواية جيدة؟", "It relaxes you and teaches new vocabulary and ideas.", "تريح الذهن وتكسبك المعرفة."),
+        qa("True or False: You do a hobby to earn your main salary.", "صح أم خطأ: نمارس الهواية لكسب الراتب الرئيسي.", "False. For enjoyment and relaxation.", "خطأ. للمتعة والاسترخاء."),
+        qa("True or False: Blanket weavers only use plastic.", "صح أم خطأ: يستخدم النساجون البلاستيك فقط.", "False. They use wool, felt, silk, or mohair.", "خطأ. الصوف والحرير واللباد والموهير."),
+        qa("True or False: Jewellery can be made from silver, glass beads, and shells.", "صح أم خطأ: يمكن صنع الحلي من الخرز والأصداف.", "True.", "صح."),
+        qa("True or False: Swimming needs a lot of expensive equipment.", "صح أم خطأ: تحتاج السباحة لمعدات غالية جداً.", "False.", "خطأ."),
+        qa("Complete: We use ........ to express preferences: 'I'd love to... / I'd rather...'.", "أكمل صيغة التفضيل.", "would love / would rather + base verb (with/without to).", "I'd love to + مصدر / I'd rather + مصدر."),
+        qa("Complete: I dislike ........ (wake) up early.", "أكمل قاعدة أفعال الرغبة.", "waking.", "waking (-ing)."),
+        qa("Complete: How about ........ (go) to the cinema tonight?", "أكمل الاقتراح.", "going.", "going."),
+        qa("Complete: Let's ........ (watch) a comedy film.", "أكمل الاقتراح.", "watch.", "watch."),
+        qa("Translate 'loom' and 'silk'.", "ترجم loom و silk.", "نول النسيج و الحرير.", "نول النسيج والحرير."),
+        qa("What is a 'spare time' synonym?", "ما مرادف spare time؟", "Free time / leisure time.", "وقت الفراغ."),
+        qa("Give two benefits of having a hobby.", "اذكر فائدتين لامتلاك هواية.", "Reduces stress and develops useful life skills.", "تخفف التوتر وتنمي المهارات."),
+      ],
+    },
+    {
+      id: "ps-i3-marshes",
+      kind: "passage",
+      unitNumber: 4,
+      lessonId: "i3-u4-l1",
+      titleAr: "قطعة الحياة في الأهوار — عرب الأهوار (Life on the Marshes)",
+      titleEn: "Life on the Marshes (The Marsh Arabs)",
+      teacherCredit: "القطعة الوزارية المقررة — الوحدة الرابعة + 20 سؤالاً وجواباً",
+      paragraphs: [
+        p(
+          "Way of life: Marsh Arabs can still be found living a traditional life in the marshlands in the south-east of Iraq. They raise domestic buffalo, and some sheep and cattle are also kept. Crops such as rice, wheat, and barley are grown by the Marsh Arabs. Most Marsh Arabs live in arched houses which they build from reeds. Their houses are usually about three metres wide and about six metres long. They are less than three metres high. Houses are built at the waterside or on artificial reed islands. Houses have entrances at both ends. One part of the house is for the family and the other half is for their animals. Guest houses are built separately. Traditional boats (mashhoof and tarrada) are used as transport.",
+          "أسلوب الحياة: لا يزال عرب الأهوار يعيشون حياة تقليدية في أهوار جنوب شرق العراق؛ فيربون الجاموس المحلي وبعض الأغنام والأبقار، ويزرعون الأرز والقمح والشعير. ويعيش معظمهم في بيوت مقوّسة يبنونها من القصب (المضيف والكوخ)، يبلغ عرضها نحو 3 أمتار وطولها نحو 6 أمتار وارتفاعها أقل من 3 أمتار، وتُبنى على ضفاف الماء أو على جزر قصب صناعية، ولها مدخلان: قسم للعائلة والآخر للحيوانات، بينما يُبنى بيت الضيافة منفصلاً، وتُستخدم القوارب التقليدية (المشحوف والطرادة) للنقل."
+        ),
+        p(
+          "Wildlife & Changes: Forty species of birds can be found in the marshlands! The marshes were once home to millions of birds and the stopover for millions of other migratory birds, including flamingos, pelicans, and herons as they travelled from Siberia to Africa. In the 1990s, draining the marshes caused a huge change in the ecosystem; however, some of the marshes have recently been restored after flooding the area.",
+          "الحياة البرية والتغيرات: يمكن العثور على 40 نوعاً من الطيور في الأهوار، التي كانت موطناً لملايين الطيور ومحطة استراحة للطيور المهاجرة كالنحام والبجع ومالك الحزين في رحلتها من سيبيريا إلى إفريقيا. وفي التسعينيات تسبب تجفيف الأهوار بتغيير ضخم في النظام البيئي، غير أن بعضها قد استُعيد حديثاً بعد إعادة غمر المنطقة بالمياه."
+        ),
+      ],
+      bookletQAs: [
+        qa("Where can Marsh Arabs be found?", "أين يتواجد عرب الأهوار؟", "In the marshlands in the south-east of Iraq.", "في الأهوار جنوب شرق العراق."),
+        qa("What animals do Marsh Arabs raise?", "ما الحيوانات التي يربيها عرب الأهوار؟", "Domestic buffalo, sheep, and cattle.", "الجاموس والأغنام والأبقار."),
+        qa("What crops are grown by the Marsh Arabs?", "ما المحاصيل التي يزرعها عرب الأهوار؟", "Rice, wheat, and barley.", "الأرز والقمح والشعير."),
+        qa("What kind of houses do Marsh Arabs live in?", "ما نوع البيوت التي يسكنونها؟", "Arched houses built from reeds.", "بيوت مقوسة مبنية من القصب."),
+        qa("How big are Marsh Arab houses?", "ما أبعاد بيوت القصب عادة؟", "About 3 metres wide, 6 metres long, and less than 3 metres high.", "عرض 3م وطول 6م وارتفاع أقل من 3م."),
+        qa("Why do houses have two entrances / two halves?", "لماذا لها قسمان ومدخلان؟", "One part is for the family and the other half is for their animals.", "قسم للعائلة وقسم للحيوانات."),
+        qa("What is used as transport in the marshes?", "ما وسائل النقل المستخدمة في الأهوار؟", "Traditional boats (mashhoof and tarrada).", "القوارب التقليدية (المشحوف والطرادة)."),
+        qa("How many species of birds can be found in the marshlands?", "كم نوعاً من الطيور يمكن إيجادها في الأهوار؟", "Forty species of birds.", "أربعون نوعاً من الطيور."),
+        qa("Which birds stop over in the marshes from Siberia to Africa?", "ما الطيور التي تمر بالأهوار قادمة من سيبيريا لإفريقيا؟", "Flamingos, pelicans, and herons.", "النحام والبجع ومالك الحزين."),
+        qa("What happened to the marshes in the 1990s?", "ماذا حدث للأهوار في التسعينيات؟", "Draining the marshes caused a significant change in the ecosystem.", "تسبب التجفيف بتغيير خطير في النظام البيئي."),
+        qa("What happened recently to the marshes?", "ماذا حدث للأهوار حديثاً؟", "Some of the marshes have been restored after flooding the area.", "تمت استعادة بعضها بعد إعادة الغمر بالمياه."),
+        qa("True or False: Marsh Arabs build their houses from bricks and cement.", "صح أم خطأ: يبني عرب الأهوار بيوتهم من الطابوق والإسمنت.", "False. From reeds.", "خطأ. من القصب."),
+        qa("True or False: Guest houses are built separately.", "صح أم خطأ: تُبنى بيوت الضيافة (المضيف) بشكل منفصل.", "True.", "صح."),
+        qa("True or False: Cars are the main transport inside the water marshes.", "صح أم خطأ: السيارات هي وسيلة النقل الرئيسية داخل المياه.", "False. Traditional boats (mashhoof and tarrada).", "خطأ. المشحوف والطرادة."),
+        qa("True or False: Flamingos are a species of fish.", "صح أم خطأ: النحام نوع من الأسماك.", "False. They are birds.", "خطأ. طيور."),
+        qa("Complete: Crops such as ........, wheat, and barley are grown.", "أكمل: تُزرع محاصيل مثل ........ والقمح والشعير.", "rice.", "الأرز."),
+        qa("Complete: Houses are built at the waterside or on artificial ........ islands.", "أكمل: على جزر ........ صناعية.", "reed.", "قصب."),
+        qa("Why must we protect the Iraqi Marshes?", "لماذا تجب حماية الأهوار العراقية؟", "They are a UNESCO World Heritage site and vital for birds and wildlife.", "لأنها تراث عالمي وموئل مهم للطيور والحياة البرية."),
+        qa("What passive verb is used: 'Rice and barley ........ (grow) by Marsh Arabs'?", "أكمل المبني للمجهول.", "are grown.", "are grown."),
+        qa("Translate 'marshlands' and 'migratory birds'.", "ترجم marshlands و migratory birds.", "الأهوار و الطيور المهاجرة.", "الأهوار والطيور المهاجرة."),
+      ],
+    },
+    {
+      id: "ps-i3-morning-news",
+      kind: "passage",
+      unitNumber: 5,
+      lessonId: "i3-u5-l1",
+      titleAr: "قطعة جريدة الصباح العراقية (Iraqi Morning News)",
+      titleEn: "Iraqi Morning News — Minister, Sport City & Boy Saves Child",
+      teacherCredit: "القطعة الوزارية المقررة — الوحدة الخامسة + 20 سؤالاً وجواباً",
+      paragraphs: [
+        p(
+          "1) Minister of Education in London: Yesterday, the Iraqi Minister of Education arrived in London for the International Education Conference at the Park Lane Hotel. The focus of the meetings was educational development programmes between countries; the minister also suggested opening English schools in Iraq to develop English language learning, and the British Minister welcomed him warmly at the airport.",
+          "1) وزير التربية في لندن: وصل وزير التربية العراقي أمس إلى لندن للمشاركة في مؤتمر التعليم الدولي في فندق بارك لين، وركزت الاجتماعات على برامج التطوير التربوي بين البلدين، واقترح الوزير فتح مدارس إنجليزية في العراق لتطوير تعليم اللغة الإنجليزية."
+        ),
+        p(
+          "2) Minister at Opening Ceremony: The Minister of Sports opened a new sports city in Basra yesterday. The new city cost 1 billion IQD and took three years to build! Many people were waiting when the Minister arrived at 10 a.m., and he spoke to youth and community representatives before opening the city at 11 a.m.\n3) Boy Saves Child: A 10-year-old boy from the UK, John Smith, was called a hero yesterday after saving a 5-year-old girl, Salma, from a dangerous dog in Baghdad!",
+          "2) افتتاح المدينة الرياضية في البصرة: افتتح وزير الرياضة مدينة رياضية جديدة في البصرة كلفت مليار دينار واستغرق بناؤها ثلاث سنوات، ووصل الساعة 10 صباحاً وافتتحها في 11 صباحاً.\n3) فتى ينقذ طفلة: وُصف جون سميث (10 سنوات) بالبطل لإنقاذه الطفلة سلمى (5 سنوات) من كلب خطر في بغداد عندما ركل الكرة على الكلب ثم سحبها بأمان!"
+        ),
+      ],
+      bookletQAs: [
+        qa("Where did the Iraqi Minister of Education arrive and when?", "أين وصل وزير التربية العراقي ومتى؟", "In London, yesterday.", "إلى لندن أمس."),
+        qa("What was the focus of the meetings in London?", "ما محور الاجتماعات في لندن؟", "To discuss educational development programmes between countries.", "مناقشة برامج التطوير التربوي."),
+        qa("What was the minister's suggestion?", "ما اقتراح الوزير العراقي؟", "Opening English schools in Iraq to develop English language learning.", "فتح مدارس إنجليزية في العراق لتطوير اللغة الإنجليزية."),
+        qa("Who welcomed the Iraqi minister at the airport?", "من استقبل الوزير العراقي في المطار؟", "The British Minister of Education.", "وزير التعليم البريطاني."),
+        qa("What did the Sports Minister open in Basra?", "ماذا افتتح وزير الرياضة في البصرة؟", "A new sports city.", "مدينة رياضية جديدة."),
+        qa("How much did the sports city cost?", "كم كلفت المدينة الرياضية؟", "One billion Iraqi Dinars (1 billion IQD).", "مليار دينار عراقي."),
+        qa("How long did the sports city take to build?", "كم استغرق بناء المدينة الرياضية؟", "Three years.", "ثلاث سنوات."),
+        qa("When did the Sports Minister arrive and open the city?", "متى وصل الوزير ومتى افتتح المدينة؟", "Arrived at 10 a.m. and opened it at 11 a.m.", "وصل الساعة 10 وافتتحها الساعة 11 صباحاً."),
+        qa("Why was the boy from the UK called a hero?", "لماذا وُصف الفتى البريطاني بالبطل؟", "He saved a young girl (Salma) from a dangerous dog.", "لأنه أنقذ طفلة صغيرة من كلب خطر."),
+        qa("What was Salma doing at the start of the story?", "ماذا كانت تفعل سلمى في البداية؟", "Playing with a ball while her mother watched nearby.", "تلعب بالكرة قرب والدتها."),
+        qa("What did the dog do first?", "ماذا فعل الكلب أولاً؟", "It ran up to Salma, barked at her, and knocked her down.", "ركض نحو سلمى ونبح وأسقطها أرضاً."),
+        qa("What was John Smith doing nearby?", "ماذا كان جون يفعل قرب المكان؟", "Playing football nearby.", "يلعب كرة القدم بالجوار."),
+        qa("What did John do to stop the dog?", "ماذا فعل جون لإبعاد الكلب؟", "He kicked the football at the dog and pulled Salma away safely.", "ركل الكرة بقوة نحو الكلب."),
+        qa("True or False: The Sports City opened in Erbil.", "صح أم خطأ: افتُتحت المدينة الرياضية في أربيل.", "False. In Basra.", "خطأ. في البصرة."),
+        qa("True or False: Salma was 15 years old.", "صح أم خطأ: كان عمر سلمى 15 سنة.", "False. Five years old.", "خطأ. 5 سنوات."),
+        qa("True or False: John Smith had lived in Iraq for one year with his parents.", "صح أم خطأ: أقام جون في العراق سنة واحدة مع والديه.", "True.", "صح."),
+        qa("True or False: The Park Lane Hotel hosted the conference in London.", "صح أم خطأ: استضاف فندق بارك لين المؤتمر.", "True.", "صح."),
+        qa("Complete grammar: Salma ........ (play) when the dog ........ (run) up.", "أكمل الماضي المستمر والبسيط.", "was playing / ran.", "was playing / ran."),
+        qa("Complete grammar: The minister arrived ........ 10 a.m.", "أكمل حرف الجر للوقت.", "at.", "at."),
+        qa("What makes news 'good news' in a newspaper?", "ما الذي يجعل الخبر جديراً بالنشر؟", "Important public events (sports city, conference) or brave acts (saving a child).", "المشاريع الوطنية والأعمال البطولية."),
+      ],
+    },
+    {
+      id: "ps-i3-salam-ahmed",
+      kind: "story",
+      unitNumber: 5,
+      lessonId: "i3-u5-l1",
+      titleAr: "قصة درس بليغ للجميع — سلام أحمد (Story Time: A Powerful Lesson for Everyone)",
+      titleEn: "Story Time: A Powerful Lesson for Everyone (Salam Ahmed)",
+      teacherCredit: "القصة الوزارية المقررة — الوحدة الخامسة + 20 سؤالاً وجواباً",
+      paragraphs: [
+        p(
+          "Every year, Al-Sabah newspaper makes a special offer to two young students from local schools to work as reporters during the summer holidays. This year, the lucky fifteen-year-old boy chosen is Salam Ahmed, who dreams of becoming a famous reporter! On Tuesday morning, the editor tells him a big new restaurant is opening in Baghdad, and Salam takes his notebook and camera.",
+          "في كل عام تقدم جريدة الصباح عرضاً خاصاً لطالبين شابين للعمل كمراسلين خلال العطلة الصيفية. وهذا العام كان الفتى المحظوظ البالغ خمسة عشر عاماً هو سلام أحمد الذي يحلم بأن يصبح صحفياً مشهوراً! في صباح الثلاثاء يخبره المحرر بافتتاح مطعم كبير جديد في بغداد، فيأخذ سلام دفتره وكاميرته."
+        ),
+        p(
+          "Inside the restaurant, Salam notices a young boy bringing his old father in a wheelchair for a treat. The old father is weak and drops food on his shirt and trousers while eating. Other customers watch in disgust, but the son looks at his father with love and respect! After eating, the son calmly takes his father to the washroom, wipes food from his clothes, combs his hair, and straightens his spectacles. As they leave, an old man calls out: 'Don't you think you have left something behind?' The son replies: 'No sir, I haven't.' The old man says: 'Yes, you have! You left a lesson for every son and hope for every father!' Salam writes his very first—and most applauded—report!",
+          "داخل المطعم، يلاحظ سلام شاباً يُدخل والده المسن على كرسي متحرك لإكرامه بالطعام. وكان الأب المسن ضعيفاً يسقط الطعام على ثيابه، فنظر الزبائن باشمئزاز، بينما نظر الابن لأبيه بحب واحترام! وبعد الطعام اصطحبه الابن بهدوء للمغسلة ومسح ملابسه ومشّط شعره وعدّل نظاراته. وعند خروجهما ناداه شيخٌ: «ألا تظن أنك تركت شيئاً خلفك؟» فأجاب: «لا سيدي.» فقال الشيخ: «بلى! تركت درساً لكل ابن وأملاً لكل أب!» فكتب سلام أول تقرير صحفي له ونال إعجاب الجميع!"
+        ),
+      ],
+      bookletQAs: [
+        qa("What special offer does Al-Sabah newspaper make every year?", "ما العرض الخاص الذي تقدمه جريدة الصباح كل عام؟", "Choosing two young students to work as reporters in summer.", "تقديم فرصة لطالبين للعمل كمراسلين في الصيف."),
+        qa("Who was the lucky boy this summer and how old was he?", "من هو الفتى المحظوظ وكم عمره؟", "Salam Ahmed; he was 15 years old.", "سلام أحمد وعمره 15 سنة."),
+        qa("What was Salam Ahmed's dream?", "ما حلم سلام أحمد؟", "To be a famous reporter.", "أن يصبح صحفياً مشهوراً."),
+        qa("What did the editor ask Salam to cover on Tuesday?", "ماذا طلب المحرر من سلام تغطيته يوم الثلاثاء؟", "A big new restaurant opening in Baghdad.", "افتتاح مطعم جديد كبير في بغداد."),
+        qa("What did Salam take with him?", "ماذا أخذ سلام معه؟", "His notebook and camera.", "دفتر ملاحظاته وكاميرته."),
+        qa("Which special thing attracted Salam's attention in the restaurant?", "ما المشهد الذي لفت انتباه سلام؟", "A young boy taking his old father in a wheelchair for a meal.", "شاب يصحب والده المسن على كرسي متحرك لتناول الطعام."),
+        qa("Why was the boy's father dropping food on his shirt and trousers?", "لماذا أسقط الأب الطعام على قميصه وبنطاله؟", "Because he was very old and weak.", "لأنه كان مسناً جداً وضعيفاً."),
+        qa("How did other customers look at the old man?", "كيف نظر الزبائن الآخرون للأب المسن؟", "In disgust.", "باشمئزاز."),
+        qa("How did the son look at his father?", "كيف نظر الابن إلى والده؟", "With love and respect.", "بحب واحترام."),
+        qa("What did the son do after his father finished eating?", "ماذا فعل الابن بعد انتهاء أبيه من الطعام؟", "He took him to the washroom, wiped his clothes, combed his hair, and straightened his spectacles.", "أخذه للمغسلة ونظف ثيابه ومشّط شعره وعدّل نظارته."),
+        qa("How did everyone feel when they left the washroom?", "ماذا فعل الناس في المطعم عند خروجهما؟", "The whole restaurant fell silent, admiring the son's love.", "ساد الصمت احتراماً وتقديراً لبر الابن."),
+        qa("What did the wise old man ask the son as he was leaving?", "ماذا سأل الرجل الحكيم الابن عند المغادرة؟", "'Don't you think you have left something behind?'", "«ألا تظن أنك تركت شيئاً خلفك؟»"),
+        qa("What lesson did the son leave behind according to the old man?", "ما الدرس الذي تركه الابن حسب كلام الشيخ؟", "'You left a lesson for every son and hope for every father!'", "«تركت درساً لكل ابن وأملاً لكل أب!»"),
+        qa("Did Salam stay to write his report?", "هل كتب سلام تقريره عن القصة؟", "Yes, he wrote a powerful report that everyone praised.", "نعم، كتب تقريراً بليغاً نال الثناء."),
+        qa("True or False: The son felt ashamed of his weak father.", "صح أم خطأ: شعر الابن بالخجل من والده الضعيف.", "False. He was proud and loving.", "خطأ. كان باراً ومحبّاً."),
+        qa("True or False: Salam ignored the boy and only photographed the restaurant food.", "صح أم خطأ: تجاهل سلام الابن وصور الطعام فقط.", "False. He watched carefully and wrote about the boy.", "خطأ."),
+        qa("True or False: The son forgot his wallet on the table.", "صح أم خطأ: نسي الابن محفظته على الطاولة.", "False. He left a moral lesson, not an object.", "خطأ. ترك درساً أخلاقياً."),
+        qa("Complete: The son's father was in a ........ .", "أكمل: كان والد الشاب على ........ .", "wheelchair.", "كرسي متحرك."),
+        qa("Complete: Straightened his ........ (glasses).", "أكمل: عدّل ........ (نظارته).", "spectacles.", "spectacles."),
+        qa("What is the moral of 'A Powerful Lesson for Everyone'?", "ما الحكمة من قصة سلام أحمد؟", "Honour, care for, and respect your parents in their old age just as they cared for you.", "برّ الوالدين ورعايتهما واحترامهما في الكبر."),
+      ],
+    },
+    {
+      id: "ps-i3-future-school",
+      kind: "passage",
+      unitNumber: 6,
+      lessonId: "i3-u6-l1",
+      titleAr: "قطعة مدرسة المستقبل (The School of the Future)",
+      titleEn: "The School of the Future",
+      teacherCredit: "القطعة الوزارية المقررة — الوحدة السادسة + 20 سؤالاً وجواباً",
+      paragraphs: [
+        p(
+          "Schools in the future will be very different to schools now! There will be much more technology, and students will only need to come to actual school buildings once or twice a week. Most of the teaching and learning will take place over computers connected to the internet in students' own homes, with teachers delivering lessons at times that suit each student.",
+          "ستكون مدارس المستقبل مختلفة جداً عن المدارس الحالية! فستضم تكنولوجيا أكثر بكثير، ولن يحتاج الطلبة للقدوم إلى مبنى المدرسة الفعلي سوى مرة أو مرتين أسبوعياً؛ إذ سيتم معظم التعليم والتعلم عبر حواسيب متصلة بالإنترنت في منازل الطلبة مع بث الدروس في أوقات تناسب كل طالب."
+        ),
+        p(
+          "However, there will still be fewer small local schools because everything takes place over the internet—instead there will be one 'super school' in each town or city that students of all ages attend to use fantastic sports facilities, science laboratories, mosques, and art rooms! If you have a special interest in Science or Music, you will be able to search a global database to find a teacher who can teach you all about your chosen specialism.",
+          "ومع ذلك ستكون هناك مدارس صغيرة أقل، بل ستُنشأ «مدرسة نموذجية كبرى» واحدة في كل مدينة يرتادها الطلبة للاستفادة من المرافق الرياضية الرائعة ومختبرات العلوم وغرف الفنون! وإذا كان لديك شغف بالعلوم أو الموسيقى فستتمكن من البحث في قاعدة بيانات عالمية للعثور على معلم متخصص."
+        ),
+      ],
+      bookletQAs: [
+        qa("How will teaching and learning take place in the future?", "كيف سيتم التعليم والتعلم في المستقبل؟", "Mostly over computers connected to the internet in students' own homes.", "عبر حواسيب متصلة بالإنترنت في بيوت الطلبة."),
+        qa("How often will students go to actual school buildings?", "كم مرة سيحضر الطلبة لمبنى المدرسة؟", "Only once or twice a week.", "مرة أو مرتين في الأسبوع."),
+        qa("How will students communicate and discuss work with other students?", "كيف سيتواصل الطلبة ويتناقشون؟", "By using the internet to share work and join online study groups.", "عبر الإنترنت لتبادل الأعمال والانضمام لمجموعات دراسة."),
+        qa("Where will young people interested in Science or Music study?", "أين يدرس المهتمون بالعلوم أو الموسيقى؟", "At special buildings designed for those subjects.", "في مبانٍ متخصصة بتلك المواد."),
+        qa("What is the importance of the 'Global Education' database?", "ما أهمية قاعدة بيانات التعليم العالمي؟", "Students can connect with specialist teachers all around the world.", "ربط الطلبة بأفضل المعلمين المتخصصين عالمياً."),
+        qa("How many 'super schools' will each town or city have?", "كم «مدرسة كبرى» ستكون في كل مدينة؟", "One super school in each town or city.", "مدرسة كبرى واحدة في كل بلدة أو مدينة."),
+        qa("What facilities will super schools have?", "ما المرافق التي تضمها المدرسة الكبرى؟", "Fantastic sports facilities, science park, museum, and mosque.", "مرافق رياضية ومجمع علمي ومتحف ومسجد."),
+        qa("True or False: Schools in the future will have less technology.", "صح أم خطأ: ستقل التكنولوجيا في مدارس المستقبل.", "False. Much more technology.", "خطأ. أكثر بكثير."),
+        qa("True or False: Students will go to school 7 days a week.", "صح أم خطأ: سيحضر الطلبة 7 أيام في الأسبوع.", "False. Once or twice a week.", "خطأ."),
+        qa("True or False: Super schools allow people of all ages to meet and use facilities.", "صح أم خطأ: تسمح المدارس الكبرى لمختلف الأعمار باستخدام المرافق.", "True.", "صح."),
+        qa("True or False: Online learning means no human teachers at all.", "صح أم خطأ: التعلم الإلكتروني يلغي وجود المعلمين.", "False. Teachers still deliver lessons and guide students.", "خطأ."),
+        qa("Complete: Most learning will take place over ........ connected to the internet.", "أكمل: عبر ........ المتصلة بالإنترنت.", "computers.", "الحواسيب."),
+        qa("Complete relative pronoun: The school ........ has the new lab is huge.", "أكمل بضمير الوصل المناسب لغير العاقل.", "which / that.", "which أو that."),
+        qa("Complete relative pronoun: The teacher ........ helped me is kind.", "أكمل بضمير الوصل للعاقل.", "who.", "who."),
+        qa("Define a doctor using 'who'.", "عرّف الطبيب بـ who.", "A doctor is someone who treats sick people.", "شخص يعالج المرضى."),
+        qa("Define a pilot using 'who'.", "عرّف الطيار.", "A pilot is someone who flies a plane.", "شخص يقود الطائرة."),
+        qa("Complete article: I want to be ........ architect.", "أكمل أداة التنكير.", "an.", "an (حرف علة)."),
+        qa("Complete article: Look at ........ Moon tonight!", "أكمل أداة التعريف.", "the.", "the (شيء فريد)."),
+        qa("What does 'specialism' mean?", "ما معنى specialism؟", "A particular subject or field a person studies deeply.", "تخصص معين."),
+        qa("Why are super schools better for communities?", "لماذا تفيد المدارس الكبرى المجتمع؟", "They save resources and offer world-class shared labs and sports grounds.", "توفر مختبرات وملاعب عالمية مشتركة."),
+      ],
+    },
+    {
+      id: "ps-i3-asian-africa",
+      kind: "passage",
+      unitNumber: 7,
+      lessonId: "i3-u7-l2",
+      titleAr: "قطعة الألعاب الآسيوية وليبيا والسودان (Asian Games & Two African Countries)",
+      titleEn: "The Asian Games + Two African Countries (Libya & Sudan)",
+      teacherCredit: "القطع الوزارية المقررة — الوحدة السابعة + 20 سؤالاً وجواباً",
+      paragraphs: [
+        p(
+          "1) The Asian Games: Held every four years, the Asian Games bring young Asian athletes together in friendship and fair competition! Started after WWII (first games in New Delhi, India in 1951 with only 11 countries and 6 sports), the Games have grown to over 45 countries and 40 sports! The Olympic Council of Asia (OCA) organizes the Games, and Iraq has won gold, silver, and bronze medals in competitions like football and weightlifting.",
+          "1) الألعاب الآسيوية: تُقام كل أربع سنوات وتجمع رياضيي آسيا في صداقة ومنافسة شريفة! بدأت عام 1951 في نيودلهي بالهند بمشاركة 11 دولة و6 رياضات، وتطورت اليوم لتضم أكثر من 45 دولة و40 رياضة! وينظمها المجلس الأولمبي الآسيوي، وفاز العراق فيها بعدة ميداليات ذهبية وفضية وبرونزية."
+        ),
+        p(
+          "2) Two African Countries — Libya & Sudan: Libya is a large country in North Africa with a long coast on the Mediterranean Sea. Most people live around the capital, Tripoli, and the second city, Benghazi. Agriculture is important in the north and its main product is oil, plus ancient ruins like Leptis Magna. Sudan is the third largest country in Africa; most of it is desert, though flat grasslands exist in the centre and forests in the south. Two rivers—the Blue Nile and White Nile—join at the capital, Khartoum! Its main crops and exports are cotton, sugar, and gum arabic, and cattle farming is vital.",
+          "2) دولتان إفريقيتان (ليبيا والسودان): ليبيا بلد كبير في شمال إفريقيا له ساحل طويل على البحر المتوسط، ويعيش معظم السكان في العاصمة طرابلس وبنغازي، وأهم مواردها النفط وتضم آثار لبدة الكبرى. أما السودان فهو ثالث أكبر دولة في إفريقيا، وعاصمته الخرطوم حيث يلتقي النيل الأزرق والنيل الأبيض، وأهم محاصيله القطن والسكر والصمغ العربي وتربية الماشية."
+        ),
+      ],
+      bookletQAs: [
+        qa("What was the main idea behind starting the Asian Games?", "ما الفكرة الأساسية وراء الألعاب الآسيوية؟", "To build international friendship through sport.", "بناء الصداقة الدولية عبر الرياضة."),
+        qa("How often do the Asian Games take place?", "كل كم سنة تُقام الألعاب الآسيوية؟", "Every four years.", "كل أربع سنوات."),
+        qa("When and where did the first Asian Games begin?", "متى وأين أُقيمت أول ألعاب آسيوية؟", "In New Delhi, India, in 1951.", "في نيودلهي بالهند عام 1951."),
+        qa("How many countries took part in the first Games?", "كم دولة شاركت في النسخة الأولى؟", "11 countries (6 sports, ~489 athletes).", "11 دولة."),
+        qa("Who organizes the Asian Games?", "من ينظم الألعاب الآسيوية؟", "The OCA (Olympic Council of Asia).", "المجلس الأولمبي الآسيوي OCA."),
+        qa("Has Iraq won any medals in the Asian Games?", "هل فاز العراق بميداليات في الألعاب الآسيوية؟", "Yes, Iraq has won gold, silver, and bronze medals.", "نعم، ذهبية وفضية وبرونزية."),
+        qa("Where is Libya located and what is its capital?", "أين تقع ليبيا وما عاصمتها؟", "In North Africa on the Mediterranean Sea; its capital is Tripoli.", "شمال إفريقيا؛ عاصمتها طرابلس."),
+        qa("What is Libya's second city and main product?", "ما ثاني مدينة في ليبيا وما منتجها الرئيسي؟", "Benghazi; its main product is oil.", "بنغازي؛ ومنتجها الرئيسي النفط."),
+        qa("What famous ancient site is in Libya?", "ما الموقع الأثري الشهير في ليبيا؟", "Leptis Magna.", "لبدة الكبرى."),
+        qa("What is the capital of Sudan and what two rivers join there?", "ما عاصمة السودان وأي نهرين يلتقيان فيها؟", "Khartoum; the Blue Nile and the White Nile join there.", "الخرطوم؛ يلتقي فيها النيل الأزرق والأبيض."),
+        qa("What are Sudan's main crops and exports?", "ما أهم محاصيل وصادرات السودان؟", "Cotton, sugar, and gum arabic (the world's main producer).", "القطن والسكر والصمغ العربي."),
+        qa("What is Sudan's rank by area in Africa?", "ما ترتيب السودان مساحةً في إفريقيا؟", "The third largest country in Africa.", "ثالث أكبر دولة في إفريقيا."),
+        qa("True or False: Sudan has a coastline on the Atlantic Ocean.", "صح أم خطأ: يطل السودان على المحيط الأطلسي.", "False. On the Red Sea.", "خطأ. على البحر الأحمر."),
+        qa("True or False: Libya's climate is hot and dry in the desert south.", "صح أم خطأ: مناخ جنوب ليبيا حار وجاف.", "True.", "صح."),
+        qa("True or False: The Asian Games take place every 5 years.", "صح أم خطأ: تقام الألعاب الآسيوية كل 5 سنوات.", "False. Every 4 years.", "خطأ. كل 4 سنوات."),
+        qa("True or False: Animal farming is important in Sudan.", "صح أم خطأ: تربية الحيوانات مهمة في السودان.", "True.", "صح."),
+        qa("Complete nationality: Iraq -> ........ | Sudan -> ........ | Libya -> ........ .", "أكمل الجنسيات.", "Iraqi / Sudanese / Libyan.", "عراقي / سوداني / ليبي."),
+        qa("Complete adverb order: He played ........ (in the park / well / yesterday).", "رتب الظروف: حال -> مكان -> زمان.", "well in the park yesterday.", "well (حال) ثم المكان ثم الزمان."),
+        qa("What is 'gum arabic'?", "ما هو الصمغ العربي؟", "A natural product from acacia trees used in food/medicine, mainly produced in Sudan.", "منتج طبيعي مشهور في السودان."),
+        qa("How do you politely accept an apology ('I'm sorry I dropped your bag')?", "كيف تقبل الاعتذار بأدب؟", "That's OK. / Don't mention it.", "لا بأس / لا داعي للاعتذار."),
+      ],
+    },
+    {
+      id: "ps-i3-hard-work",
+      kind: "story",
+      unitNumber: 8,
+      lessonId: "i3-u8-l2",
+      titleAr: "قصة العمل الجاد يؤتي ثماره — داليا (Hard Work Always Pays)",
+      titleEn: "Story Time: Hard Work Always Pays (Dalia's Story) & Together for a Better School",
+      teacherCredit: "قصة الوحدة الثامنة المقررة للمنهج المطور + 20 سؤالاً وجواباً للثالث متوسط",
+      paragraphs: [
+        p(
+          "Dalia comes from a simple family and lives with her grandparents after losing her parents at a young age. Her wealthy classmates Huda and Mariam only care about expensive clothes and gossip, mocking Dalia's simple lifestyle. Yet Dalia refuses to complain—she focuses on her studies and helps her grandfather on his small farm every afternoon!",
+          "تعيش داليا مع جديها بعد فقدان والديها في سن مبكرة. وكانت زميلتاها الثريتان هدى ومريم تهتمان فقط بالملابس الفاخرة وتستهزئان بحياة داليا البسيطة. غير أن داليا لم تشتكِ أبداً، بل ركزت على دراستها وساعدت جدها في مزرعته الصغيرة كل عصر!"
+        ),
+        p(
+          "When her grandfather falls ill, Dalia steps up bravely: she hires skilled local workers, markets fresh organic vegetables online to big restaurants, and uses clever business planning to expand the farm into a thriving company! Years later, when Huda and Mariam desperately need jobs after their families lose money, Dalia graciously hires them at her successful firm—proving that hard work, education, and kindness always pay off!",
+          "وعندما يمرض جدها، تنهض داليا بشجاعة: فتستعين بعمال مهرة وتسوق الخضراوات الطازجة إلكترونياً للمطاعم الكبرى، وتخطط بذكاء لتتحول المزرعة إلى شركة مزدهرة! وبعد سنوات، عندما تحتاج هدى ومريم للعمل، توظفهما داليا بكرم في شركتها الناجحة — لتثبت أن العمل الجاد والتعليم والطيبة تؤتي ثمارها دائماً!"
+        ),
+      ],
+      bookletQAs: [
+        qa("Who did Dalia live with?", "مع من عاشت داليا؟", "With her grandparents.", "مع جديها."),
+        qa("What happened to Dalia's parents?", "ماذا حدث لوالدي داليا؟", "She lost her parents when she was young.", "توفيا وهي صغيرة."),
+        qa("Who were Huda and Mariam?", "من كانتا هدى ومريم؟", "Dalia's rich classmates who made fun of her simple clothes.", "زميلتاها الثريتان اللتان استهزأتا ببساطتها."),
+        qa("What did Dalia focus on instead of expensive clothes?", "على ماذا ركزت داليا بدلاً من المظاهر؟", "Her school studies and helping on her grandfather's farm.", "على دراستها ومساعدة جدها بالمزرعة."),
+        qa("What crisis hit Dalia's family?", "ما الأزمة التي واجهتها عائلة داليا؟", "Her grandfather fell seriously ill and couldn't run the farm.", "مرض جدها ولم يعد قادراً على إدارة المزرعة."),
+        qa("How did Dalia save and grow the farm?", "كيف أنقذت داليا المزرعة وطورتها؟", "She managed workers wisely and marketed farm produce to restaurants and online.", "أدارت العمل وسوّقت المحاصيل للمطاعم وعبر الإنترنت."),
+        qa("What did the farm turn into years later?", "إلى ماذا تحولت المزرعة بعد سنوات؟", "A large, successful agricultural company.", "شركة زراعية كبرى ناجحة."),
+        qa("What happened to Huda and Mariam later?", "ماذا حدث لهدى ومريم لاحقاً؟", "They needed jobs after hard times and applied to Dalia's company.", "احتاجتا لعمل وتقدمتا لشركة داليا."),
+        qa("How did Dalia treat Huda and Mariam when they needed jobs?", "كيف عاملتهما داليا عندما طلبتا وظيفة؟", "She forgave them kindly and offered them good jobs.", "سامحتهما بكرم ومنحتهما عملاً."),
+        qa("Why were Huda and Mariam ashamed / amazed?", "لماذا شعرتا بالخجل والدهشة؟", "Because the girl they once mocked was now successful, kind, and forgiving.", "لأن من استهزأتا بها أصبحت ناجحة وكريمة."),
+        qa("True or False: Dalia gave up school when her grandfather got sick.", "صح أم خطأ: تركت داليا المدرسة عندما مرض جدها.", "False. She balanced hard work and wisdom.", "خطأ."),
+        qa("True or False: Huda and Mariam were always supportive of Dalia at school.", "صح أم خطأ: دعمت هدى ومريم داليا في المدرسة.", "False. They looked down on her.", "خطأ."),
+        qa("True or False: Dalia refused to hire her former classmates.", "صح أم خطأ: رفضت داليا توظيفهما.", "False. She hired them kindly.", "خطأ. وظفتهما."),
+        qa("True or False: 'Hard Work Always Pays' shows the value of persistence.", "صح أم خطأ: القصة تثبت قيمة المثابرة.", "True.", "صح."),
+        qa("Complete: Success comes from education, planning, and ........ work.", "أكمل: النجاح يأتي من التعليم والتخطيط والعمل ........ .", "hard.", "الجاد."),
+        qa("Complete grammar: Dalia managed the farm ........ (success) -> adverb.", "حول success لظرف.", "successfully.", "بنجاح."),
+        qa("Complete grammar: If she ........ (not work) hard, she wouldn't have succeeded.", "أكمل الشرطية الثانية/الثالثة.", "hadn't worked / didn't work.", "hadn't worked / didn't work."),
+        qa("What is a 'manager'?", "ما معنى manager؟", "A person who organizes and runs a business or team.", "مدير."),
+        qa("Translate 'forgive' and 'determination'.", "ترجم forgive و determination.", "يسامح و إصرار / عزيمة.", "يسامح وعزيمة."),
+        qa("What is the main moral of 'Hard Work Always Pays'?", "ما المغزى الرئيسي للقصة؟", "Never judge people by money; hard work, resilience, and kindness lead to true success.", "لا تحكم على الناس بمظهرهم؛ فالعمل الجاد والصبر والتسامح طريق النجاح."),
+      ],
+    },
+  ],
+  activityExtraByUnit: {
+    2: {
+      id: "ab-i3-u2-ex2",
+      lessonRef: "Lesson 3–9 — Hobbies, Invitations & Films",
+      pageRef: "AB pp. 24–35",
+      titleEn: "Preferences, Suggestions & Past Simple",
+      titleAr: "التفضيلات والاقتراحات والماضي البسيط",
+      items: [
+        exItem("Express preference (use: I'd like): go to the park", "I'd like to go to the park.", "بعد I'd like يأتي to + مجرد."),
+        exItem("Make suggestion (use: Why not): visit the museum", "Why not visit the museum?", "فعل مجرد بعد Why not."),
+        exItem("Invite your friend to your birthday party (use: Would you like)", "Would you like to come to my birthday party?", "صيغة الدعوة الوزارية."),
+        exItem("Match: comedy -> funny film | horror -> scary | fiction -> story", "أنواع القصص والأفلام", "مفردات الوحدة 2."),
+      ],
+    },
+    3: {
+      id: "ab-i3-u3-ex2",
+      lessonRef: "Lesson 2–6 — Conditionals, So/Neither & Pronouns",
+      pageRef: "AB pp. 38–51",
+      titleEn: "2nd Conditional, Passive & Object/Possessive Pronouns",
+      titleAr: "الشرطية الثانية والمجهول والضمائر",
+      items: [
+        exItem("If there ........ (be) no spiders, there would be more insects.", "were", "الشرطية الثانية: ماضي بسيط."),
+        exItem("I am afraid of snakes. — (So / Neither) am I.", "So", "جملة مثبتة بـ am -> So am I."),
+        exItem("I don't mind flies. — (So / Neither) do I.", "Neither", "جملة منفية بـ don't -> Neither do I."),
+        exItem("Passive with can: Wild goats can ........ (find) in the mountains.", "be found", "can + be + V3."),
+      ],
+    },
+    4: {
+      id: "ab-i3-u4-ex2",
+      lessonRef: "Units 1–3 Revision & Marsh Arabs",
+      pageRef: "AB pp. 52–59",
+      titleEn: "Tenses, Pronouns & Marsh Facts",
+      titleAr: "مراجعة الأزمنة والضمائر والأهوار",
+      items: [
+        exItem("Subject -> Object -> Possessive adj: I -> ........ -> ........", "me / my", "جدول الضمائر الوزاري."),
+        exItem("we -> ........ -> ........ | they -> ........ -> ........", "us / our | them / their", "ضمائر الجمع."),
+        exItem("Comparative: A falcon is ........ (fast) than a pigeon; the cheetah is the ........ (fast).", "faster / fastest", "المقارنة والتفضيل."),
+      ],
+    },
+    5: {
+      id: "ab-i3-u5-ex2",
+      lessonRef: "Lesson 2–8 — Past Continuous vs Past Simple & Future",
+      pageRef: "AB pp. 64–75",
+      titleEn: "Journalism Vocabulary & Tense Contrast",
+      titleAr: "مفردات الصحافة والأزمنة",
+      items: [
+        exItem("While Salma ........ (play), the dog attacked.", "was playing", "ماضي مستمر بعد While."),
+        exItem("Future with will: The match ........ (start) at 7:00 p.m.", "will start", "مستقبل بسيط."),
+        exItem("Give the noun from 'report' and 'edit'.", "reporter / editor", "أسماء المهن."),
+      ],
+    },
+    6: {
+      id: "ab-i3-u6-ex2",
+      lessonRef: "Lesson 2–8 — Relative Pronouns, Articles & Careers",
+      pageRef: "AB pp. 78–89",
+      titleEn: "Defining Jobs & Relative Clauses",
+      titleAr: "تعاريف المهن وجمل الوصل",
+      items: [
+        exItem("Define a firefighter (puts out fires and saves people).", "A firefighter is someone who puts out fires and saves people.", "تعاريف المهن."),
+        exItem("Define a nurse (takes care of sick people in hospital).", "A nurse is someone who takes care of sick people in hospital.", "تعاريف المهن."),
+        exItem("That is the man ........ house was burned.", "whose", "للتملك -> whose."),
+        exItem("Articles: I'd like to be ........ teacher; ........ sun is shining.", "a / the", "أدوات التعريف والتنكير."),
+      ],
+    },
+    7: {
+      id: "ab-i3-u7-ex2",
+      lessonRef: "Lesson 2–8 — Adverbs Order, Nationalities & Apologies",
+      pageRef: "AB pp. 92–103",
+      titleEn: "Countries, Nationalities & Word Order",
+      titleAr: "الجنسيات وترتيب الظروف",
+      items: [
+        exItem("Japan -> ........ | Sudan -> ........ | Canada -> ........ | France -> ........", "Japanese / Sudanese / Canadian / French", "الجنسيات الوزارية."),
+        exItem("Apologize to your teacher for being late.", "I'm sorry for being late.", "صيغة الاعتذار."),
+        exItem("Sami drove (carefully / yesterday / in the city). -> Correct order", "Sami drove carefully in the city yesterday.", "ترتيب: حال ثم مكان ثم زمان."),
+      ],
+    },
+    8: {
+      id: "ab-i3-u8-ex2",
+      lessonRef: "Unit 8 Ministerial Mock Practice",
+      pageRef: "AB pp. 104–112",
+      titleEn: "Spelling, Punctuation & Irregular Verbs",
+      titleAr: "الإملاء الوزاري والتنقيط والأفعال الشاذة",
+      items: [
+        exItem("Spelling: happy -> unhappy | polite -> ........ | comfortable -> ........", "impolite / uncomfortable", "بادئات النفي."),
+        exItem("Past & V3: win -> ........ -> ........ | catch -> ........ -> ........", "won / won | caught / caught", "التصريف الثاني والثالث."),
+        exItem("Punctuate: ali cant travel to basra next friday", "Ali can't travel to Basra next Friday.", "التنقيط الكامل."),
+      ],
+    },
+  },
+};

@@ -1,0 +1,3450 @@
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import {
+  ArrowLeft,
+  Bone,
+  BookmarkCheck,
+  BookMarked,
+  BookOpen,
+  Box,
+  CalendarCheck,
+  Camera,
+  Compass,
+  Film,
+  Flame,
+  GitCompare,
+  GraduationCap,
+  Hand,
+  Headphones,
+  Image as ImageIcon,
+  Keyboard,
+  Languages,
+  MapPin,
+  MessageSquare,
+  MessagesSquare,
+  PenTool,
+  Radio,
+  RotateCcw,
+  SlidersHorizontal,
+  Smartphone,
+  Smile,
+  Sparkles,
+  SpellCheck,
+  Star,
+  UserRound,
+  Volume2,
+  Wrench,
+} from "lucide-react";
+import { Link } from "react-router-dom";
+import { toast } from "sonner";
+import { lazy, Suspense } from "react";
+import { FeaturedSpotlightCard } from "../components/FeaturedSpotlightCard";
+import { LearnPracticeHub } from "../components/LearnPracticeHub";
+import { PersonalTasksCard } from "../components/PersonalTasksCard";
+import { Goals } from "../components/Goals";
+
+const LazyCustomizationSheet = lazy(() =>
+  import("../components/CustomizationSheet").then((m) => ({ default: m.CustomizationSheet })),
+);
+import { StoryCover } from "../components/StoryCover";
+import { StudioHomeHero } from "../components/StudioHomeHeroes";
+import { SpecialtyIcon3D } from "../components/TactileIcon3D";
+import { UserAvatar } from "../components/UserAvatar";
+import { useAppUserStats } from "../lib/analytics";
+import { useAuth } from "../lib/auth";
+import {
+  DEFAULT_MEDICAL_SPECIALTIES,
+  getLocalizedDomainLabel,
+  getLocalizedSpecialtyName,
+} from "../lib/medicalIcons";
+import {
+  openNiChat,
+  readNiHidden,
+  subscribeNiVisibility,
+  writeNiHidden,
+} from "../lib/niCompanion";
+import { getCompletedStages, getLocalizedCefrLevel, parseNode, usePathProgress } from "../lib/path";
+import {
+  getHomeDesignPreset,
+  HOME_GROUP_LABELS,
+  isStudioAppDesign,
+  useCustomization,
+  type HomeDesignPresetId,
+  type HomeGroupId,
+  type HomeItemId,
+} from "../lib/customization";
+import { usePlacementResult } from "../lib/placement";
+import { useNirPass } from "../lib/nirPass";
+import {
+  getLangInfo,
+  getLocalizedLangName,
+  getLocalizedStarterMeaning,
+  usePrefs,
+} from "../lib/prefs";
+import { medicalSpecialtiesQuery, storiesQuery } from "../lib/queries";
+import { formatLeaderboardHours, useRealStudyTrackerState } from "../lib/realStudyTracker";
+import { useReviewStore, useTodayStudiedStore } from "../lib/reviewStore";
+import { prefetchRoute } from "../lib/routePrefetch";
+import { getUiLangInfo } from "../lib/uiLanguages";
+import { cn } from "../lib/utils";
+
+type HomeTabId = "stories" | "learn" | "school" | "vocab" | "sentences" | "routine" | "top300";
+
+const HOME_TABS: Array<{ id: HomeTabId; label: string }> = [
+  { id: "stories", label: "القصص" },
+  { id: "learn", label: "تعلّم" },
+  { id: "school", label: "المناهج (22 دولة)" },
+  { id: "vocab", label: "المفردات" },
+  { id: "sentences", label: "الجمل" },
+  { id: "routine", label: "المهام" },
+  { id: "top300", label: "التوب ٣٠٠" },
+];
+
+const QUICK_ARAB_COUNTRIES = [
+  { id: "iq", flag: "🇮🇶", nameAr: "العراق" },
+  { id: "sa", flag: "🇸🇦", nameAr: "السعودية" },
+  { id: "eg", flag: "🇪🇬", nameAr: "مصر" },
+  { id: "ae", flag: "🇦🇪", nameAr: "الإمارات" },
+  { id: "jo", flag: "🇯🇴", nameAr: "الأردن" },
+  { id: "kw", flag: "🇰🇼", nameAr: "الكويت" },
+  { id: "ma", flag: "🇲🇦", nameAr: "المغرب" },
+  { id: "dz", flag: "🇩🇿", nameAr: "الجزائر" },
+] as const;
+
+function formatDailyHoursNumeric(seconds: number | null): string {
+  const safeSec = Math.max(0, Math.floor(seconds ?? 0));
+  const hours = safeSec / 3600;
+  return hours.toLocaleString("en-US", {
+    minimumFractionDigits: hours >= 100 ? 0 : 1,
+    maximumFractionDigits: hours >= 100 ? 0 : 1,
+  });
+}
+
+export function HomePage() {
+  const [prefs] = usePrefs();
+  const { user, profile, signInQuick, signInWithGoogle } = useAuth();
+  const langInfo = getLangInfo(prefs.active);
+  const uiLangInfo = getUiLangInfo(prefs.uiLang);
+  const { progress } = usePathProgress(prefs.active);
+  const { dueCount, totalCount } = useReviewStore(prefs.active);
+  const { todayTotalCount, todayUnreviewedCount } = useTodayStudiedStore(prefs.active);
+  const placementResult = usePlacementResult(prefs.active);
+  const studyTracker = useRealStudyTrackerState();
+  const appStats = useAppUserStats();
+  const { customization } = useCustomization();
+  const [activeTab, setActiveTab] = useState<HomeTabId>("stories");
+  const [niHidden, setNiHidden] = useState(() => readNiHidden());
+  const [customizeOpen, setCustomizeOpen] = useState(false);
+
+  const designId: HomeDesignPresetId = customization.homeLayout.designId ?? "signature";
+  const activeDesignMeta = getHomeDesignPreset(designId);
+
+  useEffect(() => {
+    return subscribeNiVisibility(setNiHidden);
+  }, []);
+
+  const currentNode = Math.min(progress.next, 935);
+  const nodeInfo = parseNode(currentNode);
+  const levelInfo = getLocalizedCefrLevel(nodeInfo.level, prefs.uiLang);
+  const activeLangName = getLocalizedLangName(prefs.active, prefs.uiLang);
+  const levelDone = Math.max(0, Math.min(156, progress.next - nodeInfo.level * 156));
+  const levelPct = Math.round((levelDone / 156) * 100);
+  const started = progress.next > 0;
+  const completedStages = getCompletedStages(progress);
+  const learnedWordsCount = completedStages.length * 10;
+  const todayMinutes = Math.floor(Math.max(0, studyTracker.todayActiveSeconds) / 60);
+  const hasWallpaper = Boolean(customization.wallpaper.dataUrl);
+
+  const storiesQ = useQuery(storiesQuery(prefs.active, -1, ""));
+  const featuredStories = (storiesQ.data ?? []).slice(0, 14);
+
+  const itemDefinitions = useMemo<
+    Record<
+      HomeItemId,
+      {
+        to?: string;
+        icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+        title: string;
+        sub: string;
+        badge?: number;
+        comingSoon?: boolean;
+        onPress?: () => void;
+      }
+    >
+  >(
+    () => ({
+      review_today: {
+        to: "/review?mode=today",
+        icon: CalendarCheck,
+        title: "مراجعة ما درسته اليوم",
+        sub:
+          todayTotalCount > 0
+            ? todayUnreviewedCount > 0
+              ? `${todayUnreviewedCount} بانتظار المراجعة`
+              : `راجعت ${todayTotalCount} عنصراً اليوم`
+            : "كلمات وجمل دروسك اليوم",
+        badge:
+          todayUnreviewedCount > 0
+            ? todayUnreviewedCount
+            : todayTotalCount > 0
+              ? todayTotalCount
+              : undefined,
+      },
+      review_hard: {
+        to: "/review",
+        icon: Star,
+        title: "مراجعة الكلمات الصعبة",
+        sub:
+          dueCount > 0
+            ? `${dueCount} مستحقة للمراجعة`
+            : totalCount > 0
+              ? `${totalCount} محفوظة للمراجعة`
+              : "أخطاء الدروس والكلمات الصعبة",
+        badge: dueCount > 0 ? dueCount : undefined,
+      },
+      placement: {
+        to: "/placement",
+        icon: Compass,
+        title: "اختبار تحديد المستوى",
+        sub: placementResult
+          ? `مستواك: ${placementResult.cefrCode} (${placementResult.levelName})`
+          : "حدد مستواك A1–C2",
+      },
+      translate: {
+        to: "/translate",
+        icon: Languages,
+        title: "المترجم الشامل",
+        sub: "صور، ملفات PDF، فيديو ونصوص",
+      },
+      vision_vocab: {
+        to: "/vision-vocab",
+        icon: Camera,
+        title: "عدسة الكاميرا والمفردات",
+        sub: "صوّر أو حدّد أي شيء واستخرج كلماته وجمله",
+      },
+      guide: {
+        to: "/guide",
+        icon: Compass,
+        title: "دلّيني · دليل التائهين",
+        sub: "شرح كل قسم وزر وميزة بالتطبيق خطوة بخطوة",
+      },
+      level_zero: {
+        to: "/level-zero",
+        icon: Box,
+        title: "المستوى صفر (اختياري)",
+        sub: "من أول حرف للمبتدئين",
+      },
+      words: {
+        to: "/words",
+        icon: Smartphone,
+        title: "القاموس",
+        sub: "أكثر من 25,000 كلمة",
+      },
+      sentences: {
+        to: "/sentences",
+        icon: MessageSquare,
+        title: "الجمل",
+        sub: "15,000 جملة بكل المستويات",
+      },
+      grammar: {
+        to: "/grammar",
+        icon: BookMarked,
+        title: "القواعد الشاملة",
+        sub: "قواعد اللغة واللفظ والكلام (A1–C2)",
+      },
+      tracing: {
+        to: "/tracing",
+        icon: PenTool,
+        title: "التدريب على الخط والتتبع",
+        sub: "تتبع الحروف والكلمات",
+      },
+      spelling: {
+        to: "/spelling",
+        icon: SpellCheck,
+        title: "التدريب على الإملاء",
+        sub: "إملاء فوري بالكيبورد واليد",
+      },
+      stories: {
+        to: "/stories",
+        icon: BookOpen,
+        title: "القصص والروايات",
+        sub: "اقرأ واستمع مع المعنى",
+      },
+      illustrated_stories: {
+        to: "/illustrated-stories",
+        icon: ImageIcon,
+        title: "القصص المصوّرة",
+        sub: "١٨٠ قصة لطيفة بمستويات صفر و A1 و A2",
+      },
+      listening: {
+        to: "/listening",
+        icon: Volume2,
+        title: "إستماع",
+        sub: "50 مقطع محادثة يومية",
+      },
+      podcasts: {
+        to: "/podcasts",
+        icon: Radio,
+        title: "البودكاست الصوتي",
+        sub: "180 حلقة صوتية (A1–C2)",
+      },
+      cartoons: {
+        to: "/cartoons",
+        icon: Film,
+        title: "المقاطع الكرتونية",
+        sub: "كرتونات عالمية 3–5 دقائق · كل دقيقة مشهد",
+      },
+      ai_coach: {
+        to: "/ai-coach",
+        icon: Sparkles,
+        title: "المعلم الذكي للقراءة",
+        sub: "قراءة صوتية وتصحيح نطق",
+      },
+      ni_na_call: {
+        to: "/ni-na-call",
+        icon: Headphones,
+        title: "حوار مع Ni, NA",
+        sub: "مكالمة تعليمية أو ونسة صوتية",
+      },
+      anatomy: {
+        to: "/anatomy",
+        icon: Bone,
+        title: "التشريح ثلاثي الأبعاد",
+        sub: "العظام والعضلات والأعصاب 3D",
+      },
+      school: {
+        to: "/school",
+        icon: GraduationCap,
+        title: "المناهج الدراسية العربية",
+        sub: "22 دولة عربية · كل الصفوف واللغات",
+      },
+      kids: {
+        to: "/kids",
+        icon: Smile,
+        title: "علّم طفلك",
+        sub: "حروف وكلمات وقصص للأطفال",
+      },
+      sign_language: {
+        to: "/sign-language",
+        icon: Hand,
+        title: "لغة الإشارة الشاملة",
+        sub: "الأبجدية والإشارات اليومية",
+      },
+    }),
+    [todayTotalCount, todayUnreviewedCount, dueCount, totalCount, placementResult],
+  );
+
+  const visibleBlocks = useMemo(() => {
+    const hidden = new Set(customization.homeLayout.hiddenSections);
+    return customization.homeLayout.sectionOrder.filter((id) => !hidden.has(id));
+  }, [customization.homeLayout.hiddenSections, customization.homeLayout.sectionOrder]);
+
+  const isEnglishLang = prefs.active === "en" || prefs.active === "en-gb";
+  const nirPass = useNirPass();
+
+  const hiddenItemSet = useMemo(() => {
+    const s = new Set(customization.homeLayout.hiddenItems);
+    if (!isEnglishLang) {
+      s.add("school");
+    }
+    return s;
+  }, [customization.homeLayout.hiddenItems, isEnglishLang]);
+
+  const renderItemsCollection = (
+    items: Array<{
+      id: string;
+      to?: string;
+      icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+      title: string;
+      sub?: string;
+      badge?: number;
+      comingSoon?: boolean;
+      onPress?: () => void;
+    }>,
+    layoutHint: "group" | "everyday",
+    groupId?: HomeGroupId,
+  ) => {
+    // === 6 Flagship Full-App Studio Designs ===
+    if (designId === "cupertino") {
+      return (
+        <div className="surface divide-y divide-border/70 overflow-hidden rounded-[22px]">
+          {items.map((def) => (
+            <HomeTileCard
+              key={def.id}
+              to={def.to}
+              icon={def.icon}
+              title={def.title}
+              sub={def.sub}
+              badge={def.badge}
+              comingSoon={def.comingSoon}
+              onPress={def.onPress}
+              variant="cupertino"
+            />
+          ))}
+        </div>
+      );
+    }
+
+    if (designId === "duolingo") {
+      return (
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          {items.map((def, idx) => (
+            <HomeTileCard
+              key={def.id}
+              to={def.to}
+              icon={def.icon}
+              title={def.title}
+              sub={def.sub}
+              badge={def.badge}
+              comingSoon={def.comingSoon}
+              onPress={def.onPress}
+              indexNum={idx + 1}
+              variant="duolingo"
+            />
+          ))}
+        </div>
+      );
+    }
+
+    if (designId === "linear") {
+      return (
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {items.map((def, idx) => (
+            <HomeTileCard
+              key={def.id}
+              to={def.to}
+              icon={def.icon}
+              title={def.title}
+              sub={def.sub}
+              badge={def.badge}
+              comingSoon={def.comingSoon}
+              onPress={def.onPress}
+              indexNum={idx + 1}
+              variant="linear"
+            />
+          ))}
+        </div>
+      );
+    }
+
+    if (designId === "notion") {
+      return (
+        <div className="divide-y divide-border border-y border-border">
+          {items.map((def) => (
+            <HomeTileCard
+              key={def.id}
+              to={def.to}
+              icon={def.icon}
+              title={def.title}
+              sub={def.sub}
+              badge={def.badge}
+              comingSoon={def.comingSoon}
+              onPress={def.onPress}
+              variant="notion"
+            />
+          ))}
+        </div>
+      );
+    }
+
+    if (designId === "spotify") {
+      return (
+        <div className="no-scrollbar flex snap-x gap-3 overflow-x-auto pb-1.5">
+          {items.map((def, idx) => (
+            <HomeTileCard
+              key={def.id}
+              to={def.to}
+              icon={def.icon}
+              title={def.title}
+              sub={def.sub}
+              badge={def.badge}
+              comingSoon={def.comingSoon}
+              onPress={def.onPress}
+              indexNum={idx + 1}
+              variant="spotify"
+            />
+          ))}
+        </div>
+      );
+    }
+
+    if (designId === "airbnb") {
+      return (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {items.map((def, idx) => (
+            <HomeTileCard
+              key={def.id}
+              to={def.to}
+              icon={def.icon}
+              title={def.title}
+              sub={def.sub}
+              badge={def.badge}
+              comingSoon={def.comingSoon}
+              onPress={def.onPress}
+              indexNum={idx + 1}
+              variant="airbnb"
+            />
+          ))}
+        </div>
+      );
+    }
+
+    if (designId === "classic") {
+      return (
+        <div
+          className={cn(
+            "surface divide-y divide-border overflow-hidden rounded-2xl",
+            hasWallpaper && layoutHint === "everyday" && "bg-card/88 backdrop-blur-md",
+          )}
+        >
+          {items.map((def) => (
+            <SectionRow
+              key={def.id}
+              to={def.to}
+              icon={def.icon}
+              title={def.title}
+              sub={def.sub}
+              badge={def.badge}
+              comingSoon={def.comingSoon}
+              onPress={def.onPress}
+            />
+          ))}
+        </div>
+      );
+    }
+
+    if (designId === "bento") {
+      return (
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+          {items.map((def, idx) => {
+            const featured = idx === 0 && items.length % 2 === 1;
+            return (
+              <HomeTileCard
+                key={def.id}
+                to={def.to}
+                icon={def.icon}
+                title={def.title}
+                sub={def.sub}
+                badge={def.badge}
+                comingSoon={def.comingSoon}
+                onPress={def.onPress}
+                variant={featured ? "bento-wide" : "bento"}
+              />
+            );
+          })}
+        </div>
+      );
+    }
+
+    if (designId === "tiles") {
+      return (
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
+          {items.map((def) => (
+            <HomeTileCard
+              key={def.id}
+              to={def.to}
+              icon={def.icon}
+              title={def.title}
+              sub={def.sub}
+              badge={def.badge}
+              comingSoon={def.comingSoon}
+              onPress={def.onPress}
+              variant="tiles"
+            />
+          ))}
+        </div>
+      );
+    }
+
+    if (designId === "compact") {
+      return (
+        <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+          {items.map((def) => (
+            <HomeTileCard
+              key={def.id}
+              to={def.to}
+              icon={def.icon}
+              title={def.title}
+              sub={def.sub}
+              badge={def.badge}
+              comingSoon={def.comingSoon}
+              onPress={def.onPress}
+              variant="compact"
+            />
+          ))}
+        </div>
+      );
+    }
+
+    if (designId === "focus") {
+      return (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {items.map((def) => (
+            <HomeTileCard
+              key={def.id}
+              to={def.to}
+              icon={def.icon}
+              title={def.title}
+              sub={def.sub}
+              badge={def.badge}
+              comingSoon={def.comingSoon}
+              onPress={def.onPress}
+              variant="focus"
+            />
+          ))}
+        </div>
+      );
+    }
+
+    if (designId === "dock") {
+      return (
+        <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 md:grid-cols-5">
+          {items.map((def) => (
+            <HomeTileCard
+              key={def.id}
+              to={def.to}
+              icon={def.icon}
+              title={def.title}
+              sub={def.sub}
+              badge={def.badge}
+              comingSoon={def.comingSoon}
+              onPress={def.onPress}
+              variant="dock"
+            />
+          ))}
+        </div>
+      );
+    }
+
+    if (designId === "magazine") {
+      return (
+        <div className="grid grid-cols-2 gap-2.5">
+          {items.map((def, idx) => (
+            <HomeTileCard
+              key={def.id}
+              to={def.to}
+              icon={def.icon}
+              title={def.title}
+              sub={def.sub}
+              badge={def.badge}
+              comingSoon={def.comingSoon}
+              onPress={def.onPress}
+              indexNum={idx + 1}
+              variant={idx === 0 ? "magazine-lead" : "magazine-item"}
+            />
+          ))}
+        </div>
+      );
+    }
+
+    if (designId === "capsule") {
+      return (
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {items.map((def) => (
+            <HomeTileCard
+              key={def.id}
+              to={def.to}
+              icon={def.icon}
+              title={def.title}
+              sub={def.sub}
+              badge={def.badge}
+              comingSoon={def.comingSoon}
+              onPress={def.onPress}
+              variant="capsule"
+            />
+          ))}
+        </div>
+      );
+    }
+
+    if (designId === "dashboard") {
+      return (
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {items.map((def, idx) => (
+            <HomeTileCard
+              key={def.id}
+              to={def.to}
+              icon={def.icon}
+              title={def.title}
+              sub={def.sub}
+              badge={def.badge}
+              comingSoon={def.comingSoon}
+              onPress={def.onPress}
+              indexNum={idx + 1}
+              variant="dashboard"
+            />
+          ))}
+        </div>
+      );
+    }
+
+    if (designId === "showcase") {
+      return (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {items.map((def) => (
+            <HomeTileCard
+              key={def.id}
+              to={def.to}
+              icon={def.icon}
+              title={def.title}
+              sub={def.sub}
+              badge={def.badge}
+              comingSoon={def.comingSoon}
+              onPress={def.onPress}
+              variant="showcase"
+            />
+          ))}
+        </div>
+      );
+    }
+
+    if (designId === "minimal") {
+      return (
+        <div className="divide-y divide-border/60 border-t border-b border-border/60">
+          {items.map((def) => (
+            <HomeTileCard
+              key={def.id}
+              to={def.to}
+              icon={def.icon}
+              title={def.title}
+              sub={def.sub}
+              badge={def.badge}
+              comingSoon={def.comingSoon}
+              onPress={def.onPress}
+              variant="minimal"
+            />
+          ))}
+        </div>
+      );
+    }
+
+    // editorial
+    const useShelf =
+      layoutHint === "everyday" || groupId === "start" || groupId === "media";
+    if (useShelf) {
+      return (
+        <div className="no-scrollbar flex snap-x gap-2.5 overflow-x-auto pb-1.5">
+          {items.map((def) => (
+            <HomeTileCard
+              key={def.id}
+              to={def.to}
+              icon={def.icon}
+              title={def.title}
+              sub={def.sub}
+              badge={def.badge}
+              comingSoon={def.comingSoon}
+              onPress={def.onPress}
+              variant="editorial-shelf"
+            />
+          ))}
+        </div>
+      );
+    }
+
+    return (
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        {items.map((def) => (
+          <HomeTileCard
+            key={def.id}
+            to={def.to}
+            icon={def.icon}
+            title={def.title}
+            sub={def.sub}
+            badge={def.badge}
+            comingSoon={def.comingSoon}
+            onPress={def.onPress}
+            variant="editorial-box"
+          />
+        ))}
+      </div>
+    );
+  };
+
+  const renderGroupSection = (groupId: HomeGroupId) => {
+    const itemIds = (customization.homeLayout.groupItems[groupId] ?? []).filter(
+      (id) => !hiddenItemSet.has(id),
+    );
+    if (itemIds.length === 0) return null;
+
+    const resolvedItems = itemIds
+      .map((itemId) => {
+        const def = itemDefinitions[itemId];
+        return def ? { id: itemId, ...def } : null;
+      })
+      .filter((x): x is NonNullable<typeof x> => Boolean(x));
+
+    return (
+      <section key={`group:${groupId}`}>
+        <h2
+          className={cn(
+            "mb-2 inline-block px-2 py-0.5 text-xs font-semibold text-muted-foreground",
+            (designId === "focus" ||
+              designId === "magazine" ||
+              designId === "showcase" ||
+              designId === "cupertino" ||
+              designId === "duolingo" ||
+              designId === "spotify" ||
+              designId === "airbnb") &&
+              "px-1 text-[15px] font-bold text-foreground",
+            designId === "notion" &&
+              "studio-serif mb-2.5 px-0 text-lg font-bold text-foreground",
+            designId === "linear" &&
+              "px-0.5 font-display text-[11px] font-semibold tracking-wider text-muted-foreground",
+            designId === "minimal" &&
+              "px-0 text-[11px] font-semibold tracking-wide text-muted-foreground",
+            hasWallpaper && "rounded-full bg-background/80 backdrop-blur-sm text-foreground",
+          )}
+        >
+          {HOME_GROUP_LABELS[groupId]}
+        </h2>
+        {renderItemsCollection(resolvedItems, "group", groupId)}
+      </section>
+    );
+  };
+
+  const renderQuickTabsBlock = () => (
+    <div key="quickTabs" className="mt-4">
+      <nav
+        aria-label="أقسام سريعة"
+        className={cn(
+          "no-scrollbar flex items-center gap-5 overflow-x-auto border-b border-border px-2",
+          hasWallpaper && "rounded-t-2xl bg-background/80 pt-1.5 backdrop-blur-sm",
+        )}
+      >
+        {HOME_TABS.filter((t) => isEnglishLang || t.id !== "school").map((t) => {
+          const isActive = activeTab === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setActiveTab(t.id)}
+              aria-pressed={isActive}
+              className={cn(
+                "relative shrink-0 whitespace-nowrap pb-2.5 pt-1 text-[13px] transition-colors",
+                isActive
+                  ? "font-bold text-foreground"
+                  : "font-medium text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <span>{t.label}</span>
+              {isActive && (
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-foreground"
+                />
+              )}
+            </button>
+          );
+        })}
+      </nav>
+
+      <section className="mt-3.5">
+        {activeTab === "stories" && (
+          <div className="space-y-2.5">
+            <Link
+              to="/illustrated-stories"
+              className="surface flex items-center justify-between gap-3 rounded-2xl px-4 py-3 transition hover:bg-muted/40 active:scale-[0.99]"
+            >
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-muted-foreground">
+                  صفر · A1 · A2 — ١٨٠ قصة
+                </p>
+                <p className="mt-0.5 text-sm font-bold text-foreground">
+                  القصص المصوّرة بالذكاء الاصطناعي
+                </p>
+              </div>
+              <ArrowLeft className="size-4 shrink-0 text-muted-foreground" />
+            </Link>
+
+            <div className="flex items-center justify-between gap-2 px-1 pt-0.5">
+              <Link
+                to="/stories"
+                className="text-xs font-bold text-foreground transition hover:text-primary whitespace-nowrap"
+              >
+                القصص والروايات
+              </Link>
+              <Link
+                to="/stories"
+                className="text-[11px] font-semibold text-primary hover:underline whitespace-nowrap shrink-0"
+              >
+                عرض الكل
+              </Link>
+            </div>
+
+            {storiesQ.isPending ? (
+              <div className="flex gap-2.5 overflow-hidden">
+                {[0, 1, 2, 3].map((i) => (
+                  <div
+                    key={i}
+                    className="h-[130px] w-[98px] shrink-0 animate-pulse rounded-xl bg-muted sm:h-[144px] sm:w-[108px]"
+                  />
+                ))}
+              </div>
+            ) : featuredStories.length > 0 ? (
+              <div className="no-scrollbar flex gap-2.5 overflow-x-auto pb-1">
+                {featuredStories.map((story) => (
+                  <Link
+                    key={story.id}
+                    to={`/story/${story.id}`}
+                    className="group shrink-0 transition active:scale-[0.98]"
+                  >
+                    <StoryCover
+                      id={story.id}
+                      title={story.title}
+                      level={story.level}
+                      alt={story.arabicTitle}
+                      lang={prefs.active}
+                      wordCount={story.wordCount}
+                      parts={story.parts}
+                      variant="card"
+                      size="sm"
+                      className="w-[98px] transition-transform duration-200 group-hover:scale-[1.015] sm:w-[108px]"
+                    />
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <Link
+                to="/stories"
+                className="surface flex items-center justify-between rounded-2xl px-4 py-4 transition hover:bg-muted/40"
+              >
+                <div>
+                  <p className="text-sm font-bold">القصص والروايات</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">اقرأ واستمع مع المعنى</p>
+                </div>
+                <ArrowLeft className="size-4 text-muted-foreground" />
+              </Link>
+            )}
+          </div>
+        )}
+
+        {activeTab === "learn" && (
+          <div className="grid grid-cols-2 gap-2">
+            <Link
+              to="/learn"
+              className="surface flex items-center justify-between gap-2 rounded-2xl px-3 py-3 transition active:scale-[0.99]"
+            >
+              <div className="min-w-0">
+                <p className="truncate text-[11px] font-medium text-muted-foreground">
+                  {levelInfo.code} · {levelInfo.name}
+                </p>
+                <p className="mt-0.5 truncate text-xs font-bold sm:text-sm">مسار التعلّم</p>
+                <p className="mt-0.5 truncate text-[10px] text-muted-foreground sm:text-[11px]">
+                  {nodeInfo.kind === "stage"
+                    ? `المرحلة ${nodeInfo.number}`
+                    : `المراجعة ${nodeInfo.number}`}{" "}
+                  · 936 مرحلة
+                </p>
+              </div>
+              <ArrowLeft className="size-3.5 shrink-0 text-muted-foreground" />
+            </Link>
+            <Link
+              to="/oxford-path"
+              className="surface flex items-center justify-between gap-2 rounded-2xl px-3 py-3 transition active:scale-[0.99]"
+            >
+              <div className="min-w-0">
+                <p className="truncate text-[11px] font-medium text-muted-foreground">A1 – C2</p>
+                <p className="mt-0.5 truncate text-xs font-bold sm:text-sm">مسار أوكسفورد</p>
+                <p className="mt-0.5 truncate text-[10px] text-muted-foreground sm:text-[11px]">
+                  أهم 5000 كلمة
+                </p>
+              </div>
+              <ArrowLeft className="size-3.5 shrink-0 text-muted-foreground" />
+            </Link>
+            <Link
+              to="/grammar"
+              className="surface flex items-center justify-between gap-2 rounded-2xl px-3 py-3 transition active:scale-[0.99]"
+            >
+              <div className="min-w-0">
+                <p className="truncate text-[11px] font-medium text-muted-foreground">A1 – C2</p>
+                <p className="mt-0.5 truncate text-xs font-bold sm:text-sm">القواعد الشاملة</p>
+                <p className="mt-0.5 truncate text-[10px] text-muted-foreground sm:text-[11px]">
+                  قواعد اللغة · اللفظ · الكلام
+                </p>
+              </div>
+              <ArrowLeft className="size-3.5 shrink-0 text-muted-foreground" />
+            </Link>
+            {isEnglishLang && (
+              <Link
+                to="/school"
+                onMouseEnter={() => prefetchRoute("/school")}
+                onTouchStart={() => prefetchRoute("/school")}
+                className="surface flex items-center justify-between gap-2 rounded-2xl px-3 py-3 transition active:scale-[0.99]"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-[11px] font-medium text-primary">22 دولة عربية</p>
+                  <p className="mt-0.5 truncate text-xs font-bold sm:text-sm">المناهج الدراسية</p>
+                  <p className="mt-0.5 truncate text-[10px] text-muted-foreground sm:text-[11px]">
+                    العراق والدول العربية · كل الصفوف
+                  </p>
+                </div>
+                <ArrowLeft className="size-3.5 shrink-0 text-muted-foreground" />
+              </Link>
+            )}
+            <Link
+              to="/nir-pass"
+              onMouseEnter={() => prefetchRoute("/nir-pass")}
+              onTouchStart={() => prefetchRoute("/nir-pass")}
+              className="surface flex items-center justify-between gap-2 rounded-2xl px-3 py-3 transition active:scale-[0.99]"
+            >
+              <div className="min-w-0">
+                <p className="truncate text-[11px] font-medium text-reward tabular-nums">
+                  {nirPass.claimableCount > 0
+                    ? `${nirPass.claimableCount} جائزة جاهزة`
+                    : nirPass.claimableMissionsCount > 0
+                      ? `${nirPass.claimableMissionsCount} مهمة مكتملة`
+                      : `المحطة ${nirPass.currentTier}/30`}
+                </p>
+                <p className="mt-0.5 truncate text-xs font-bold sm:text-sm">نير باس المجاني</p>
+                <p className="mt-0.5 truncate text-[10px] text-muted-foreground sm:text-[11px]">
+                  30 محطة · مهام 25 يوماً
+                </p>
+              </div>
+              <ArrowLeft className="size-3.5 shrink-0 text-muted-foreground" />
+            </Link>
+          </div>
+        )}
+
+        {activeTab === "school" && isEnglishLang && (
+          <div className="space-y-2.5">
+            <Link
+              to="/school"
+              onMouseEnter={() => prefetchRoute("/school")}
+              onTouchStart={() => prefetchRoute("/school")}
+              className="surface flex items-center justify-between gap-3 rounded-2xl px-4 py-3.5 transition hover:bg-muted/40 active:scale-[0.99]"
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/12 text-primary">
+                  <GraduationCap className="size-5" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-foreground">
+                    المناهج الدراسية لجميع الدول العربية (22 دولة)
+                  </p>
+                  <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                    الابتدائي والمتوسط والإعدادي · دروس، إنشاءات، قطع، وأنشطة لكل اللغات
+                  </p>
+                </div>
+              </div>
+              <ArrowLeft className="size-4 shrink-0 text-muted-foreground" />
+            </Link>
+            <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-4">
+              {QUICK_ARAB_COUNTRIES.map((c) => (
+                <Link
+                  key={c.id}
+                  to={`/school?country=${c.id}`}
+                  className="surface flex items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-xs font-semibold text-foreground transition hover:bg-muted/50 active:scale-95"
+                >
+                  <span aria-hidden="true">{c.flag}</span>
+                  <span className="truncate">{c.nameAr}</span>
+                </Link>
+              ))}
+            </div>
+            <Link
+              to="/school"
+              className="block text-center text-[11px] font-semibold text-primary hover:underline"
+            >
+              عرض جميع الـ 22 دولة عربية والصفوف الدراسية
+            </Link>
+          </div>
+        )}
+
+        {activeTab === "vocab" && (
+          <div className="space-y-2.5">
+            <WordOfMoment
+              key={langInfo.code}
+              words={langInfo.words}
+              native={langInfo.native}
+              uiLang={prefs.uiLang}
+            />
+            <Link
+              to="/words"
+              className="surface flex items-center justify-between rounded-2xl px-4 py-3.5 transition active:scale-[0.99]"
+            >
+              <div>
+                <p className="text-sm font-bold">القاموس الشامل</p>
+                <p className="text-xs text-muted-foreground">أكثر من 25,000 كلمة بالنطق</p>
+              </div>
+              <ArrowLeft className="size-4 text-muted-foreground" />
+            </Link>
+            <Link
+              to="/vision-vocab"
+              className="surface flex items-center justify-between rounded-2xl px-4 py-3.5 transition active:scale-[0.99]"
+            >
+              <div className="flex items-center gap-3">
+                <Camera className="size-4 text-primary shrink-0" />
+                <div>
+                  <p className="text-sm font-bold">عدسة الكاميرا والصور</p>
+                  <p className="text-xs text-muted-foreground">صوّر أو ارفع صورة وحدد غرضاً لاستخراج مفرداته وجمله</p>
+                </div>
+              </div>
+              <ArrowLeft className="size-4 text-muted-foreground" />
+            </Link>
+            <Link
+              to="/notebook"
+              className="surface flex items-center justify-between rounded-2xl px-4 py-3.5 transition active:scale-[0.99]"
+            >
+              <div className="flex items-center gap-3">
+                <BookmarkCheck className="size-4 text-primary shrink-0" />
+                <div>
+                  <p className="text-sm font-bold">دفتر كلماتي المحفوظة</p>
+                  <p className="text-xs text-muted-foreground">كلماتك من القصص وملاحظاتك والبطاقات</p>
+                </div>
+              </div>
+              <ArrowLeft className="size-4 text-muted-foreground" />
+            </Link>
+          </div>
+        )}
+
+        {activeTab === "sentences" && (
+          <Link
+            to="/sentences"
+            className="surface flex items-center justify-between rounded-2xl px-4 py-4 transition active:scale-[0.99]"
+          >
+            <div>
+              <p className="text-sm font-bold">مكتبة الجمل اليومية</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                15,000 جملة منطوقة (A1–C2)
+              </p>
+            </div>
+            <ArrowLeft className="size-4 text-muted-foreground" />
+          </Link>
+        )}
+
+        {activeTab === "routine" && <PersonalTasksCard />}
+
+        {activeTab === "top300" && (
+          <Top300HomeCard
+            todayActiveSeconds={studyTracker.todayActiveSeconds}
+            isRegisteredUser={studyTracker.isRegisteredUser}
+            globalDailyUsageSeconds={appStats.dailyUsageSeconds}
+            onQuickRegister={(name) => signInQuick({ name, provider: "email" })}
+            onGoogleSignIn={signInWithGoogle}
+          />
+        )}
+      </section>
+    </div>
+  );
+
+  const everydayItems = useMemo(
+    () => [
+      {
+        id: "verbs-lab",
+        to: "/verbs-lab",
+        icon: Flame,
+        title: "مختبر الأفعال والأزمنة",
+        sub: "كل الأفعال الشاذة وأزمنة وتصريف كل لغة",
+      },
+      {
+        id: "survival",
+        to: "/survival",
+        icon: MessageSquare,
+        title: "جمل مهمة يومية",
+        sub: "1,000 جملة يومية بلغة تعلّمك",
+      },
+      {
+        id: "confusables",
+        to: "/confusables",
+        icon: GitCompare,
+        title: "المتشابهات والفروقات",
+        sub: "أدق الفروقات في المعنى والنطق والإملاء",
+      },
+      {
+        id: "dictation",
+        to: "/dictation",
+        icon: Keyboard,
+        title: "إملاء الجمل السريع",
+        sub: "استماع وكتابة أو ترتيب 1000 جملة",
+      },
+      {
+        id: "places",
+        to: "/places",
+        icon: MapPin,
+        title: "مفردات الأماكن",
+        sub: "+12,900 مفردة · ~6,000 جملة في 20 مكاناً",
+      },
+      {
+        id: "roleplay",
+        to: "/roleplay",
+        icon: MessagesSquare,
+        title: "مواقف المحادثة ومقابلات العمل",
+        sub: "30 موقفاً تفاعلياً · 256 سؤال مقابلة لكل اللغات",
+      },
+      {
+        id: "idioms",
+        to: "/idioms",
+        icon: Sparkles,
+        title: "التعابير الاصطلاحية ولغة الشارع",
+        sub: "+440 تعبيراً عامياً واصطلاحياً لجميع اللغات",
+      },
+      {
+        id: "sentence-builder",
+        to: "/sentence-builder",
+        icon: Wrench,
+        title: "مصنع الجمل وأدوات الربط",
+        sub: "1,800 جملة في 6 مستويات حسب قواعد كل لغة",
+      },
+    ],
+    [],
+  );
+
+  const renderEverydaySection = () => (
+    <section key="everyday" aria-label="أدوات التحدث اليومي" className="mt-6">
+      <h2
+        className={cn(
+          "mb-2 inline-block px-2 py-0.5 text-xs font-semibold text-muted-foreground",
+          (designId === "focus" ||
+            designId === "magazine" ||
+            designId === "showcase" ||
+            designId === "cupertino" ||
+            designId === "duolingo" ||
+            designId === "spotify" ||
+            designId === "airbnb") &&
+            "px-1 text-[15px] font-bold text-foreground",
+          designId === "notion" &&
+            "studio-serif mb-2.5 px-0 text-lg font-bold text-foreground",
+          designId === "linear" &&
+            "px-0.5 font-display text-[11px] font-semibold tracking-wider text-muted-foreground",
+          hasWallpaper && "rounded-full bg-background/80 backdrop-blur-sm text-foreground",
+        )}
+      >
+        التحدث والأفعال اليومية
+      </h2>
+      {renderItemsCollection(everydayItems, "everyday")}
+    </section>
+  );
+
+  const renderEntries: Array<
+    | { kind: "single"; blockId: "quickTabs" | "goals" | "everyday" | "specialties" }
+    | { kind: "groupGrid"; groups: HomeGroupId[] }
+  > = [];
+
+  for (const blockId of visibleBlocks) {
+    if (blockId.startsWith("group:")) {
+      const gid = blockId.replace("group:", "") as HomeGroupId;
+      const last = renderEntries[renderEntries.length - 1];
+      if (last && last.kind === "groupGrid") {
+        last.groups.push(gid);
+      } else {
+        renderEntries.push({ kind: "groupGrid", groups: [gid] });
+      }
+    } else if (
+      blockId === "quickTabs" ||
+      blockId === "goals" ||
+      blockId === "everyday" ||
+      blockId === "specialties"
+    ) {
+      renderEntries.push({ kind: "single", blockId });
+    }
+  }
+
+  if (designId === "signature") {
+    const placementSummary = placementResult
+      ? `مستواك الحالي: ${placementResult.cefrCode} (${placementResult.levelName})`
+      : undefined;
+
+    return (
+      <main className="mx-auto min-h-screen max-w-xl px-4 pb-10 pt-3 md:max-w-3xl lg:max-w-6xl lg:px-8">
+        {/* Quiet, Restraint-Driven Top Identity Bar */}
+        <header className="mb-4 flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <Link
+              to="/profile"
+              onMouseEnter={() => prefetchRoute("/profile")}
+              onTouchStart={() => prefetchRoute("/profile")}
+              aria-label="الملف الشخصي"
+              className="shrink-0 rounded-full ring-1 ring-border transition hover:opacity-90 active:scale-95"
+            >
+              {user && profile?.avatarSrc ? (
+                <UserAvatar
+                  src={profile.avatarSrc}
+                  name={profile.name}
+                  className="size-10 rounded-full"
+                />
+              ) : (
+                <div className="grid size-10 place-items-center rounded-full bg-secondary font-display text-sm font-bold text-foreground">
+                  {(profile?.name?.[0] || "N").toUpperCase()}
+                </div>
+              )}
+            </Link>
+            <div className="min-w-0">
+              <Link
+                to="/profile"
+                onMouseEnter={() => prefetchRoute("/profile")}
+                className="block truncate font-display text-[16px] font-bold leading-tight text-foreground transition hover:opacity-85"
+              >
+                {user ? (profile?.name ?? "nearfa") : "nearfa"}
+              </Link>
+              <div className="mt-0.5 flex items-center gap-1.5 text-[11.5px] text-muted-foreground">
+                <Link
+                  to="/settings?open=langs"
+                  className="inline-flex items-center gap-1 whitespace-nowrap transition hover:text-foreground"
+                >
+                  <span>{activeLangName}</span>
+                  <span aria-hidden="true">{langInfo.flag}</span>
+                </Link>
+                <span aria-hidden="true">·</span>
+                <Link
+                  to="/settings?open=ui-lang"
+                  aria-label="تغيير لغة التطبيق"
+                  className="inline-flex items-center gap-1 whitespace-nowrap transition hover:text-foreground"
+                >
+                  <span data-no-ui-translate="true">{uiLangInfo.native}</span>
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2">
+            {!niHidden && (
+              <div className="pointer-events-none hidden items-center gap-1 sm:flex">
+                <div data-na-home="true" aria-hidden="true" className="h-[26px] w-[34px]" />
+                <div data-ni-home="true" aria-hidden="true" className="h-[26px] w-[34px]" />
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={() => setCustomizeOpen(true)}
+              aria-label="تخصيص المظهر والواجهة"
+              className="grid size-10 place-items-center rounded-2xl border border-border/80 bg-secondary/60 text-foreground transition hover:bg-secondary active:scale-95"
+            >
+              <SlidersHorizontal className="size-[17px]" strokeWidth={1.85} />
+            </button>
+          </div>
+        </header>
+
+        {/* Primary Responsive Two-Column Editorial Architecture */}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-9">
+          {/* Start Pane: Single Dominant Focal Anchor (Hero + Goals on Desktop) */}
+          <div className="space-y-5 lg:sticky lg:top-6 lg:col-span-5">
+            <section
+              aria-label="مسارك الحالي"
+              className="hero-card relative overflow-hidden rounded-[22px] p-4 sm:p-5"
+            >
+              {/* Clean Unboxed Kicker */}
+              <div className="flex items-center justify-between gap-3 text-[12px] font-medium text-muted-foreground">
+                <span className="truncate">
+                  المسار الأساسي · {levelInfo.code} {levelInfo.name}
+                </span>
+                <span className="shrink-0 font-display text-[12.5px] font-bold tabular-nums text-primary">
+                  {levelPct}%
+                </span>
+              </div>
+
+              {/* Expressive Stage Heading */}
+              <div className="mt-1.5 flex items-baseline justify-between gap-3">
+                <h1 className="font-display text-[23px] font-extrabold leading-tight tracking-tight text-foreground sm:text-[26px]">
+                  {nodeInfo.kind === "stage"
+                    ? `المرحلة ${nodeInfo.number}`
+                    : `المراجعة ${nodeInfo.number}`}
+                </h1>
+                <span className="shrink-0 text-[11.5px] text-muted-foreground tabular-nums">
+                  من 936 مرحلة
+                </span>
+              </div>
+
+              {/* Thin Luminous Progress Track */}
+              <div className="mt-3 h-[5px] w-full overflow-hidden rounded-full bg-foreground/10">
+                <div
+                  className="h-full rounded-full bg-bar transition-all duration-700"
+                  style={{ width: `${Math.max(started ? 4 : 0, levelPct)}%` }}
+                />
+              </div>
+
+              {/* Primary CTA + Quiet Secondary Ni·NA Controls */}
+              <div className="mt-4 flex items-center gap-2">
+                <Link
+                  to="/learn"
+                  onMouseEnter={() => prefetchRoute("/learn")}
+                  className="flex min-h-[44px] min-w-0 flex-1 items-center justify-center rounded-2xl bg-primary px-4 text-[13.5px] font-bold text-primary-foreground transition duration-150 hover:opacity-95 active:scale-[0.985] whitespace-nowrap"
+                >
+                  {started ? "متابعة المسار" : "ابدأ أول مرحلة"}
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => openNiChat(undefined, "ni")}
+                  aria-label="افتح المساعد الذكي NI و NA"
+                  className="flex min-h-[44px] shrink-0 items-center justify-center rounded-2xl border border-border bg-background/45 px-3 font-display text-[11.5px] font-bold tracking-wide text-foreground transition hover:bg-secondary active:scale-95 whitespace-nowrap"
+                >
+                  Ni · NA
+                </button>
+                <button
+                  type="button"
+                  onClick={() => writeNiHidden(!niHidden)}
+                  aria-label={niHidden ? "إظهار الروبوتين NI و NA" : "إخفاء الروبوتين NI و NA"}
+                  className="flex min-h-[44px] shrink-0 items-center justify-center rounded-2xl border border-border bg-background/45 px-2.5 text-[11.5px] font-medium text-muted-foreground transition hover:bg-secondary hover:text-foreground active:scale-95 whitespace-nowrap"
+                >
+                  {niHidden ? "إظهار" : "إخفاء"}
+                </button>
+              </div>
+
+              {/* Clean Unboxed Telemetry Strip */}
+              <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-border/70 pt-3 text-[11.5px] text-muted-foreground tabular-nums">
+                <span className="font-semibold text-foreground/90">
+                  {completedStages.length} مرحلة
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>{learnedWordsCount} كلمة</span>
+                <span aria-hidden="true">·</span>
+                <span>{todayMinutes} د اليوم</span>
+                <span aria-hidden="true">·</span>
+                <Link
+                  to="/top-300"
+                  className="transition hover:text-primary"
+                >
+                  التوب 300 ({formatDailyHoursNumeric(appStats.dailyUsageSeconds)} س)
+                </Link>
+                <span aria-hidden="true">·</span>
+                <Link
+                  to="/nir-pass"
+                  onMouseEnter={() => prefetchRoute("/nir-pass")}
+                  className="font-semibold text-reward transition hover:underline"
+                >
+                  {nirPass.claimableCount > 0
+                    ? `نير باس (${nirPass.claimableCount} جائزة)`
+                    : nirPass.claimableMissionsCount > 0
+                      ? `نير باس (${nirPass.claimableMissionsCount} مهمة)`
+                      : `نير باس · ${nirPass.currentTier}/30`}
+                </Link>
+                <span aria-hidden="true">·</span>
+                <Link
+                  to="/events"
+                  onMouseEnter={() => prefetchRoute("/events")}
+                  className="font-semibold text-primary transition hover:underline"
+                >
+                  الأحداث والفعاليات
+                </Link>
+              </div>
+            </section>
+
+            {/* Daily Goals visible in sticky start column on desktop */}
+            <div className="hidden lg:block">
+              <Goals />
+            </div>
+          </div>
+
+          {/* Main Column: Compact "تمرّن وتعلّم" + Rotating Top-5 Features Spotlight */}
+          <div className="lg:col-span-7 lg:-mt-4">
+            <LearnPracticeHub
+              todayTotalCount={todayTotalCount}
+              todayUnreviewedCount={todayUnreviewedCount}
+              dueCount={dueCount}
+              totalCount={totalCount}
+              placementSummary={placementSummary}
+              hiddenItems={hiddenItemSet}
+              hasWallpaper={hasWallpaper}
+            />
+
+            {/* Rotating Top-5 Flagship Features Card directly underneath Learn & Practice */}
+            <FeaturedSpotlightCard />
+          </div>
+        </div>
+
+        {/* Specialties 250+ & Arab School Curricula — Calm, Tidy Shelf */}
+        <div className="mt-6">
+          <SpecialtiesShowcase
+            lang={prefs.active}
+            uiLang={prefs.uiLang}
+            uiDir={uiLangInfo.dir}
+            hasWallpaper={hasWallpaper}
+          />
+        </div>
+
+        {/* Editorial Rest Shelf: Featured Stories */}
+        {featuredStories.length > 0 && (
+          <section aria-label="القصص المختارة" className="mt-6">
+            <div className="mb-2.5 flex items-baseline justify-between gap-3">
+              <h2 className="font-display text-[16px] font-bold text-foreground">
+                القصص والروايات
+              </h2>
+              <Link
+                to="/stories"
+                onMouseEnter={() => prefetchRoute("/stories")}
+                className="text-[12px] font-semibold text-primary transition hover:underline whitespace-nowrap shrink-0"
+              >
+                عرض الكل
+              </Link>
+            </div>
+            <div className="no-scrollbar flex gap-2.5 overflow-x-auto pb-1">
+              {featuredStories.map((story) => (
+                <Link
+                  key={story.id}
+                  to={`/story/${story.id}`}
+                  className="group shrink-0 transition active:scale-[0.98]"
+                >
+                  <StoryCover
+                    id={story.id}
+                    title={story.title}
+                    level={story.level}
+                    alt={story.arabicTitle}
+                    lang={prefs.active}
+                    wordCount={story.wordCount}
+                    parts={story.parts}
+                    variant="card"
+                    size="sm"
+                    className="w-[88px] transition-transform duration-200 group-hover:scale-[1.02] sm:w-[98px]"
+                  />
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Daily Goals on Mobile/Tablet */}
+        <div className="mt-6 lg:hidden">
+          <Goals />
+        </div>
+
+        {/* Quiet Footer Customization Action */}
+        <div className="mt-7 flex justify-center">
+          <button
+            type="button"
+            onClick={() => setCustomizeOpen(true)}
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-2xl border border-border/75 px-4 py-2 text-[12px] font-medium text-muted-foreground transition hover:border-border hover:text-foreground active:scale-95"
+          >
+            <SlidersHorizontal className="size-3.5 text-primary" />
+            <span>تخصيص الألوان وتصميم الواجهة</span>
+          </button>
+        </div>
+
+        {customizeOpen && (
+          <Suspense fallback={null}>
+            <LazyCustomizationSheet
+              open={customizeOpen}
+              onClose={() => setCustomizeOpen(false)}
+              initialTab="colors"
+            />
+          </Suspense>
+        )}
+      </main>
+    );
+  }
+
+  return (
+    <main className="mx-auto min-h-screen max-w-md px-4 pb-10 pt-3 md:max-w-3xl lg:max-w-5xl lg:px-6">
+      {/* Top Hero Header Card adapted to active Home Design Preset */}
+      {isStudioAppDesign(designId) ? (
+        <StudioHomeHero
+          designId={designId}
+          user={user}
+          profile={profile}
+          activeLangName={activeLangName}
+          langFlag={langInfo.flag}
+          uiLangFlag={uiLangInfo.flag}
+          uiLangNative={uiLangInfo.native}
+          levelCode={levelInfo.code}
+          levelName={levelInfo.name}
+          nodeKind={nodeInfo.kind}
+          nodeNumber={nodeInfo.number}
+          levelPct={levelPct}
+          started={started}
+          completedStagesCount={completedStages.length}
+          learnedWordsCount={learnedWordsCount}
+          todayMinutes={todayMinutes}
+          dailyHoursFormatted={formatDailyHoursNumeric(appStats.dailyUsageSeconds)}
+          niHidden={niHidden}
+          onOpenNi={() => openNiChat(undefined, "ni")}
+          onToggleNiHidden={() => writeNiHidden(!niHidden)}
+          onOpenCustomize={() => setCustomizeOpen(true)}
+          onGoogleSignIn={signInWithGoogle}
+        />
+      ) : designId === "bento" ? (
+        <section className="hero-card relative overflow-hidden rounded-3xl p-4 animate-rise">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <Link
+                to="/profile"
+                onMouseEnter={() => prefetchRoute("/profile")}
+                aria-label="الملف الشخصي"
+                className="shrink-0 rounded-2xl bg-[var(--s-bg)] ring-2 ring-border/70 transition active:scale-95"
+              >
+                {user && profile?.avatarSrc ? (
+                  <UserAvatar src={profile.avatarSrc} name={profile.name} className="size-12 rounded-2xl" />
+                ) : (
+                  <div className="grid size-12 place-items-center rounded-2xl bg-secondary font-display text-lg font-bold text-foreground">
+                    {(profile?.name?.[0] || "N").toUpperCase()}
+                  </div>
+                )}
+              </Link>
+              <div className="min-w-0">
+                <Link to="/profile" className="block truncate text-base font-bold text-foreground">
+                  {user ? (profile?.name ?? "nearfa") : "nearfa"}
+                </Link>
+                <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
+                  <Link to="/settings?open=langs" className="inline-flex items-center gap-1 hover:text-foreground">
+                    <span>{activeLangName}</span>
+                    <span aria-hidden="true">{langInfo.flag}</span>
+                  </Link>
+                  <span>·</span>
+                  <span>
+                    {levelInfo.code} {levelInfo.name}
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <Link
+                to="/guide"
+                onMouseEnter={() => prefetchRoute("/guide")}
+                className="inline-flex h-8 items-center gap-1 rounded-xl border border-border bg-secondary/80 px-2.5 text-[11px] font-bold text-foreground transition hover:bg-secondary"
+              >
+                <Compass className="size-3.5 text-primary" />
+                <span>دلّيني</span>
+              </Link>
+              <button
+                type="button"
+                onClick={() => setCustomizeOpen(true)}
+                aria-label="تغيير تصميم الشاشة"
+                className="grid size-8 place-items-center rounded-xl border border-border bg-secondary/80 text-foreground transition hover:bg-secondary"
+              >
+                <SlidersHorizontal className="size-3.5" />
+              </button>
+            </div>
+          </div>
+
+          <div className="mt-3.5 grid grid-cols-3 gap-2">
+            <Link
+              to="/learn"
+              className="col-span-2 flex flex-col justify-between rounded-2xl bg-primary p-3 text-primary-foreground shadow-xs transition hover:opacity-95 active:scale-[0.99]"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold">
+                  {started ? "متابعة المسار" : "ابدأ أول مرحلة"}
+                </span>
+                <span className="font-display text-[11px] font-bold tabular-nums opacity-90">
+                  {levelPct}%
+                </span>
+              </div>
+              <div className="mt-2">
+                <p className="text-[11px] opacity-85">
+                  {nodeInfo.kind === "stage"
+                    ? `المرحلة ${nodeInfo.number}`
+                    : `المراجعة ${nodeInfo.number}`}{" "}
+                  · {completedStages.length} مكتملة
+                </p>
+                <span className="mt-1.5 block h-1.5 w-full overflow-hidden rounded-full bg-primary-foreground/25">
+                  <span
+                    className="block h-full rounded-full bg-primary-foreground transition-all duration-700"
+                    style={{ width: `${levelPct}%` }}
+                  />
+                </span>
+              </div>
+            </Link>
+            <div className="flex flex-col justify-between gap-1.5">
+              <button
+                type="button"
+                onClick={() => openNiChat(undefined, "ni")}
+                className="flex flex-1 items-center justify-center rounded-xl border border-border bg-secondary/85 px-2 font-display text-[11px] font-bold text-foreground transition hover:bg-secondary"
+              >
+                Ni · NA
+              </button>
+              <button
+                type="button"
+                onClick={() => writeNiHidden(!niHidden)}
+                className="flex flex-1 items-center justify-center rounded-xl border border-border bg-secondary/60 px-2 text-[11px] font-semibold text-muted-foreground transition hover:text-foreground"
+              >
+                {niHidden ? "إظهار" : "إخفاء"}
+              </button>
+            </div>
+          </div>
+          {!user && (
+            <div className="mt-2.5 flex items-center justify-between gap-2 rounded-2xl border border-primary/25 bg-background/70 px-3 py-2">
+              <span className="min-w-0 truncate text-[11px] font-medium text-foreground">
+                سجّل بحسابك حتى ينحفظ تقدّمك دائماً
+              </span>
+              <button
+                type="button"
+                onClick={async () => {
+                  const err = await signInWithGoogle();
+                  if (err) toast.error(err);
+                  else toast.success("تم ربط حساب Google ومزامنة تقدّمك");
+                }}
+                className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full bg-google px-2.5 text-[11px] font-semibold text-google-foreground border border-google-border"
+              >
+                <span>Google</span>
+              </button>
+            </div>
+          )}
+        </section>
+      ) : designId === "tiles" ? (
+        <section className="hero-card relative overflow-hidden rounded-3xl p-4 text-center animate-rise">
+          <div className="flex items-center justify-between">
+            <Link
+              to="/guide"
+              onMouseEnter={() => prefetchRoute("/guide")}
+              className="inline-flex h-8 items-center gap-1 rounded-xl border border-border bg-secondary/80 px-2.5 text-[11px] font-bold text-foreground"
+            >
+              <Compass className="size-3.5 text-primary" />
+              <span>دلّيني</span>
+            </Link>
+            <div className="flex items-center gap-1.5">
+              <Link
+                to="/settings?open=ui-lang"
+                className="inline-flex h-8 items-center gap-1 rounded-xl border border-border bg-secondary/70 px-2 text-[10.5px] font-medium text-muted-foreground"
+              >
+                <span aria-hidden="true">{uiLangInfo.flag}</span>
+                <span data-no-ui-translate="true">{uiLangInfo.native}</span>
+              </Link>
+              <button
+                type="button"
+                onClick={() => setCustomizeOpen(true)}
+                aria-label="تخصيص الشاشة"
+                className="grid size-8 place-items-center rounded-xl border border-border bg-secondary/80 text-foreground"
+              >
+                <SlidersHorizontal className="size-3.5" />
+              </button>
+            </div>
+          </div>
+
+          <Link
+            to="/profile"
+            onMouseEnter={() => prefetchRoute("/profile")}
+            className="mx-auto mt-1 inline-block rounded-full ring-4 ring-primary/15 transition active:scale-95"
+          >
+            {user && profile?.avatarSrc ? (
+              <UserAvatar src={profile.avatarSrc} name={profile.name} className="size-16 rounded-full" />
+            ) : (
+              <div className="grid size-16 place-items-center rounded-full bg-secondary font-display text-2xl font-bold text-foreground">
+                {(profile?.name?.[0] || "N").toUpperCase()}
+              </div>
+            )}
+          </Link>
+          <h1 className="mt-2 truncate text-lg font-bold text-foreground">
+            {user ? (profile?.name ?? "nearfa") : "nearfa"}
+          </h1>
+          <Link
+            to="/settings?open=langs"
+            className="mt-0.5 inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+          >
+            <span>{activeLangName}</span>
+            <span aria-hidden="true">{langInfo.flag}</span>
+            <span>· {levelInfo.code}</span>
+          </Link>
+
+          <div className="mt-3 flex items-center gap-2">
+            <Link
+              to="/learn"
+              className="flex h-10 flex-1 items-center justify-center rounded-2xl bg-primary px-4 text-xs font-bold text-primary-foreground shadow-xs transition hover:opacity-95"
+            >
+              {started ? "متابعة المسار" : "ابدأ أول مرحلة"} ({levelPct}%)
+            </Link>
+            <button
+              type="button"
+              onClick={() => openNiChat(undefined, "ni")}
+              className="flex h-10 shrink-0 items-center justify-center rounded-2xl border border-border bg-secondary px-3 font-display text-xs font-bold text-foreground"
+            >
+              Ni · NA
+            </button>
+            <button
+              type="button"
+              onClick={() => writeNiHidden(!niHidden)}
+              className="flex h-10 shrink-0 items-center justify-center rounded-2xl border border-border bg-secondary px-3 text-xs font-semibold text-muted-foreground"
+            >
+              {niHidden ? "إظهار" : "إخفاء"}
+            </button>
+          </div>
+
+          <div className="mt-3 grid grid-cols-3 divide-x divide-x-reverse divide-border rounded-2xl bg-secondary/55 py-2 text-[11px] font-semibold tabular-nums">
+            <span>{completedStages.length} مرحلة</span>
+            <span>{learnedWordsCount} كلمة</span>
+            <span>{todayMinutes} د اليوم</span>
+          </div>
+        </section>
+      ) : designId === "compact" ? (
+        <section className="hero-card relative overflow-hidden rounded-2xl p-3 animate-rise">
+          <div className="flex items-center gap-2.5">
+            <Link
+              to="/profile"
+              onMouseEnter={() => prefetchRoute("/profile")}
+              aria-label="الملف الشخصي"
+              className="shrink-0 rounded-full ring-2 ring-border"
+            >
+              {user && profile?.avatarSrc ? (
+                <UserAvatar src={profile.avatarSrc} name={profile.name} className="size-10 rounded-full" />
+              ) : (
+                <div className="grid size-10 place-items-center rounded-full bg-secondary font-display text-base font-bold text-foreground">
+                  {(profile?.name?.[0] || "N").toUpperCase()}
+                </div>
+              )}
+            </Link>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5">
+                <h1 className="truncate text-sm font-bold text-foreground">
+                  {user ? (profile?.name ?? "nearfa") : "nearfa"}
+                </h1>
+                <Link
+                  to="/settings?open=langs"
+                  className="shrink-0 text-[11px] font-medium text-muted-foreground hover:text-foreground"
+                >
+                  {langInfo.flag} {activeLangName}
+                </Link>
+              </div>
+              <div className="mt-1 flex items-center gap-2">
+                <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-foreground/12">
+                  <span
+                    className="block h-full rounded-full bg-bar transition-all duration-700"
+                    style={{ width: `${levelPct}%` }}
+                  />
+                </span>
+                <span className="font-display text-[10.5px] font-bold tabular-nums text-muted-foreground">
+                  {levelInfo.code} · {levelPct}%
+                </span>
+              </div>
+            </div>
+            <Link
+              to="/learn"
+              className="flex h-8 shrink-0 items-center justify-center rounded-xl bg-primary px-3 text-[11px] font-bold text-primary-foreground whitespace-nowrap"
+            >
+              {started ? "متابعة" : "ابدأ"}
+            </Link>
+          </div>
+          <div className="mt-2 flex items-center justify-between gap-2 border-t border-border/60 pt-2 text-[10.5px] text-muted-foreground">
+            <div className="flex items-center gap-2 tabular-nums">
+              <span>{completedStages.length} مرحلة</span>
+              <span>·</span>
+              <span>{todayMinutes}د</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <Link to="/guide" className="font-semibold text-primary hover:underline">
+                دلّيني
+              </Link>
+              <span>·</span>
+              <button
+                type="button"
+                onClick={() => openNiChat(undefined, "ni")}
+                className="font-display font-bold text-foreground hover:text-primary"
+              >
+                Ni·NA
+              </button>
+              <span>·</span>
+              <button
+                type="button"
+                onClick={() => setCustomizeOpen(true)}
+                className="font-semibold text-foreground hover:text-primary"
+              >
+                الشكل
+              </button>
+            </div>
+          </div>
+        </section>
+      ) : designId === "dock" ? (
+        <section className="hero-card relative overflow-hidden rounded-[26px] p-3.5 animate-rise">
+          <div className="flex items-center justify-between gap-2.5">
+            <Link to="/profile" className="flex min-w-0 items-center gap-2.5">
+              {user && profile?.avatarSrc ? (
+                <UserAvatar src={profile.avatarSrc} name={profile.name} className="size-11 rounded-2xl" />
+              ) : (
+                <div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-secondary font-display text-base font-bold text-foreground">
+                  {(profile?.name?.[0] || "N").toUpperCase()}
+                </div>
+              )}
+              <div className="min-w-0">
+                <h1 className="truncate text-sm font-bold text-foreground">
+                  {user ? (profile?.name ?? "nearfa") : "nearfa"}
+                </h1>
+                <p className="truncate text-[11px] text-muted-foreground">
+                  {langInfo.flag} {activeLangName} · {levelInfo.code}
+                </p>
+              </div>
+            </Link>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <Link
+                to="/guide"
+                onMouseEnter={() => prefetchRoute("/guide")}
+                className="inline-flex h-8 items-center gap-1 rounded-full bg-secondary px-2.5 text-[11px] font-bold text-foreground"
+              >
+                <Compass className="size-3.5 text-primary" />
+                <span>دلّيني</span>
+              </Link>
+              <button
+                type="button"
+                onClick={() => openNiChat(undefined, "ni")}
+                className="inline-flex h-8 items-center rounded-full bg-secondary px-2.5 font-display text-[11px] font-bold text-foreground"
+              >
+                Ni·NA
+              </button>
+              <button
+                type="button"
+                onClick={() => setCustomizeOpen(true)}
+                aria-label="تخصيص الشاشة"
+                className="grid size-8 place-items-center rounded-full bg-secondary text-foreground"
+              >
+                <SlidersHorizontal className="size-3.5" />
+              </button>
+            </div>
+          </div>
+          <div className="mt-3 flex items-center gap-2">
+            <Link
+              to="/learn"
+              className="flex h-10 flex-1 items-center justify-between rounded-2xl bg-primary px-4 text-xs font-bold text-primary-foreground shadow-xs transition hover:opacity-95"
+            >
+              <span>{started ? `متابعة · المرحلة ${nodeInfo.number}` : "ابدأ أول مرحلة"}</span>
+              <span className="font-display tabular-nums opacity-90">{levelPct}%</span>
+            </Link>
+          </div>
+        </section>
+      ) : designId === "magazine" ? (
+        <section className="hero-card relative overflow-hidden rounded-2xl p-4 sm:p-5 animate-rise">
+          <div className="flex items-center justify-between gap-2 border-b border-border/70 pb-2.5 text-[11px] text-muted-foreground">
+            <div className="flex items-center gap-1.5 tabular-nums">
+              <Link to="/settings?open=langs" className="font-semibold text-foreground hover:text-primary">
+                {langInfo.flag} {activeLangName}
+              </Link>
+              <span>·</span>
+              <span>{levelInfo.code} {levelInfo.name}</span>
+              <span>·</span>
+              <span>{todayMinutes} دقيقة اليوم</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Link to="/guide" className="font-bold text-primary hover:underline">
+                دلّيني
+              </Link>
+              <button
+                type="button"
+                onClick={() => setCustomizeOpen(true)}
+                aria-label="تغيير الشكل"
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <SlidersHorizontal className="size-3.5" />
+              </button>
+            </div>
+          </div>
+          <div className="mt-3 flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <h1 className="truncate text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+                {user ? (profile?.name ?? "nearfa") : "nearfa"}
+              </h1>
+              <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">
+                {completedStages.length} مرحلة مكتملة · {learnedWordsCount} كلمة مكتسبة
+              </p>
+            </div>
+            <Link to="/profile" className="shrink-0">
+              {user && profile?.avatarSrc ? (
+                <UserAvatar src={profile.avatarSrc} name={profile.name} className="size-13 rounded-2xl" />
+              ) : (
+                <div className="grid size-13 place-items-center rounded-2xl bg-secondary font-display text-lg font-bold text-foreground">
+                  {(profile?.name?.[0] || "N").toUpperCase()}
+                </div>
+              )}
+            </Link>
+          </div>
+          <div className="mt-3.5 h-1.5 w-full overflow-hidden rounded-full bg-foreground/10">
+            <span
+              className="block h-full rounded-full bg-primary transition-all duration-700"
+              style={{ width: `${levelPct}%` }}
+            />
+          </div>
+          <div className="mt-3 flex items-center gap-2">
+            <Link
+              to="/learn"
+              className="flex h-10 flex-1 items-center justify-center rounded-xl bg-primary px-4 text-xs font-bold text-primary-foreground transition hover:opacity-95"
+            >
+              {started ? "متابعة القراءة والتعلّم" : "ابدأ أول مرحلة"} ({levelPct}%)
+            </Link>
+            <button
+              type="button"
+              onClick={() => openNiChat(undefined, "ni")}
+              className="flex h-10 shrink-0 items-center justify-center rounded-xl border border-border bg-secondary px-3 font-display text-xs font-bold text-foreground"
+            >
+              Ni · NA
+            </button>
+          </div>
+        </section>
+      ) : designId === "capsule" ? (
+        <section className="hero-card relative overflow-hidden rounded-[32px] p-4 animate-rise">
+          <div className="flex items-center gap-3">
+            <Link to="/profile" className="shrink-0 rounded-full ring-2 ring-primary/25">
+              {user && profile?.avatarSrc ? (
+                <UserAvatar src={profile.avatarSrc} name={profile.name} className="size-14 rounded-full" />
+              ) : (
+                <div className="grid size-14 place-items-center rounded-full bg-secondary font-display text-xl font-bold text-foreground">
+                  {(profile?.name?.[0] || "N").toUpperCase()}
+                </div>
+              )}
+            </Link>
+            <div className="min-w-0 flex-1">
+              <h1 className="truncate text-base font-bold text-foreground">
+                {user ? (profile?.name ?? "nearfa") : "nearfa"}
+              </h1>
+              <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                <Link to="/settings?open=langs" className="hover:text-foreground">
+                  {langInfo.flag} {activeLangName}
+                </Link>
+                <span>·</span>
+                <span className="tabular-nums">{levelInfo.code} · {levelPct}%</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setCustomizeOpen(true)}
+              aria-label="تخصيص الشاشة"
+              className="grid size-10 shrink-0 place-items-center rounded-full border border-border bg-secondary/80 text-foreground"
+            >
+              <SlidersHorizontal className="size-4" />
+            </button>
+          </div>
+          <div className="mt-3.5 flex flex-wrap items-center gap-2">
+            <Link
+              to="/learn"
+              className="flex h-10 min-w-[140px] flex-1 items-center justify-center rounded-full bg-primary px-4 text-xs font-bold text-primary-foreground shadow-xs"
+            >
+              {started ? "متابعة التعلّم" : "ابدأ أول مرحلة"}
+            </Link>
+            <Link
+              to="/guide"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-border bg-secondary px-3.5 text-xs font-bold text-foreground"
+            >
+              <Compass className="size-3.5 text-primary" />
+              <span>دلّيني</span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => openNiChat(undefined, "ni")}
+              className="inline-flex h-10 items-center rounded-full border border-border bg-secondary px-3.5 font-display text-xs font-bold text-foreground"
+            >
+              Ni · NA
+            </button>
+          </div>
+        </section>
+      ) : designId === "dashboard" ? (
+        <section className="hero-card relative overflow-hidden rounded-2xl p-4 animate-rise">
+          <div className="flex items-center justify-between gap-2">
+            <Link to="/profile" className="flex min-w-0 items-center gap-2.5">
+              {user && profile?.avatarSrc ? (
+                <UserAvatar src={profile.avatarSrc} name={profile.name} className="size-10 rounded-xl" />
+              ) : (
+                <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary font-display text-base font-bold text-foreground">
+                  {(profile?.name?.[0] || "N").toUpperCase()}
+                </div>
+              )}
+              <div className="min-w-0">
+                <h1 className="truncate text-sm font-bold text-foreground">
+                  {user ? (profile?.name ?? "nearfa") : "nearfa"}
+                </h1>
+                <p className="text-[11px] text-muted-foreground">
+                  {langInfo.flag} {activeLangName} · المرحلة {nodeInfo.number}
+                </p>
+              </div>
+            </Link>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <Link
+                to="/guide"
+                className="inline-flex h-8 items-center gap-1 rounded-lg border border-border bg-secondary/70 px-2.5 text-[11px] font-bold text-foreground"
+              >
+                <Compass className="size-3.5 text-primary" />
+                <span>دلّيني</span>
+              </Link>
+              <button
+                type="button"
+                onClick={() => setCustomizeOpen(true)}
+                aria-label="تخصيص الشاشة"
+                className="grid size-8 place-items-center rounded-lg border border-border bg-secondary/70 text-foreground"
+              >
+                <SlidersHorizontal className="size-3.5" />
+              </button>
+            </div>
+          </div>
+
+          <div className="mt-3 grid grid-cols-4 gap-2 text-center tabular-nums">
+            <div className="rounded-xl border border-border/70 bg-background/60 px-2 py-2">
+              <p className="font-display text-sm font-bold text-primary">{levelInfo.code}</p>
+              <p className="mt-0.5 text-[10px] text-muted-foreground">المستوى</p>
+            </div>
+            <div className="rounded-xl border border-border/70 bg-background/60 px-2 py-2">
+              <p className="font-display text-sm font-bold text-foreground">{completedStages.length}</p>
+              <p className="mt-0.5 text-[10px] text-muted-foreground">المراحل</p>
+            </div>
+            <div className="rounded-xl border border-border/70 bg-background/60 px-2 py-2">
+              <p className="font-display text-sm font-bold text-foreground">{learnedWordsCount}</p>
+              <p className="mt-0.5 text-[10px] text-muted-foreground">الكلمات</p>
+            </div>
+            <div className="rounded-xl border border-border/70 bg-background/60 px-2 py-2">
+              <p className="font-display text-sm font-bold text-foreground">{todayMinutes}د</p>
+              <p className="mt-0.5 text-[10px] text-muted-foreground">اليوم</p>
+            </div>
+          </div>
+
+          <div className="mt-3 flex items-center gap-2">
+            <Link
+              to="/learn"
+              className="flex h-9 flex-1 items-center justify-center rounded-xl bg-primary px-3 text-xs font-bold text-primary-foreground"
+            >
+              {started ? "متابعة المسار" : "ابدأ أول مرحلة"} · {levelPct}%
+            </Link>
+            <button
+              type="button"
+              onClick={() => openNiChat(undefined, "ni")}
+              className="flex h-9 shrink-0 items-center justify-center rounded-xl border border-border bg-secondary px-3 font-display text-xs font-bold text-foreground"
+            >
+              Ni · NA
+            </button>
+          </div>
+        </section>
+      ) : designId === "showcase" ? (
+        <section className="hero-card relative overflow-hidden rounded-3xl animate-rise">
+          <div className="relative h-40 w-full overflow-hidden bg-gradient-to-br from-primary/25 via-secondary to-accent/30 sm:h-48">
+            {profile?.coverSrc ? (
+              <img
+                src={profile.coverSrc}
+                alt={profile?.name ? `غلاف ${profile.name}` : "غلاف الملف الشخصي"}
+                referrerPolicy="no-referrer"
+                className="size-full object-cover"
+              />
+            ) : (
+              <div
+                aria-hidden="true"
+                className="hero-stripes pointer-events-none absolute inset-0 opacity-90"
+              />
+            )}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/10"
+            />
+            <div className="absolute inset-x-3 top-3 flex items-center justify-between">
+              <Link
+                to="/guide"
+                className="inline-flex h-8 items-center gap-1 rounded-full bg-black/45 px-3 text-[11px] font-semibold text-white backdrop-blur-md ring-1 ring-white/20"
+              >
+                <Compass className="size-3.5" />
+                <span>دلّيني</span>
+              </Link>
+              <button
+                type="button"
+                onClick={() => setCustomizeOpen(true)}
+                aria-label="تخصيص الشاشة"
+                className="grid size-8 place-items-center rounded-full bg-black/45 text-white backdrop-blur-md ring-1 ring-white/20"
+              >
+                <SlidersHorizontal className="size-3.5" />
+              </button>
+            </div>
+            <div className="absolute inset-x-4 bottom-3.5 flex items-end justify-between gap-3">
+              <Link to="/profile" className="flex min-w-0 items-center gap-3">
+                {user && profile?.avatarSrc ? (
+                  <UserAvatar src={profile.avatarSrc} name={profile.name} className="size-13 rounded-2xl ring-2 ring-white/70" />
+                ) : (
+                  <div className="grid size-13 shrink-0 place-items-center rounded-2xl bg-black/50 font-display text-lg font-bold text-white ring-2 ring-white/50">
+                    {(profile?.name?.[0] || "N").toUpperCase()}
+                  </div>
+                )}
+                <div className="min-w-0 text-white">
+                  <h1 className="truncate text-lg font-bold leading-tight">
+                    {user ? (profile?.name ?? "nearfa") : "nearfa"}
+                  </h1>
+                  <p className="mt-0.5 text-xs text-white/85">
+                    {langInfo.flag} {activeLangName} · {levelInfo.code} {levelInfo.name}
+                  </p>
+                </div>
+              </Link>
+              <span className="shrink-0 font-display text-xs font-bold tabular-nums text-white/90">
+                {levelPct}%
+              </span>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 p-3">
+            <Link
+              to="/learn"
+              className="flex h-10 flex-1 items-center justify-center rounded-2xl bg-primary px-4 text-xs font-bold text-primary-foreground shadow-xs"
+            >
+              {started ? "متابعة الرحلة" : "ابدأ أول مرحلة"}
+            </Link>
+            <button
+              type="button"
+              onClick={() => openNiChat(undefined, "ni")}
+              className="flex h-10 shrink-0 items-center justify-center rounded-2xl border border-border bg-secondary px-3.5 font-display text-xs font-bold text-foreground"
+            >
+              Ni · NA
+            </button>
+          </div>
+        </section>
+      ) : designId === "minimal" ? (
+        <section className="border-b border-border/70 pb-4 pt-1 animate-rise">
+          <div className="flex items-center justify-between gap-3">
+            <Link to="/profile" className="flex min-w-0 items-center gap-2.5">
+              {user && profile?.avatarSrc ? (
+                <UserAvatar src={profile.avatarSrc} name={profile.name} className="size-10 rounded-full" />
+              ) : (
+                <div className="grid size-10 shrink-0 place-items-center rounded-full bg-muted font-display text-sm font-bold text-foreground">
+                  {(profile?.name?.[0] || "N").toUpperCase()}
+                </div>
+              )}
+              <div className="min-w-0">
+                <h1 className="truncate text-base font-bold text-foreground">
+                  {user ? (profile?.name ?? "nearfa") : "nearfa"}
+                </h1>
+                <p className="text-xs text-muted-foreground tabular-nums">
+                  {activeLangName} · {levelInfo.code} · {completedStages.length} مرحلة · {todayMinutes}د
+                </p>
+              </div>
+            </Link>
+            <Link
+              to="/learn"
+              className="inline-flex h-9 shrink-0 items-center justify-center rounded-lg bg-primary px-3.5 text-xs font-bold text-primary-foreground whitespace-nowrap"
+            >
+              {started ? "متابعة" : "ابدأ"}
+            </Link>
+          </div>
+          <div className="mt-3 h-[2px] w-full overflow-hidden rounded-full bg-border">
+            <span
+              className="block h-full bg-primary transition-all duration-700"
+              style={{ width: `${levelPct}%` }}
+            />
+          </div>
+          <div className="mt-2.5 flex items-center justify-between gap-2 text-xs text-muted-foreground">
+            <Link to="/settings?open=langs" className="hover:text-foreground hover:underline">
+              تغيير اللغة ({langInfo.flag})
+            </Link>
+            <div className="flex items-center gap-3">
+              <Link to="/guide" className="font-semibold text-primary hover:underline">
+                دلّيني
+              </Link>
+              <button
+                type="button"
+                onClick={() => openNiChat(undefined, "ni")}
+                className="font-display font-semibold hover:text-foreground"
+              >
+                Ni·NA
+              </button>
+              <button
+                type="button"
+                onClick={() => setCustomizeOpen(true)}
+                className="hover:text-foreground hover:underline"
+              >
+                الشكل
+              </button>
+            </div>
+          </div>
+        </section>
+      ) : (
+        <section
+          className={cn(
+            "hero-card relative overflow-hidden animate-rise",
+            designId === "focus" && "rounded-[28px]",
+            designId === "editorial" && "rounded-xl",
+            designId === "classic" && "rounded-3xl",
+          )}
+        >
+          {/* User Cover Banner */}
+          <div
+            className={cn(
+              "relative w-full overflow-hidden bg-gradient-to-br from-primary/15 via-secondary to-accent/25",
+              designId === "focus"
+                ? "h-32 sm:h-36"
+                : designId === "editorial"
+                  ? "h-16 sm:h-20"
+                  : "h-24 sm:h-28",
+            )}
+          >
+            <Link
+              to="/profile"
+              onMouseEnter={() => prefetchRoute("/profile")}
+              onTouchStart={() => prefetchRoute("/profile")}
+              aria-label="الملف الشخصي الكامل"
+              className="block size-full"
+            >
+              {profile?.coverSrc ? (
+                <img
+                  src={profile.coverSrc}
+                  alt={profile?.name ? `غلاف ${profile.name}` : "غلاف الملف الشخصي"}
+                  referrerPolicy="no-referrer"
+                  className="size-full object-cover"
+                />
+              ) : (
+                <div
+                  aria-hidden="true"
+                  className="hero-stripes pointer-events-none absolute inset-0 opacity-85"
+                />
+              )}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/35 to-transparent"
+              />
+              <span
+                className={cn(
+                  "pointer-events-none absolute bottom-2.5 left-3 inline-flex items-center gap-1 bg-black/45 px-2.5 py-1 text-[11px] font-semibold text-white/95 backdrop-blur-md ring-1 ring-white/20",
+                  designId === "editorial" ? "rounded-md" : "rounded-full",
+                )}
+              >
+                <UserRound className="size-3" />
+                <span>البروفايل</span>
+              </span>
+            </Link>
+            {!niHidden && (
+              <div className="pointer-events-none absolute left-3 top-2.5 hidden items-center gap-1 sm:flex">
+                <div data-na-home="true" aria-hidden="true" className="h-[26px] w-[34px]" />
+                <div data-ni-home="true" aria-hidden="true" className="h-[26px] w-[34px]" />
+              </div>
+            )}
+            <Link
+              to="/guide"
+              onMouseEnter={() => prefetchRoute("/guide")}
+              onTouchStart={() => prefetchRoute("/guide")}
+              aria-label="دلّيني دليل التائهين"
+              className={cn(
+                "absolute bottom-2.5 right-3 z-10 inline-flex items-center gap-1 bg-black/45 px-2.5 py-1 text-[11px] font-semibold text-white/95 backdrop-blur-md ring-1 ring-white/20 transition hover:bg-black/65 active:scale-95",
+                designId === "editorial" ? "rounded-md" : "rounded-full",
+              )}
+            >
+              <Compass className="size-3" />
+              <span>دلّيني</span>
+            </Link>
+          </div>
+
+          <div
+            className={cn(
+              "relative z-10",
+              designId === "focus" ? "px-5 pb-4" : "px-3.5 pb-3 sm:px-4 sm:pb-3.5",
+            )}
+          >
+            {/* Overlapping User Avatar + Name & Language */}
+            <div className="flex items-end gap-3">
+              <Link
+                to="/profile"
+                onMouseEnter={() => prefetchRoute("/profile")}
+                onTouchStart={() => prefetchRoute("/profile")}
+                aria-label="الملف الشخصي"
+                className={cn(
+                  "shrink-0 bg-[var(--s-bg)] ring-[3px] ring-[var(--s-bg)] shadow-sm transition active:scale-95",
+                  designId === "focus"
+                    ? "-mt-10 rounded-full"
+                    : designId === "editorial"
+                      ? "-mt-6 rounded-xl"
+                      : "-mt-8 rounded-full",
+                )}
+              >
+                {user && profile?.avatarSrc ? (
+                  <UserAvatar
+                    src={profile.avatarSrc}
+                    name={profile.name}
+                    className={cn(
+                      designId === "focus"
+                        ? "size-20 rounded-full"
+                        : designId === "editorial"
+                          ? "size-14 rounded-xl"
+                          : "size-16 rounded-full",
+                    )}
+                  />
+                ) : (
+                  <div
+                    className={cn(
+                      "grid place-items-center bg-secondary font-display font-bold text-foreground",
+                      designId === "focus"
+                        ? "size-20 rounded-full text-2xl"
+                        : designId === "editorial"
+                          ? "size-14 rounded-xl text-xl"
+                          : "size-16 rounded-full text-2xl",
+                    )}
+                  >
+                    {(profile?.name?.[0] || "N").toUpperCase()}
+                  </div>
+                )}
+              </Link>
+              <div className="min-w-0 flex-1 pt-1.5">
+                <Link
+                  to="/profile"
+                  onMouseEnter={() => prefetchRoute("/profile")}
+                  className="block min-w-0 transition hover:opacity-85"
+                >
+                  <h1
+                    className={cn(
+                      "truncate font-bold leading-tight text-foreground",
+                      designId === "focus" ? "text-xl sm:text-2xl" : "text-lg sm:text-xl",
+                    )}
+                  >
+                    {user ? (profile?.name ?? "nearfa") : "nearfa"}
+                  </h1>
+                </Link>
+                <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+                  <Link
+                    to="/settings?open=langs"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition hover:text-foreground"
+                  >
+                    <span>{activeLangName}</span>
+                    <span aria-hidden="true">{langInfo.flag}</span>
+                  </Link>
+                  <span aria-hidden="true" className="text-[10px] text-muted-foreground/50">·</span>
+                  <Link
+                    to="/settings?open=ui-lang"
+                    aria-label="تغيير لغة التطبيق"
+                    className={cn(
+                      "inline-flex items-center gap-1 border border-border/70 bg-secondary/70 px-2 py-0.5 text-[10.5px] font-medium text-muted-foreground transition hover:text-foreground",
+                      designId === "editorial" ? "rounded-md" : "rounded-full",
+                    )}
+                  >
+                    <span aria-hidden="true">{uiLangInfo.flag}</span>
+                    <span data-no-ui-translate="true">{uiLangInfo.native}</span>
+                  </Link>
+                </div>
+              </div>
+            </div>
+
+            {/* Stage progress bar */}
+            <div className="relative z-10 mt-2.5 flex items-center gap-2.5">
+              <span className="shrink-0 text-[11px] font-medium text-muted-foreground">
+                {nodeInfo.kind === "stage"
+                  ? `المرحلة ${nodeInfo.number}`
+                  : `المراجعة ${nodeInfo.number}`}
+              </span>
+              <span className="h-[2.5px] flex-1 overflow-hidden rounded-full bg-foreground/12">
+                <span
+                  className="block h-full rounded-full bg-bar transition-all duration-700"
+                  style={{ width: `${levelPct}%` }}
+                />
+              </span>
+              <span className="shrink-0 font-display text-[11px] font-medium tabular-nums text-muted-foreground">
+                {levelPct}%
+              </span>
+            </div>
+
+            {/* Action row */}
+            <div className="relative z-10 mt-2.5 flex items-center gap-1.5">
+              <Link
+                to="/learn"
+                className={cn(
+                  "flex min-w-0 flex-1 items-center justify-center bg-primary px-3.5 text-xs font-bold text-primary-foreground shadow-xs transition hover:opacity-95 active:scale-[0.99] whitespace-nowrap",
+                  designId === "focus"
+                    ? "h-11 rounded-2xl text-sm"
+                    : designId === "editorial"
+                      ? "h-9 rounded-lg"
+                      : "h-9 rounded-full",
+                )}
+              >
+                {started ? "متابعة" : "ابدأ أول مرحلة"}
+              </Link>
+              <button
+                type="button"
+                onClick={() => openNiChat(undefined, "ni")}
+                aria-label="افتح المساعد الذكي NI و NA"
+                className={cn(
+                  "flex shrink-0 items-center justify-center border border-border bg-secondary/90 px-3 font-display text-[11px] font-bold tracking-wide text-foreground transition hover:bg-secondary active:scale-95 whitespace-nowrap",
+                  designId === "focus"
+                    ? "h-11 rounded-2xl"
+                    : designId === "editorial"
+                      ? "h-9 rounded-lg"
+                      : "h-9 rounded-full",
+                )}
+              >
+                Ni · NA
+              </button>
+              <button
+                type="button"
+                onClick={() => writeNiHidden(!niHidden)}
+                aria-label={niHidden ? "إظهار الروبوتين NI و NA" : "إخفاء الروبوتين NI و NA"}
+                className={cn(
+                  "flex shrink-0 items-center justify-center border border-border bg-secondary/90 px-3 text-[11px] font-semibold text-foreground transition hover:bg-secondary active:scale-95 whitespace-nowrap",
+                  designId === "focus"
+                    ? "h-11 rounded-2xl"
+                    : designId === "editorial"
+                      ? "h-9 rounded-lg"
+                      : "h-9 rounded-full",
+                )}
+              >
+                {niHidden ? "إظهار" : "إخفاء"}
+              </button>
+            </div>
+
+            {/* Inline bottom stats strip */}
+            {designId === "editorial" ? (
+              <div className="mt-3 grid grid-cols-4 divide-x divide-x-reverse divide-border rounded-lg border border-border/70 bg-background/50 py-1.5 text-center text-[10.5px] font-medium text-muted-foreground tabular-nums">
+                <span className="font-bold text-foreground">{levelInfo.code}</span>
+                <span>{completedStages.length} مرحلة</span>
+                <span>{learnedWordsCount} كلمة</span>
+                <span>{todayMinutes}د اليوم</span>
+              </div>
+            ) : (
+              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[10.5px] font-medium text-muted-foreground tabular-nums">
+                <span className="text-foreground/90 font-semibold">
+                  {levelInfo.code} {levelInfo.name}
+                </span>
+                <span>{completedStages.length} مراحل</span>
+                <span>{learnedWordsCount} كلمات</span>
+                <span>{todayMinutes} دقيقة</span>
+                <span>{formatDailyHoursNumeric(appStats.dailyUsageSeconds)} ساعة اليوم</span>
+              </div>
+            )}
+
+            {!user && (
+              <div
+                className={cn(
+                  "mt-2.5 flex items-center justify-between gap-2 border border-primary/25 bg-background/70 px-3 py-2",
+                  designId === "editorial" ? "rounded-lg" : "rounded-2xl",
+                )}
+              >
+                <span className="min-w-0 truncate text-[11px] font-medium text-foreground">
+                  سجّل بحسابك حتى ينحفظ تقدّمك دائماً
+                </span>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const err = await signInWithGoogle();
+                      if (err) toast.error(err);
+                      else toast.success("تم ربط حساب Google ومزامنة تقدّمك");
+                    }}
+                    className="inline-flex h-7 items-center gap-1 rounded-full bg-google px-2.5 text-[11px] font-semibold text-google-foreground border border-google-border transition active:scale-95"
+                  >
+                    <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24">
+                      <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z" />
+                      <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z" />
+                      <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z" />
+                      <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z" />
+                    </svg>
+                    <span>Google</span>
+                  </button>
+                  <Link
+                    to="/settings"
+                    className="inline-flex h-7 items-center rounded-full border border-border bg-secondary px-2.5 text-[11px] font-semibold text-foreground transition active:scale-95"
+                  >
+                    بالبريد
+                  </Link>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* Dynamic Ordered Home Sections */}
+      {renderEntries.map((entry, idx) => {
+        if (entry.kind === "single") {
+          if (entry.blockId === "quickTabs") return renderQuickTabsBlock();
+          if (entry.blockId === "goals") {
+            return (
+              <div key="goals" className="mt-4">
+                <Goals />
+              </div>
+            );
+          }
+          if (entry.blockId === "everyday") {
+            return renderEverydaySection();
+          }
+          if (entry.blockId === "specialties") {
+            return (
+              <SpecialtiesShowcase
+                key="specialties"
+                lang={prefs.active}
+                uiLang={prefs.uiLang}
+                uiDir={uiLangInfo.dir}
+                hasWallpaper={hasWallpaper}
+              />
+            );
+          }
+          return null;
+        }
+
+        const renderedGroups = entry.groups
+          .map((gid) => renderGroupSection(gid))
+          .filter(Boolean);
+        if (renderedGroups.length === 0) return null;
+
+        const twoColGroups =
+          designId === "classic" ||
+          designId === "compact" ||
+          designId === "minimal" ||
+          designId === "cupertino" ||
+          designId === "notion";
+
+        return (
+          <div
+            key={`grid-${idx}`}
+            className={cn(
+              "mt-6 grid grid-cols-1 gap-6",
+              twoColGroups && "lg:grid-cols-2",
+            )}
+          >
+            {renderedGroups}
+          </div>
+        );
+      })}
+
+      {/* Quick Live Home Customization Trigger */}
+      <div className="mt-6 flex justify-center">
+        <button
+          type="button"
+          onClick={() => setCustomizeOpen(true)}
+          className={cn(
+            "surface inline-flex min-h-[42px] items-center gap-2 border border-border/70 px-4 py-2 text-xs font-semibold text-muted-foreground transition hover:text-foreground active:scale-95",
+            designId === "editorial" ? "rounded-xl" : "rounded-full",
+          )}
+        >
+          <SlidersHorizontal className="size-3.5 text-primary" />
+          <span>تخصيص شكل وترتيب الرئيسية · {activeDesignMeta.name}</span>
+        </button>
+      </div>
+
+      {customizeOpen && (
+        <Suspense fallback={null}>
+          <LazyCustomizationSheet
+            open={customizeOpen}
+            onClose={() => setCustomizeOpen(false)}
+            initialTab="layout"
+          />
+        </Suspense>
+      )}
+    </main>
+  );
+}
+
+function SectionRow({
+  to,
+  onPress,
+  icon: Icon,
+  title,
+  sub,
+  badge,
+  comingSoon,
+}: {
+  to?: string;
+  onPress?: () => void;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+  title: string;
+  sub?: string;
+  badge?: number;
+  comingSoon?: boolean;
+}) {
+  const content = (
+    <>
+      <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-border/70 bg-muted text-foreground">
+        <Icon className="size-[19px]" strokeWidth={1.75} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-bold text-foreground">{title}</span>
+        {sub && (
+          <span className="mt-0.5 block truncate text-[11.5px] text-muted-foreground">
+            {sub}
+          </span>
+        )}
+      </span>
+      {comingSoon ? (
+        <span className="shrink-0 rounded-full border border-border bg-muted px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground">
+          قريباً
+        </span>
+      ) : badge !== undefined && badge > 0 ? (
+        <span className="inline-flex min-w-[26px] items-center justify-center rounded-lg bg-[#D9468F] px-2 py-0.5 font-display text-[11px] font-bold text-white tabular-nums">
+          {badge}
+        </span>
+      ) : (
+        <ArrowLeft className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-x-0.5" />
+      )}
+    </>
+  );
+
+  if (to) {
+    return (
+      <Link
+        to={to}
+        onMouseEnter={() => prefetchRoute(to)}
+        onTouchStart={() => prefetchRoute(to)}
+        onFocus={() => prefetchRoute(to)}
+        onClick={onPress}
+        className="group flex min-h-[64px] items-center gap-3.5 px-3.5 py-3 text-start transition hover:bg-muted/45 active:bg-muted"
+      >
+        {content}
+      </Link>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={onPress}
+      className="group flex min-h-[64px] w-full items-center gap-3.5 px-3.5 py-3 text-start transition hover:bg-muted/45 active:bg-muted"
+    >
+      {content}
+    </button>
+  );
+}
+
+type HomeTileVariant =
+  | "cupertino"
+  | "duolingo"
+  | "linear"
+  | "notion"
+  | "spotify"
+  | "airbnb"
+  | "bento"
+  | "bento-wide"
+  | "tiles"
+  | "compact"
+  | "focus"
+  | "editorial-shelf"
+  | "editorial-box"
+  | "dock"
+  | "magazine-lead"
+  | "magazine-item"
+  | "capsule"
+  | "dashboard"
+  | "showcase"
+  | "minimal";
+
+function HomeTileCard({
+  to,
+  onPress,
+  icon: Icon,
+  title,
+  sub,
+  badge,
+  comingSoon,
+  indexNum,
+  variant,
+}: {
+  to?: string;
+  onPress?: () => void;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+  title: string;
+  sub?: string;
+  badge?: number;
+  comingSoon?: boolean;
+  indexNum?: number;
+  variant: HomeTileVariant;
+}) {
+  const badgeNode = comingSoon ? (
+    <span className="shrink-0 rounded-md bg-muted px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">
+      قريباً
+    </span>
+  ) : badge !== undefined && badge > 0 ? (
+    <span className="inline-flex min-w-[24px] shrink-0 items-center justify-center rounded-lg bg-[#D9468F] px-1.5 py-0.5 font-display text-[11px] font-bold text-white tabular-nums">
+      {badge}
+    </span>
+  ) : null;
+
+  const formattedIdx =
+    indexNum !== undefined ? String(indexNum).padStart(2, "0") : null;
+
+  let containerClass = "";
+  let body: React.ReactNode = null;
+
+  if (variant === "cupertino") {
+    containerClass =
+      "group flex min-h-[60px] w-full items-center gap-3.5 px-4 py-3 text-start transition hover:bg-muted/45 active:bg-muted/70";
+    body = (
+      <>
+        <span className="grid size-9 shrink-0 place-items-center rounded-[11px] bg-primary/12 text-primary">
+          <Icon className="size-[18px]" strokeWidth={1.9} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[14px] font-semibold text-foreground">{title}</span>
+          {sub && (
+            <span className="mt-0.5 block truncate text-[11.5px] text-muted-foreground">
+              {sub}
+            </span>
+          )}
+        </span>
+        {badgeNode ?? (
+          <ArrowLeft className="size-4 shrink-0 text-muted-foreground/55 transition-transform group-hover:-translate-x-0.5" />
+        )}
+      </>
+    );
+  } else if (variant === "duolingo") {
+    const duoColors = [
+      "bg-[#58CC02] text-white",
+      "bg-[#1CB0F6] text-white",
+      "bg-[#FF9600] text-white",
+      "bg-[#CE82FF] text-white",
+      "bg-[#FF4B4B] text-white",
+    ];
+    const iconTone = duoColors[((indexNum ?? 1) - 1) % duoColors.length];
+    containerClass =
+      "surface group flex min-h-[72px] w-full items-center justify-between gap-3 rounded-2xl px-3.5 py-3 text-start transition hover:-translate-y-0.5 active:translate-y-[2px]";
+    body = (
+      <>
+        <div className="flex min-w-0 items-center gap-3">
+          <span
+            className={cn(
+              "grid size-11 shrink-0 place-items-center rounded-xl shadow-[0_3px_0_0_rgba(0,0,0,0.16)]",
+              iconTone,
+            )}
+          >
+            <Icon className="size-5" strokeWidth={2.2} />
+          </span>
+          <div className="min-w-0">
+            <p className="truncate text-[14px] font-extrabold text-foreground">{title}</p>
+            {sub && (
+              <p className="mt-0.5 truncate text-[11.5px] font-medium text-muted-foreground">
+                {sub}
+              </p>
+            )}
+          </div>
+        </div>
+        {badgeNode ?? (
+          <ArrowLeft className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-x-0.5" />
+        )}
+      </>
+    );
+  } else if (variant === "linear") {
+    containerClass =
+      "surface group flex min-h-[60px] w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-start transition hover:border-foreground/20 active:scale-[0.99]";
+    body = (
+      <>
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-border bg-secondary/70 text-foreground/85 transition group-hover:text-primary">
+            <Icon className="size-4" strokeWidth={1.75} />
+          </span>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              {formattedIdx && (
+                <span className="font-display text-[10px] font-medium tabular-nums text-muted-foreground/75">
+                  {formattedIdx}
+                </span>
+              )}
+              <p className="truncate text-[13px] font-semibold text-foreground">{title}</p>
+            </div>
+            {sub && (
+              <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{sub}</p>
+            )}
+          </div>
+        </div>
+        {badgeNode ?? (
+          <ArrowLeft className="size-3.5 shrink-0 text-muted-foreground/60 transition-transform group-hover:-translate-x-0.5 group-hover:text-foreground" />
+        )}
+      </>
+    );
+  } else if (variant === "notion") {
+    containerClass =
+      "group flex min-h-[54px] w-full items-center justify-between gap-3 px-1.5 py-2.5 text-start transition hover:bg-muted/50 active:bg-muted/80";
+    body = (
+      <>
+        <div className="flex min-w-0 items-center gap-3">
+          <Icon className="size-[17px] shrink-0 text-muted-foreground transition group-hover:text-primary" strokeWidth={1.75} />
+          <div className="min-w-0">
+            <p className="truncate text-[14px] font-semibold text-foreground">{title}</p>
+            {sub && (
+              <p className="mt-0.5 truncate text-[11.5px] text-muted-foreground">{sub}</p>
+            )}
+          </div>
+        </div>
+        {badgeNode ?? (
+          <ArrowLeft className="size-3.5 shrink-0 text-muted-foreground/55 transition-transform group-hover:-translate-x-0.5" />
+        )}
+      </>
+    );
+  } else if (variant === "spotify") {
+    const coverPalettes = [
+      "from-[#1DB954]/30 via-[#1E3A2A] to-[#141414]",
+      "from-[#E13300]/30 via-[#3D1D14] to-[#141414]",
+      "from-[#2D46B9]/35 via-[#1C2447] to-[#141414]",
+      "from-[#8D67AB]/35 via-[#2C2038] to-[#141414]",
+      "from-[#D88200]/30 via-[#3B2A14] to-[#141414]",
+      "from-[#0D72EA]/30 via-[#162B47] to-[#141414]",
+    ];
+    const coverTone = coverPalettes[((indexNum ?? 1) - 1) % coverPalettes.length];
+    containerClass =
+      "surface group relative flex w-[144px] sm:w-[158px] shrink-0 snap-start flex-col overflow-hidden rounded-xl p-2.5 text-start transition hover:bg-secondary active:scale-[0.98]";
+    body = (
+      <>
+        <div
+          className={cn(
+            "relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg bg-gradient-to-br",
+            coverTone,
+          )}
+        >
+          {badgeNode && <span className="absolute left-2 top-2">{badgeNode}</span>}
+          <Icon className="size-8 text-white/92 transition-transform duration-200 group-hover:scale-110" strokeWidth={1.7} />
+        </div>
+        <div className="mt-2.5 min-w-0">
+          <p className="line-clamp-1 text-[13px] font-bold text-foreground">{title}</p>
+          {sub && (
+            <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-muted-foreground">
+              {sub}
+            </p>
+          )}
+        </div>
+      </>
+    );
+  } else if (variant === "airbnb") {
+    containerClass =
+      "surface group relative flex min-h-[132px] flex-col justify-between overflow-hidden rounded-2xl p-4 text-start transition hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-14px_rgba(0,0,0,0.16)] active:scale-[0.985]";
+    body = (
+      <>
+        <div className="flex items-start justify-between gap-2">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-foreground transition group-hover:bg-primary/10 group-hover:text-primary">
+            <Icon className="size-5" strokeWidth={1.8} />
+          </span>
+          {badgeNode ?? (
+            <ArrowLeft className="size-4 text-muted-foreground/50 transition-transform group-hover:-translate-x-0.5 group-hover:text-primary" />
+          )}
+        </div>
+        <div className="mt-3 min-w-0">
+          <p className="line-clamp-2 text-[13.5px] font-bold leading-snug text-foreground">
+            {title}
+          </p>
+          {sub && (
+            <p className="mt-1 line-clamp-1 text-[11px] text-muted-foreground">{sub}</p>
+          )}
+        </div>
+      </>
+    );
+  } else if (variant === "bento-wide") {
+    containerClass =
+      "surface col-span-2 sm:col-span-3 flex min-h-[76px] items-center justify-between gap-3 rounded-3xl p-4 text-start transition hover:bg-muted/40 active:scale-[0.99]";
+    body = (
+      <>
+        <div className="flex min-w-0 items-center gap-3.5">
+          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary/12 text-primary">
+            <Icon className="size-5" strokeWidth={1.9} />
+          </span>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-bold text-foreground">{title}</p>
+            {sub && (
+              <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">{sub}</p>
+            )}
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          {badgeNode}
+          <ArrowLeft className="size-4 text-muted-foreground" />
+        </div>
+      </>
+    );
+  } else if (variant === "bento") {
+    containerClass =
+      "surface flex min-h-[112px] flex-col justify-between gap-2 rounded-3xl p-3.5 text-start transition hover:bg-muted/40 active:scale-[0.98]";
+    body = (
+      <>
+        <div className="flex items-start justify-between gap-2">
+          <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
+            <Icon className="size-[19px]" strokeWidth={1.85} />
+          </span>
+          {badgeNode}
+        </div>
+        <div className="min-w-0">
+          <p className="line-clamp-1 text-[13px] font-bold text-foreground">{title}</p>
+          {sub && (
+            <p className="mt-0.5 line-clamp-1 text-[11px] text-muted-foreground">{sub}</p>
+          )}
+        </div>
+      </>
+    );
+  } else if (variant === "tiles") {
+    containerClass =
+      "surface relative flex min-h-[118px] flex-col items-center justify-center gap-2 rounded-2xl p-3 text-center transition hover:bg-muted/40 active:scale-[0.97]";
+    body = (
+      <>
+        {badgeNode && <span className="absolute left-2.5 top-2.5">{badgeNode}</span>}
+        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary/12 text-primary">
+          <Icon className="size-5" strokeWidth={1.9} />
+        </span>
+        <div className="w-full min-w-0">
+          <p className="truncate text-[13px] font-bold text-foreground">{title}</p>
+          {sub && (
+            <p className="mt-0.5 truncate text-[10.5px] text-muted-foreground">{sub}</p>
+          )}
+        </div>
+      </>
+    );
+  } else if (variant === "compact") {
+    containerClass =
+      "surface flex min-h-[46px] items-center justify-between gap-2 rounded-xl px-3 py-2 text-start transition hover:bg-muted/40 active:scale-[0.99]";
+    body = (
+      <>
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-muted text-foreground">
+            <Icon className="size-4" strokeWidth={1.8} />
+          </span>
+          <span className="truncate text-[12.5px] font-bold text-foreground">{title}</span>
+        </div>
+        {badgeNode ?? <ArrowLeft className="size-3.5 shrink-0 text-muted-foreground/75" />}
+      </>
+    );
+  } else if (variant === "focus") {
+    containerClass =
+      "surface flex min-h-[86px] items-center justify-between gap-3.5 rounded-[24px] p-4 text-start transition hover:bg-muted/40 active:scale-[0.99]";
+    body = (
+      <>
+        <div className="flex min-w-0 items-center gap-3.5">
+          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
+            <Icon className="size-[22px]" strokeWidth={1.8} />
+          </span>
+          <div className="min-w-0">
+            <p className="truncate text-[15px] font-bold text-foreground">{title}</p>
+            {sub && (
+              <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                {sub}
+              </p>
+            )}
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          {badgeNode}
+          <ArrowLeft className="size-4 text-muted-foreground" />
+        </div>
+      </>
+    );
+  } else if (variant === "dock") {
+    containerClass =
+      "group relative flex min-h-[96px] flex-col items-center justify-start gap-2 rounded-[22px] px-1.5 py-2 text-center transition active:scale-95";
+    body = (
+      <>
+        <span className="surface relative grid size-14 shrink-0 place-items-center rounded-[20px] text-primary transition group-hover:scale-105">
+          <Icon className="size-6" strokeWidth={1.85} />
+          {badgeNode && (
+            <span className="absolute -left-1 -top-1">{badgeNode}</span>
+          )}
+        </span>
+        <span className="line-clamp-2 w-full text-[11px] font-bold leading-snug text-foreground">
+          {title}
+        </span>
+      </>
+    );
+  } else if (variant === "magazine-lead") {
+    containerClass =
+      "surface col-span-2 flex min-h-[96px] items-center justify-between gap-4 rounded-2xl p-4 text-start transition hover:bg-muted/40 active:scale-[0.99]";
+    body = (
+      <>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2 text-[11px] font-semibold text-primary">
+            <span className="font-display tabular-nums">01</span>
+            <span>·</span>
+            <span>مميز في هذا القسم</span>
+          </div>
+          <p className="mt-1 truncate text-base font-extrabold text-foreground">{title}</p>
+          {sub && (
+            <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{sub}</p>
+          )}
+        </div>
+        <div className="flex shrink-0 flex-col items-end gap-2">
+          <span className="grid size-12 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-xs">
+            <Icon className="size-5" strokeWidth={2} />
+          </span>
+          {badgeNode}
+        </div>
+      </>
+    );
+  } else if (variant === "magazine-item") {
+    containerClass =
+      "surface flex min-h-[104px] flex-col justify-between gap-2 rounded-2xl p-3.5 text-start transition hover:bg-muted/40 active:scale-[0.98]";
+    body = (
+      <>
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-display text-xs font-bold tabular-nums text-muted-foreground">
+            {formattedIdx}
+          </span>
+          <div className="flex items-center gap-1.5">
+            {badgeNode}
+            <Icon className="size-4 text-primary" strokeWidth={1.9} />
+          </div>
+        </div>
+        <div className="min-w-0">
+          <p className="line-clamp-2 text-[13px] font-bold leading-snug text-foreground">
+            {title}
+          </p>
+          {sub && (
+            <p className="mt-0.5 line-clamp-1 text-[10.5px] text-muted-foreground">{sub}</p>
+          )}
+        </div>
+      </>
+    );
+  } else if (variant === "capsule") {
+    containerClass =
+      "surface flex min-h-[58px] items-center justify-between gap-3 rounded-full px-3 py-2 text-start transition hover:bg-muted/40 active:scale-[0.99]";
+    body = (
+      <>
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/12 text-primary">
+            <Icon className="size-[18px]" strokeWidth={1.9} />
+          </span>
+          <div className="min-w-0">
+            <p className="truncate text-[13px] font-bold text-foreground">{title}</p>
+            {sub && (
+              <p className="truncate text-[11px] text-muted-foreground">{sub}</p>
+            )}
+          </div>
+        </div>
+        <span className="pl-1.5">
+          {badgeNode ?? <ArrowLeft className="size-4 shrink-0 text-muted-foreground" />}
+        </span>
+      </>
+    );
+  } else if (variant === "dashboard") {
+    containerClass =
+      "surface flex min-h-[66px] items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-start transition hover:bg-muted/40 active:scale-[0.99]";
+    body = (
+      <>
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-border bg-secondary/70 text-primary">
+            <Icon className="size-[18px]" strokeWidth={1.9} />
+          </span>
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5">
+              {formattedIdx && (
+                <span className="font-display text-[10px] font-bold tabular-nums text-muted-foreground">
+                  {formattedIdx}
+                </span>
+              )}
+              <p className="truncate text-[13px] font-bold text-foreground">{title}</p>
+            </div>
+            {sub && (
+              <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{sub}</p>
+            )}
+          </div>
+        </div>
+        {badgeNode ?? <ArrowLeft className="size-3.5 shrink-0 text-muted-foreground" />}
+      </>
+    );
+  } else if (variant === "showcase") {
+    containerClass =
+      "surface group relative flex min-h-[146px] flex-col overflow-hidden rounded-3xl text-start transition hover:-translate-y-0.5 active:scale-[0.98]";
+    body = (
+      <>
+        <div className="relative flex flex-1 items-center justify-center bg-gradient-to-br from-primary/14 via-secondary/45 to-transparent p-4">
+          {badgeNode && <span className="absolute left-2.5 top-2.5">{badgeNode}</span>}
+          <span className="grid size-13 place-items-center rounded-2xl bg-card/90 text-primary shadow-xs transition group-hover:scale-105">
+            <Icon className="size-6" strokeWidth={1.85} />
+          </span>
+        </div>
+        <div className="border-t border-border/60 bg-card/80 px-3.5 py-2.5">
+          <p className="truncate text-[13px] font-bold text-foreground">{title}</p>
+          {sub && (
+            <p className="mt-0.5 truncate text-[10.5px] text-muted-foreground">{sub}</p>
+          )}
+        </div>
+      </>
+    );
+  } else if (variant === "minimal") {
+    containerClass =
+      "group flex min-h-[54px] w-full items-center justify-between gap-3 py-2.5 text-start transition hover:bg-muted/25 active:bg-muted/40";
+    body = (
+      <>
+        <div className="flex min-w-0 items-center gap-3">
+          <Icon className="size-[18px] shrink-0 text-primary" strokeWidth={1.85} />
+          <div className="min-w-0">
+            <p className="truncate text-sm font-bold text-foreground">{title}</p>
+            {sub && (
+              <p className="mt-0.5 truncate text-[11.5px] text-muted-foreground">{sub}</p>
+            )}
+          </div>
+        </div>
+        {badgeNode ?? (
+          <ArrowLeft className="size-4 shrink-0 text-muted-foreground/70 transition-transform group-hover:-translate-x-0.5" />
+        )}
+      </>
+    );
+  } else if (variant === "editorial-shelf") {
+    containerClass =
+      "surface flex min-h-[126px] w-[162px] sm:w-[178px] shrink-0 snap-start flex-col justify-between gap-2 rounded-xl p-3.5 text-start transition hover:bg-muted/40 active:scale-[0.98]";
+    body = (
+      <>
+        <div className="flex items-start justify-between gap-2">
+          <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-border/70 bg-muted text-foreground">
+            <Icon className="size-4" strokeWidth={1.85} />
+          </span>
+          {badgeNode ?? <ArrowLeft className="size-3.5 text-muted-foreground/70" />}
+        </div>
+        <div className="min-w-0">
+          <p className="line-clamp-2 text-[13px] font-bold leading-snug text-foreground">
+            {title}
+          </p>
+          {sub && (
+            <p className="mt-1 line-clamp-1 text-[10.5px] text-muted-foreground">{sub}</p>
+          )}
+        </div>
+      </>
+    );
+  } else {
+    // editorial-box
+    containerClass =
+      "surface flex min-h-[58px] items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-start transition hover:bg-muted/40 active:scale-[0.99]";
+    body = (
+      <>
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-border/70 bg-muted text-foreground">
+            <Icon className="size-4" strokeWidth={1.8} />
+          </span>
+          <div className="min-w-0">
+            <p className="truncate text-[13px] font-bold text-foreground">{title}</p>
+            {sub && (
+              <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{sub}</p>
+            )}
+          </div>
+        </div>
+        {badgeNode ?? <ArrowLeft className="size-3.5 shrink-0 text-muted-foreground" />}
+      </>
+    );
+  }
+
+  if (to) {
+    return (
+      <Link
+        to={to}
+        onMouseEnter={() => prefetchRoute(to)}
+        onTouchStart={() => prefetchRoute(to)}
+        onFocus={() => prefetchRoute(to)}
+        onClick={onPress}
+        className={containerClass}
+      >
+        {body}
+      </Link>
+    );
+  }
+
+  return (
+    <button type="button" onClick={onPress} className={containerClass}>
+      {body}
+    </button>
+  );
+}
+
+function SpecialtiesShowcase({
+  lang,
+  uiLang,
+  uiDir,
+  hasWallpaper,
+}: {
+  lang: string;
+  uiLang: string;
+  uiDir: "rtl" | "ltr";
+  hasWallpaper?: boolean;
+}) {
+  const { data } = useQuery(medicalSpecialtiesQuery("all", lang));
+  const specialties = data?.length ? data : DEFAULT_MEDICAL_SPECIALTIES;
+  const featuredSpecialties = useMemo(() => {
+    const domains = ["medical", "engineering", "tech", "business", "sciences"] as const;
+    const picked: typeof specialties = [];
+    for (const dom of domains) {
+      picked.push(...specialties.filter((s) => (s.domain ?? "medical") === dom).slice(0, 3));
+    }
+    return picked.length > 0 ? picked : specialties.slice(0, 15);
+  }, [specialties]);
+
+  return (
+    <section aria-label="التخصصات والمناهج" className="space-y-3">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2
+          className={cn(
+            "font-display text-[16px] font-bold text-foreground",
+            hasWallpaper && "rounded-xl bg-background/80 px-2.5 py-0.5 backdrop-blur-sm",
+          )}
+        >
+          التخصصات المهنية · {specialties.length} تخصصاً
+        </h2>
+        <Link
+          to="/specialties"
+          onMouseEnter={() => prefetchRoute("/specialties")}
+          onTouchStart={() => prefetchRoute("/specialties")}
+          className="text-[12px] font-semibold text-primary transition hover:underline whitespace-nowrap shrink-0"
+        >
+          عرض الكل
+        </Link>
+      </div>
+
+      {/* Calm, Manual-Scroll Compact Specialties Shelf (Zero Jittery Auto-Marquee) */}
+      <div
+        dir={uiDir}
+        className="no-scrollbar flex gap-2.5 overflow-x-auto pb-1"
+      >
+        {featuredSpecialties.map((spec) => {
+          const domain = spec.domain ?? "medical";
+          const domainLabel = getLocalizedDomainLabel(domain, uiLang);
+          const specTitle = getLocalizedSpecialtyName(spec, uiLang);
+          return (
+            <Link
+              key={spec.id}
+              to={`/specialties/${spec.id}`}
+              className="group surface flex min-h-[96px] w-[98px] shrink-0 flex-col items-center justify-between rounded-2xl border border-border/75 p-2.5 text-center transition duration-150 hover:border-border active:scale-[0.97] sm:w-[106px]"
+            >
+              <span className="truncate text-[9px] font-medium text-muted-foreground">
+                {domainLabel}
+              </span>
+              <div className="my-0.5 transition-transform duration-150 group-hover:scale-105">
+                <SpecialtyIcon3D specialtyId={spec.id} domain={domain} size="sm" />
+              </div>
+              <span className="w-full min-w-0">
+                <span className="line-clamp-1 block text-[11px] font-bold leading-snug text-foreground">
+                  {specTitle}
+                </span>
+                <span className="mt-0.5 block truncate text-[9.5px] text-muted-foreground tabular-nums">
+                  {spec.totalCount.toLocaleString("en")} مادة
+                </span>
+              </span>
+            </Link>
+          );
+        })}
+      </div>
+
+      {/* Sleek Compact Quick-Entry Bar for 22 Arab School Curricula (English Only) */}
+      {(lang === "en" || lang === "en-gb") && (
+        <Link
+          to="/school"
+          onMouseEnter={() => prefetchRoute("/school")}
+          onTouchStart={() => prefetchRoute("/school")}
+          className="group surface flex items-center justify-between gap-3 rounded-2xl border border-border/75 px-3.5 py-2.5 transition hover:border-border active:scale-[0.99]"
+        >
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-amber-500/12 text-amber-400">
+              <GraduationCap className="size-4.5" strokeWidth={1.9} />
+            </div>
+            <div className="min-w-0 text-right">
+              <span className="block truncate text-[13px] font-bold text-foreground">
+                المناهج الدراسية العربية
+              </span>
+              <span className="block truncate text-[11px] text-muted-foreground">
+                22 دولة عربية · من الأول الابتدائي حتى السادس الثانوي
+              </span>
+            </div>
+          </div>
+          <ArrowLeft className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-foreground" />
+        </Link>
+      )}
+    </section>
+  );
+}
+
+function Top300HomeCard({
+  todayActiveSeconds,
+  isRegisteredUser,
+  globalDailyUsageSeconds,
+  onQuickRegister,
+  onGoogleSignIn,
+}: {
+  todayActiveSeconds: number;
+  isRegisteredUser: boolean;
+  globalDailyUsageSeconds: number | null;
+  onQuickRegister: (name: string) => Promise<string | null>;
+  onGoogleSignIn: () => Promise<string | null>;
+}) {
+  const [quickName, setQuickName] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const handleQuickSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = quickName.trim();
+    if (!clean) {
+      toast.error("اكتب اسمك للظهور في التوب ٣٠٠");
+      return;
+    }
+    setBusy(true);
+    const err = await onQuickRegister(clean);
+    setBusy(false);
+    if (err) {
+      toast.error(err);
+    } else {
+      setQuickName("");
+      toast.success("تم تفعيل اسمك في التوب ٣٠٠ للجميع!");
+    }
+  };
+
+  return (
+    <div className="surface overflow-hidden rounded-2xl">
+      <Link
+        to="/top-300"
+        className="flex items-center justify-between gap-3 px-4 py-3.5 text-start transition hover:bg-muted/40 active:scale-[0.99]"
+      >
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2">
+            <p className="text-sm font-bold">التوب ٣٠٠ اليوم</p>
+            <span className="font-display text-[11px] font-semibold tabular-nums text-muted-foreground">
+              · {formatDailyHoursNumeric(globalDailyUsageSeconds)} س الكل
+            </span>
+          </div>
+          <p className="mt-0.5 truncate text-xs text-muted-foreground">
+            {todayActiveSeconds > 0
+              ? `وقتك الفعلي: ${formatLeaderboardHours(todayActiveSeconds)}${isRegisteredUser ? " · يظهر في التوب ٣٠٠" : " · أضف اسمك للترتيب"}`
+              : "تعلّم واستخدام فعلي مباشر عبر جميع أقسام التطبيق"}
+          </p>
+        </div>
+        <ArrowLeft className="size-4 shrink-0 text-muted-foreground" />
+      </Link>
+
+      {!isRegisteredUser && todayActiveSeconds >= 5 && (
+        <form
+          onSubmit={(e) => void handleQuickSubmit(e)}
+          className="flex items-center gap-1.5 border-t border-border bg-muted/40 px-3 py-2"
+        >
+          <input
+            type="text"
+            maxLength={40}
+            value={quickName}
+            onChange={(e) => setQuickName(e.target.value)}
+            placeholder="اكتب اسمك للظهور في التوب ٣٠٠..."
+            className="h-9 min-w-0 flex-1 rounded-xl border border-input bg-card px-2.5 text-xs outline-none focus:border-primary"
+          />
+          <button
+            type="submit"
+            disabled={busy}
+            className="h-9 shrink-0 rounded-xl bg-primary px-3 text-[11px] font-semibold text-primary-foreground transition active:scale-95 disabled:opacity-60"
+          >
+            تفعيل
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              const err = await onGoogleSignIn();
+              setBusy(false);
+              if (err) toast.error(err);
+              else toast.success("تم ربط Google بنجاح");
+            }}
+            aria-label="دخول عبر Google"
+            title="دخول عبر Google"
+            className="grid size-9 shrink-0 place-items-center rounded-xl border border-border bg-card transition active:scale-95 disabled:opacity-60"
+          >
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z" />
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z" />
+              <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z" />
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z" />
+            </svg>
+          </button>
+        </form>
+      )}
+    </div>
+  );
+}
+
+function WordOfMoment({
+  words,
+  native,
+  uiLang,
+}: {
+  words: [string, string][];
+  native: string;
+  uiLang: string;
+}) {
+  const [idx, setIdx] = useState(0);
+  const [flipped, setFlipped] = useState(false);
+  const pair = words[idx % words.length];
+  const localizedMeaning = getLocalizedStarterMeaning(pair[1], uiLang);
+
+  return (
+    <div className="surface rounded-2xl p-4">
+      <div className="flex items-center justify-between">
+        <span className="text-xs font-medium text-muted-foreground">كلمة اللحظة</span>
+        <button
+          type="button"
+          onClick={() => {
+            window.dispatchEvent(new Event("nearfa-learning-pulse"));
+            setFlipped(false);
+            setIdx((i) => i + 1);
+          }}
+          className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
+        >
+          <RotateCcw className="size-3" /> كلمة أخرى
+        </button>
+      </div>
+      <button
+        type="button"
+        onClick={() => {
+          window.dispatchEvent(new Event("nearfa-learning-pulse"));
+          setFlipped((f) => !f);
+        }}
+        aria-label="اقلب البطاقة"
+        className="mt-2.5 flex w-full items-center justify-between rounded-xl bg-muted/60 px-4 py-3.5 text-start transition active:scale-[0.99]"
+      >
+        <span key={`${idx}-${flipped}`} className="animate-rise text-lg font-bold" dir="auto">
+          {flipped ? localizedMeaning : pair[0]}
+        </span>
+        <span className="flex items-center gap-1 text-xs text-muted-foreground">
+          {flipped ? (
+            <span>المعنى</span>
+          ) : (
+            <>
+              <span data-no-ui-translate="true">{native}</span>
+              <span aria-hidden="true">·</span>
+              <span>اضغط للمعنى</span>
+            </>
+          )}
+        </span>
+      </button>
+    </div>
+  );
+}
