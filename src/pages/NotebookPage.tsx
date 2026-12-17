@@ -49,7 +49,14 @@ export function NotebookPage() {
     return entries.filter((item) => {
       if (filter === "learning" && item.mastered) return false;
       if (filter === "mastered" && !item.mastered) return false;
-      if (filter === "stories" && !item.sourceUrl?.includes("/illustrated-stories")) return false;
+      if (
+        filter === "stories" &&
+        !item.sourceUrl?.includes("/story") &&
+        !item.sourceUrl?.includes("/illustrated-stories") &&
+        !item.sourceUrl?.includes("/path-story")
+      ) {
+        return false;
+      }
       if (!q) return true;
       return (
         item.word.toLowerCase().includes(q) ||
@@ -268,13 +275,13 @@ export function NotebookPage() {
           </h2>
           <p className="mt-1.5 text-sm text-muted-foreground">
             {entries.length === 0
-              ? "اضغط على أي كلمة أثناء قراءة القصص المصوّرة واختر (حفظ في دفتري)، أو أضف كلمة بنفسك من الأعلى."
+              ? "اضغط على أي كلمة أثناء قراءة القصص واختر (حفظ في دفتري)، أو أضف كلمة بنفسك من الأعلى."
               : "جرّب البحث بكلمة أخرى أو عرض كل الكلمات."}
           </p>
           {entries.length === 0 && (
             <div className="mt-5 flex flex-wrap justify-center gap-2.5">
               <Button asChild size="sm" className="rounded-xl">
-                <Link to="/illustrated-stories">تصفح القصص المصوّرة</Link>
+                <Link to="/stories">تصفح القصص</Link>
               </Button>
               <Button
                 type="button"

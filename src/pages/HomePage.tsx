@@ -10,13 +10,13 @@ import {
   CalendarCheck,
   Camera,
   Compass,
+  Crown,
   Film,
   Flame,
   GitCompare,
   GraduationCap,
   Hand,
   Headphones,
-  Image as ImageIcon,
   Keyboard,
   Languages,
   MapPin,
@@ -31,6 +31,7 @@ import {
   Sparkles,
   SpellCheck,
   Star,
+  Trophy,
   UserRound,
   Volume2,
   Wrench,
@@ -49,6 +50,7 @@ const LazyCustomizationSheet = lazy(() =>
 import { StoryCover } from "../components/StoryCover";
 import { StudioHomeHero } from "../components/StudioHomeHeroes";
 import { SpecialtyIcon3D } from "../components/TactileIcon3D";
+import { NiRobot } from "../components/NiRobot";
 import { UserAvatar } from "../components/UserAvatar";
 import { useAppUserStats } from "../lib/analytics";
 import { useAuth } from "../lib/auth";
@@ -86,7 +88,7 @@ import { formatLeaderboardHours, useRealStudyTrackerState } from "../lib/realStu
 import { useReviewStore, useTodayStudiedStore } from "../lib/reviewStore";
 import { prefetchRoute } from "../lib/routePrefetch";
 import { getUiLangInfo } from "../lib/uiLanguages";
-import { cn } from "../lib/utils";
+import { cn, runWithViewTransition } from "../lib/utils";
 
 type HomeTabId = "stories" | "learn" | "school" | "vocab" | "sentences" | "routine" | "top300";
 
@@ -118,6 +120,13 @@ function formatDailyHoursNumeric(seconds: number | null): string {
     minimumFractionDigits: hours >= 100 ? 0 : 1,
     maximumFractionDigits: hours >= 100 ? 0 : 1,
   });
+}
+
+function getTimeGreetingAr(): string {
+  const h = new Date().getHours();
+  if (h < 12) return "صباح الخير";
+  if (h < 18) return "طاب يومك";
+  return "مساء الخير";
 }
 
 export function HomePage() {
@@ -268,13 +277,7 @@ export function HomePage() {
         to: "/stories",
         icon: BookOpen,
         title: "القصص والروايات",
-        sub: "اقرأ واستمع مع المعنى",
-      },
-      illustrated_stories: {
-        to: "/illustrated-stories",
-        icon: ImageIcon,
-        title: "القصص المصوّرة",
-        sub: "١٨٠ قصة لطيفة بمستويات صفر و A1 و A2",
+        sub: "قصص متدرجة (صفر · A1–C2) وروايات بالصوت",
       },
       listening: {
         to: "/listening",
@@ -364,7 +367,49 @@ export function HomePage() {
     layoutHint: "group" | "everyday",
     groupId?: HomeGroupId,
   ) => {
-    // === 6 Flagship Full-App Studio Designs ===
+    // === 8 Flagship Full-App Studio Designs ===
+    if (designId === "raycast") {
+      return (
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {items.map((def, idx) => (
+            <HomeTileCard
+              key={def.id}
+              to={def.to}
+              icon={def.icon}
+              title={def.title}
+              sub={def.sub}
+              badge={def.badge}
+              comingSoon={def.comingSoon}
+              onPress={def.onPress}
+              indexNum={idx + 1}
+              variant="raycast"
+            />
+          ))}
+        </div>
+      );
+    }
+
+    if (designId === "stripe") {
+      return (
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          {items.map((def, idx) => (
+            <HomeTileCard
+              key={def.id}
+              to={def.to}
+              icon={def.icon}
+              title={def.title}
+              sub={def.sub}
+              badge={def.badge}
+              comingSoon={def.comingSoon}
+              onPress={def.onPress}
+              indexNum={idx + 1}
+              variant="stripe"
+            />
+          ))}
+        </div>
+      );
+    }
+
     if (designId === "cupertino") {
       return (
         <div className="surface divide-y divide-border/70 overflow-hidden rounded-[22px]">
@@ -781,6 +826,7 @@ export function HomePage() {
             (designId === "focus" ||
               designId === "magazine" ||
               designId === "showcase" ||
+              designId === "stripe" ||
               designId === "cupertino" ||
               designId === "duolingo" ||
               designId === "spotify" ||
@@ -788,7 +834,7 @@ export function HomePage() {
               "px-1 text-[15px] font-bold text-foreground",
             designId === "notion" &&
               "studio-serif mb-2.5 px-0 text-lg font-bold text-foreground",
-            designId === "linear" &&
+            (designId === "linear" || designId === "raycast") &&
               "px-0.5 font-display text-[11px] font-semibold tracking-wider text-muted-foreground",
             designId === "minimal" &&
               "px-0 text-[11px] font-semibold tracking-wide text-muted-foreground",
@@ -817,7 +863,7 @@ export function HomePage() {
             <button
               key={t.id}
               type="button"
-              onClick={() => setActiveTab(t.id)}
+              onClick={() => runWithViewTransition(() => setActiveTab(t.id))}
               aria-pressed={isActive}
               className={cn(
                 "relative shrink-0 whitespace-nowrap pb-2.5 pt-1 text-[13px] transition-colors",
@@ -841,27 +887,12 @@ export function HomePage() {
       <section className="mt-3.5">
         {activeTab === "stories" && (
           <div className="space-y-2.5">
-            <Link
-              to="/illustrated-stories"
-              className="surface flex items-center justify-between gap-3 rounded-2xl px-4 py-3 transition hover:bg-muted/40 active:scale-[0.99]"
-            >
-              <div className="min-w-0">
-                <p className="text-xs font-medium text-muted-foreground">
-                  صفر · A1 · A2 — ١٨٠ قصة
-                </p>
-                <p className="mt-0.5 text-sm font-bold text-foreground">
-                  القصص المصوّرة بالذكاء الاصطناعي
-                </p>
-              </div>
-              <ArrowLeft className="size-4 shrink-0 text-muted-foreground" />
-            </Link>
-
             <div className="flex items-center justify-between gap-2 px-1 pt-0.5">
               <Link
                 to="/stories"
                 className="text-xs font-bold text-foreground transition hover:text-primary whitespace-nowrap"
               >
-                القصص والروايات
+                مكتبة القصص والروايات
               </Link>
               <Link
                 to="/stories"
@@ -1196,6 +1227,7 @@ export function HomePage() {
           (designId === "focus" ||
             designId === "magazine" ||
             designId === "showcase" ||
+            designId === "stripe" ||
             designId === "cupertino" ||
             designId === "duolingo" ||
             designId === "spotify" ||
@@ -1203,7 +1235,7 @@ export function HomePage() {
             "px-1 text-[15px] font-bold text-foreground",
           designId === "notion" &&
             "studio-serif mb-2.5 px-0 text-lg font-bold text-foreground",
-          designId === "linear" &&
+          (designId === "linear" || designId === "raycast") &&
             "px-0.5 font-display text-[11px] font-semibold tracking-wider text-muted-foreground",
           hasWallpaper && "rounded-full bg-background/80 backdrop-blur-sm text-foreground",
         )}
@@ -1243,188 +1275,473 @@ export function HomePage() {
       ? `مستواك الحالي: ${placementResult.cefrCode} (${placementResult.levelName})`
       : undefined;
 
+    const safeLevelPct = Number.isFinite(levelPct) ? levelPct : 0;
+    const clampedLevelPct = Math.max(0, Math.min(100, safeLevelPct));
+    const displayName = user ? (profile?.name ?? "nearfa") : "nearfa";
+    const greeting = getTimeGreetingAr();
+
+    const nowDate = new Date();
+    const todayDow = nowDate.getDay();
+    const weekStart = new Date(nowDate);
+    weekStart.setDate(nowDate.getDate() - todayDow);
+    const ARABIC_SHORT_DAYS = ["أحد", "إثن", "ثلا", "أرب", "خمي", "جمع", "سبت"];
+    const weekDays = Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(weekStart);
+      d.setDate(weekStart.getDate() + i);
+      return {
+        key: i,
+        label: ARABIC_SHORT_DAYS[i],
+        num: d.getDate(),
+        isToday: i === todayDow,
+      };
+    });
+
+    const nirTotalBadge = nirPass.claimableCount + nirPass.claimableMissionsCount;
+
     return (
-      <main className="mx-auto min-h-screen max-w-xl px-4 pb-10 pt-3 md:max-w-3xl lg:max-w-6xl lg:px-8">
-        {/* Quiet, Restraint-Driven Top Identity Bar */}
-        <header className="mb-4 flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <Link
-              to="/profile"
-              onMouseEnter={() => prefetchRoute("/profile")}
-              onTouchStart={() => prefetchRoute("/profile")}
-              aria-label="الملف الشخصي"
-              className="shrink-0 rounded-full ring-1 ring-border transition hover:opacity-90 active:scale-95"
-            >
+      <main className="mx-auto min-h-screen max-w-xl px-4 pb-16 pt-0 md:max-w-3xl lg:max-w-6xl lg:px-8">
+        {/* 1. Full-Bleed Dark Ink Top Header (#1D1C2B) with Organic Scalloped SVG Wave */}
+        <header
+          style={{ "--stagger-idx": 0 } as React.CSSProperties}
+          className="stagger-in relative -mx-4 overflow-hidden bg-[#1D1C2B] px-4 pb-14 pt-4 text-white lg:-mx-8 lg:px-8"
+        >
+          {/* Compact Top Navigation Bar: Languages + Hidden NI/NA Anchors + Customization */}
+          <div className="mx-auto flex max-w-xl items-center justify-between gap-2 md:max-w-3xl lg:max-w-6xl">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <Link
+                to="/settings?open=langs"
+                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 text-[11.5px] font-bold text-white transition hover:bg-white/20 whitespace-nowrap"
+              >
+                <span aria-hidden="true">{langInfo.flag}</span>
+                <span className="truncate max-w-[110px]">{activeLangName}</span>
+              </Link>
+              <Link
+                to="/settings?open=ui-lang"
+                aria-label="تغيير لغة التطبيق"
+                className="inline-flex min-h-[34px] items-center rounded-full border border-white/20 px-2.5 text-[11px] font-semibold text-white/85 transition hover:bg-white/10 whitespace-nowrap"
+              >
+                <span data-no-ui-translate="true">{uiLangInfo.native}</span>
+              </Link>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1.5">
+              {!niHidden && (
+                <div className="pointer-events-none hidden items-center gap-1 sm:flex">
+                  <div data-na-home="true" aria-hidden="true" className="h-[26px] w-[34px]" />
+                  <div data-ni-home="true" aria-hidden="true" className="h-[26px] w-[34px]" />
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={() => writeNiHidden(!niHidden)}
+                aria-label={niHidden ? "إظهار ني ونا" : "إخفاء ني ونا"}
+                className="inline-flex min-h-[34px] items-center rounded-full border border-white/20 px-2.5 text-[11px] font-semibold text-white/80 transition hover:bg-white/10 whitespace-nowrap"
+              >
+                {niHidden ? "إظهار ني ونا" : "إخفاء"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setCustomizeOpen(true)}
+                aria-label="تخصيص المظهر والواجهة"
+                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-white/25 bg-[#F7B986] px-3 text-[11.5px] font-extrabold text-[#1D1C2B] transition hover:opacity-95 active:scale-95 whitespace-nowrap"
+              >
+                <SlidersHorizontal className="size-3.5" strokeWidth={2.2} />
+                <span>التخصيص</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Center Editorial Identity Banner */}
+          <div className="mx-auto mt-4 max-w-xl text-center">
+            <p className="text-[11.5px] font-semibold text-white/70">
+              {greeting}، <span className="font-extrabold text-[#F7B986]">{displayName}</span>
+            </p>
+            <h1 className="font-display mt-1 text-[23px] font-extrabold tracking-tight text-white sm:text-[26px]">
+              مسار {activeLangName} · {levelInfo.code}
+            </h1>
+            <p className="mt-0.5 text-[11.5px] font-medium text-white/65">
+              {levelInfo.name} · رفيقاك Ni و NA معك خطوة بخطوة
+            </p>
+          </div>
+
+          {/* Signature Scalloped Organic Wave Seam */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 390 28"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-x-0 -bottom-px h-7 w-full"
+            style={{ color: "var(--background)" }}
+          >
+            <path
+              fill="currentColor"
+              d="M0,12 C32,26 62,2 96,14 C128,26 160,2 195,14 C230,26 262,2 296,14 C330,26 360,4 390,14 L390,28 L0,28 Z"
+            />
+          </svg>
+        </header>
+
+        {/* 2. Three White-Ringed Circular Medallions Overlapping the Wave (Ni · User · NA) */}
+        <div
+          style={{ "--stagger-idx": 1 } as React.CSSProperties}
+          className="stagger-in relative z-10 -mt-10 mb-5 flex items-end justify-center gap-3.5 sm:gap-5"
+        >
+          {/* Ni Medallion */}
+          <button
+            type="button"
+            onClick={() => openNiChat(undefined, "ni")}
+            aria-label="محادثة Ni"
+            className="group flex flex-col items-center gap-1 transition active:scale-95"
+          >
+            <span className="relative grid size-[66px] place-items-center overflow-hidden rounded-full border-[3px] border-white bg-[#FCEBD8] ring-[1.5px] ring-[#1D1C2B] transition-transform duration-200 group-hover:-translate-y-0.5">
+              <NiRobot character="ni" mood="happy" size={52} />
+            </span>
+            <span className="rounded-full border border-foreground bg-[#1D1C2B] px-2.5 py-0.5 font-display text-[10px] font-extrabold text-white">
+              Ni
+            </span>
+          </button>
+
+          {/* Center User Avatar Medallion */}
+          <Link
+            to="/profile"
+            onMouseEnter={() => prefetchRoute("/profile")}
+            onTouchStart={() => prefetchRoute("/profile")}
+            aria-label="الملف الشخصي"
+            className="group flex flex-col items-center gap-1 transition active:scale-95"
+          >
+            <span className="relative grid size-[82px] place-items-center overflow-hidden rounded-full border-[3.5px] border-white bg-white ring-[1.5px] ring-[#1D1C2B] transition-transform duration-200 group-hover:-translate-y-0.5">
               {user && profile?.avatarSrc ? (
                 <UserAvatar
                   src={profile.avatarSrc}
                   name={profile.name}
-                  className="size-10 rounded-full"
+                  className="size-full rounded-full"
                 />
               ) : (
-                <div className="grid size-10 place-items-center rounded-full bg-secondary font-display text-sm font-bold text-foreground">
+                <span className="grid size-full place-items-center bg-[#FCEBD8] font-display text-2xl font-extrabold text-[#1D1C2B]">
                   {(profile?.name?.[0] || "N").toUpperCase()}
-                </div>
+                </span>
               )}
-            </Link>
-            <div className="min-w-0">
-              <Link
-                to="/profile"
-                onMouseEnter={() => prefetchRoute("/profile")}
-                className="block truncate font-display text-[16px] font-bold leading-tight text-foreground transition hover:opacity-85"
-              >
-                {user ? (profile?.name ?? "nearfa") : "nearfa"}
-              </Link>
-              <div className="mt-0.5 flex items-center gap-1.5 text-[11.5px] text-muted-foreground">
-                <Link
-                  to="/settings?open=langs"
-                  className="inline-flex items-center gap-1 whitespace-nowrap transition hover:text-foreground"
-                >
-                  <span>{activeLangName}</span>
-                  <span aria-hidden="true">{langInfo.flag}</span>
-                </Link>
-                <span aria-hidden="true">·</span>
-                <Link
-                  to="/settings?open=ui-lang"
-                  aria-label="تغيير لغة التطبيق"
-                  className="inline-flex items-center gap-1 whitespace-nowrap transition hover:text-foreground"
-                >
-                  <span data-no-ui-translate="true">{uiLangInfo.native}</span>
-                </Link>
-              </div>
-            </div>
-          </div>
+            </span>
+            <span className="max-w-[100px] truncate rounded-full border border-foreground bg-white px-2.5 py-0.5 font-display text-[10.5px] font-extrabold text-[#1D1C2B]">
+              {displayName}
+            </span>
+          </Link>
 
-          <div className="flex shrink-0 items-center gap-2">
-            {!niHidden && (
-              <div className="pointer-events-none hidden items-center gap-1 sm:flex">
-                <div data-na-home="true" aria-hidden="true" className="h-[26px] w-[34px]" />
-                <div data-ni-home="true" aria-hidden="true" className="h-[26px] w-[34px]" />
-              </div>
+          {/* NA Medallion */}
+          <button
+            type="button"
+            onClick={() => openNiChat(undefined, "na")}
+            aria-label="محادثة NA"
+            className="group flex flex-col items-center gap-1 transition active:scale-95"
+          >
+            <span className="relative grid size-[66px] place-items-center overflow-hidden rounded-full border-[3px] border-white bg-[#FCEBD8] ring-[1.5px] ring-[#1D1C2B] transition-transform duration-200 group-hover:-translate-y-0.5">
+              <NiRobot character="na" mood="wave" size={52} />
+            </span>
+            <span className="rounded-full border border-foreground bg-[#F7B986] px-2.5 py-0.5 font-display text-[10px] font-extrabold text-[#1D1C2B]">
+              NA
+            </span>
+          </button>
+        </div>
+
+        {/* 3. Crisp Horizontal Capsule Shortcut Strip */}
+        <nav
+          aria-label="اختصارات سريعة"
+          style={{ "--stagger-idx": 2 } as React.CSSProperties}
+          className="stagger-in no-scrollbar mb-6 flex items-center gap-2 overflow-x-auto pb-1 lg:justify-center"
+        >
+          <Link
+            to="/learn"
+            onMouseEnter={() => prefetchRoute("/learn")}
+            className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full border-[1.5px] border-foreground bg-primary px-4 text-[12px] font-extrabold text-primary-foreground transition active:scale-95 whitespace-nowrap"
+          >
+            <span>المسار</span>
+          </Link>
+          <Link
+            to="/nir-pass"
+            onMouseEnter={() => prefetchRoute("/nir-pass")}
+            className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full border-[1.5px] border-foreground bg-card px-3.5 text-[12px] font-extrabold text-foreground transition hover:bg-secondary active:scale-95 whitespace-nowrap"
+          >
+            <Crown className="size-3.5" strokeWidth={2.1} />
+            <span>نير باس</span>
+            {nirTotalBadge > 0 && (
+              <span className="rounded-full bg-[#1D1C2B] px-1.5 py-0.5 text-[10px] font-extrabold text-[#F7B986] tabular-nums">
+                {nirTotalBadge}
+              </span>
             )}
-            <button
-              type="button"
-              onClick={() => setCustomizeOpen(true)}
-              aria-label="تخصيص المظهر والواجهة"
-              className="grid size-10 place-items-center rounded-2xl border border-border/80 bg-secondary/60 text-foreground transition hover:bg-secondary active:scale-95"
-            >
-              <SlidersHorizontal className="size-[17px]" strokeWidth={1.85} />
-            </button>
-          </div>
-        </header>
+          </Link>
+          <Link
+            to="/stories"
+            onMouseEnter={() => prefetchRoute("/stories")}
+            className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full border-[1.5px] border-foreground bg-card px-3.5 text-[12px] font-extrabold text-foreground transition hover:bg-secondary active:scale-95 whitespace-nowrap"
+          >
+            <BookOpen className="size-3.5" strokeWidth={2.1} />
+            <span>القصص</span>
+          </Link>
+          <Link
+            to="/words"
+            onMouseEnter={() => prefetchRoute("/words")}
+            className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full border-[1.5px] border-foreground bg-card px-3.5 text-[12px] font-extrabold text-foreground transition hover:bg-secondary active:scale-95 whitespace-nowrap"
+          >
+            <span>القاموس</span>
+          </Link>
+          <Link
+            to="/events"
+            onMouseEnter={() => prefetchRoute("/events")}
+            className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full border-[1.5px] border-foreground bg-card px-3.5 text-[12px] font-extrabold text-foreground transition hover:bg-secondary active:scale-95 whitespace-nowrap"
+          >
+            <Trophy className="size-3.5" strokeWidth={2.1} />
+            <span>الفعاليات</span>
+          </Link>
+          <Link
+            to="/guide"
+            onMouseEnter={() => prefetchRoute("/guide")}
+            className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full border-[1.5px] border-foreground bg-card px-3.5 text-[12px] font-extrabold text-foreground transition hover:bg-secondary active:scale-95 whitespace-nowrap"
+          >
+            <Compass className="size-3.5" strokeWidth={2.1} />
+            <span>دلّيني</span>
+          </Link>
+        </nav>
 
-        {/* Primary Responsive Two-Column Editorial Architecture */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-9">
-          {/* Start Pane: Single Dominant Focal Anchor (Hero + Goals on Desktop) */}
-          <div className="space-y-5 lg:sticky lg:top-6 lg:col-span-5">
+        {/* Primary Responsive Two-Column Blobs Architecture */}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
+          {/* Start Pane: Peeking Ni & NA Dark Week/Stage Card + 4-Tile Bento + Desktop Goals */}
+          <div className="space-y-4 lg:sticky lg:top-6 lg:col-span-5">
+            {/* Dark #1D1C2B Mid-Card with Peeking Ni & NA Characters */}
             <section
-              aria-label="مسارك الحالي"
-              className="hero-card relative overflow-hidden rounded-[22px] p-4 sm:p-5"
+              aria-label="خطة الأسبوع والمسار الحالي"
+              style={{ "--stagger-idx": 2 } as React.CSSProperties}
+              className="stagger-in relative pt-4"
             >
-              {/* Clean Unboxed Kicker */}
-              <div className="flex items-center justify-between gap-3 text-[12px] font-medium text-muted-foreground">
-                <span className="truncate">
-                  المسار الأساسي · {levelInfo.code} {levelInfo.name}
-                </span>
-                <span className="shrink-0 font-display text-[12.5px] font-bold tabular-nums text-primary">
-                  {levelPct}%
-                </span>
+              {/* Peeking Mini Ni & NA Above Card Edge */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none relative z-10 -mb-3.5 flex items-end justify-end gap-0.5 px-6"
+              >
+                <div className="translate-y-0.5">
+                  <NiRobot character="ni" mood="peek" size={38} />
+                </div>
+                <div className="translate-y-0.5">
+                  <NiRobot character="na" mood="peek" size={38} />
+                </div>
               </div>
 
-              {/* Expressive Stage Heading */}
-              <div className="mt-1.5 flex items-baseline justify-between gap-3">
-                <h1 className="font-display text-[23px] font-extrabold leading-tight tracking-tight text-foreground sm:text-[26px]">
-                  {nodeInfo.kind === "stage"
-                    ? `المرحلة ${nodeInfo.number}`
-                    : `المراجعة ${nodeInfo.number}`}
-                </h1>
-                <span className="shrink-0 text-[11.5px] text-muted-foreground tabular-nums">
-                  من 936 مرحلة
-                </span>
-              </div>
+              <div className="relative z-20 rounded-[28px] border-[1.5px] border-foreground bg-[#1D1C2B] p-5 text-white">
+                {/* 7-Day Activity Calendar Strip */}
+                <div className="mb-4 grid grid-cols-7 gap-1 text-center">
+                  {weekDays.map((day) => (
+                    <div
+                      key={day.key}
+                      className={cn(
+                        "flex flex-col items-center justify-center rounded-[14px] py-1.5 transition-colors",
+                        day.isToday
+                          ? "bg-[#F7B986] text-[#1D1C2B]"
+                          : "bg-white/[0.06] text-white/75",
+                      )}
+                    >
+                      <span className="text-[9.5px] font-bold leading-none">{day.label}</span>
+                      <span className="mt-1 font-display text-[13px] font-extrabold leading-none tabular-nums">
+                        {day.num}
+                      </span>
+                    </div>
+                  ))}
+                </div>
 
-              {/* Thin Luminous Progress Track */}
-              <div className="mt-3 h-[5px] w-full overflow-hidden rounded-full bg-foreground/10">
-                <div
-                  className="h-full rounded-full bg-bar transition-all duration-700"
-                  style={{ width: `${Math.max(started ? 4 : 0, levelPct)}%` }}
-                />
-              </div>
+                {/* Current Stage Headline + Completion Pill */}
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-[11px] font-semibold text-white/65">
+                      المسار الأساسي · {levelInfo.code} {levelInfo.name}
+                    </p>
+                    <h2 className="font-display mt-0.5 text-[23px] font-extrabold leading-tight tracking-tight text-white">
+                      {nodeInfo.kind === "stage"
+                        ? `المرحلة ${nodeInfo.number}`
+                        : `المراجعة ${nodeInfo.number}`}
+                    </h2>
+                  </div>
+                  <span className="shrink-0 rounded-full bg-[#FCEBD8] px-3 py-1 font-display text-[13px] font-extrabold text-[#1D1C2B] tabular-nums">
+                    {clampedLevelPct}%
+                  </span>
+                </div>
 
-              {/* Primary CTA + Quiet Secondary Ni·NA Controls */}
-              <div className="mt-4 flex items-center gap-2">
+                {/* White Summary Capsule Inside Dark Card (Blobs signature nested pill) */}
+                <div className="mt-3.5 flex items-center justify-between gap-2 rounded-[18px] bg-white px-3.5 py-2.5 text-[#1D1C2B]">
+                  <span className="text-[12px] font-extrabold tabular-nums">
+                    {levelDone} / 156 بالمستوى
+                  </span>
+                  <span className="rounded-full bg-[#FCEBD8] px-2.5 py-0.5 text-[11px] font-extrabold tabular-nums">
+                    {learnedWordsCount.toLocaleString("en")} كلمة
+                  </span>
+                </div>
+
+                {/* Outlined Secondary Capsule Inside Dark Card */}
+                <div className="mt-2 flex items-center justify-between gap-2 rounded-[18px] border border-white/25 px-3.5 py-2 text-[11.5px] text-white/85">
+                  <span className="truncate font-semibold">
+                    {dueCount > 0
+                      ? `${dueCount} كلمة بانتظار المراجعة`
+                      : `إجمالي المراحل: ${completedStages.length} / 936`}
+                  </span>
+                  <Link
+                    to={dueCount > 0 ? "/review" : "/placement"}
+                    className="shrink-0 font-extrabold text-[#F7B986] hover:underline"
+                  >
+                    {dueCount > 0 ? "راجع الآن" : "تحديد المستوى"}
+                  </Link>
+                </div>
+
+                {/* Apricot Progress Track */}
+                <div className="mt-3.5 h-2 w-full overflow-hidden rounded-full bg-white/15">
+                  <div
+                    className="h-full rounded-full bg-[#F7B986] transition-all duration-700"
+                    style={{ width: `${Math.max(started ? 5 : 0, clampedLevelPct)}%` }}
+                  />
+                </div>
+
+                {/* Primary Apricot Capsule CTA */}
                 <Link
                   to="/learn"
                   onMouseEnter={() => prefetchRoute("/learn")}
-                  className="flex min-h-[44px] min-w-0 flex-1 items-center justify-center rounded-2xl bg-primary px-4 text-[13.5px] font-bold text-primary-foreground transition duration-150 hover:opacity-95 active:scale-[0.985] whitespace-nowrap"
+                  className="group mt-4 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#F7B986] px-5 text-[14px] font-extrabold text-[#1D1C2B] transition duration-150 hover:opacity-95 active:scale-[0.985]"
                 >
-                  {started ? "متابعة المسار" : "ابدأ أول مرحلة"}
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => openNiChat(undefined, "ni")}
-                  aria-label="افتح المساعد الذكي NI و NA"
-                  className="flex min-h-[44px] shrink-0 items-center justify-center rounded-2xl border border-border bg-background/45 px-3 font-display text-[11.5px] font-bold tracking-wide text-foreground transition hover:bg-secondary active:scale-95 whitespace-nowrap"
-                >
-                  Ni · NA
-                </button>
-                <button
-                  type="button"
-                  onClick={() => writeNiHidden(!niHidden)}
-                  aria-label={niHidden ? "إظهار الروبوتين NI و NA" : "إخفاء الروبوتين NI و NA"}
-                  className="flex min-h-[44px] shrink-0 items-center justify-center rounded-2xl border border-border bg-background/45 px-2.5 text-[11.5px] font-medium text-muted-foreground transition hover:bg-secondary hover:text-foreground active:scale-95 whitespace-nowrap"
-                >
-                  {niHidden ? "إظهار" : "إخفاء"}
-                </button>
-              </div>
-
-              {/* Clean Unboxed Telemetry Strip */}
-              <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-border/70 pt-3 text-[11.5px] text-muted-foreground tabular-nums">
-                <span className="font-semibold text-foreground/90">
-                  {completedStages.length} مرحلة
-                </span>
-                <span aria-hidden="true">·</span>
-                <span>{learnedWordsCount} كلمة</span>
-                <span aria-hidden="true">·</span>
-                <span>{todayMinutes} د اليوم</span>
-                <span aria-hidden="true">·</span>
-                <Link
-                  to="/top-300"
-                  className="transition hover:text-primary"
-                >
-                  التوب 300 ({formatDailyHoursNumeric(appStats.dailyUsageSeconds)} س)
-                </Link>
-                <span aria-hidden="true">·</span>
-                <Link
-                  to="/nir-pass"
-                  onMouseEnter={() => prefetchRoute("/nir-pass")}
-                  className="font-semibold text-reward transition hover:underline"
-                >
-                  {nirPass.claimableCount > 0
-                    ? `نير باس (${nirPass.claimableCount} جائزة)`
-                    : nirPass.claimableMissionsCount > 0
-                      ? `نير باس (${nirPass.claimableMissionsCount} مهمة)`
-                      : `نير باس · ${nirPass.currentTier}/30`}
-                </Link>
-                <span aria-hidden="true">·</span>
-                <Link
-                  to="/events"
-                  onMouseEnter={() => prefetchRoute("/events")}
-                  className="font-semibold text-primary transition hover:underline"
-                >
-                  الأحداث والفعاليات
+                  <span>{started ? "متابعة المسار" : "ابدأ أول مرحلة"}</span>
+                  <ArrowLeft className="size-4 transition-transform duration-150 group-hover:-translate-x-1" strokeWidth={2.2} />
                 </Link>
               </div>
             </section>
 
+            {/* 4-Card Ink-Framed Bento Grid */}
+            <div
+              style={{ "--stagger-idx": 3 } as React.CSSProperties}
+              className="stagger-in grid grid-cols-2 gap-2.5"
+            >
+              {/* Bento 1: Nir Pass Season */}
+              <Link
+                to="/nir-pass"
+                onMouseEnter={() => prefetchRoute("/nir-pass")}
+                onTouchStart={() => prefetchRoute("/nir-pass")}
+                className="surface surface-interactive group flex flex-col justify-between gap-2.5 rounded-[22px] p-3.5 text-start"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="grid size-9 place-items-center rounded-[12px] border-[1.5px] border-foreground bg-accent text-foreground">
+                    <Crown className="size-[17px]" strokeWidth={1.95} />
+                  </span>
+                  <ArrowLeft
+                    className="size-3.5 text-foreground/60 transition-transform duration-150 group-hover:-translate-x-1 group-hover:text-foreground"
+                    aria-hidden="true"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold text-muted-foreground">نير باس المجاني</p>
+                  <p className="font-display mt-0.5 truncate text-[14.5px] font-extrabold text-foreground tabular-nums">
+                    {nirPass.claimableCount > 0
+                      ? `${nirPass.claimableCount} جائزة جاهزة`
+                      : `المحطة ${nirPass.currentTier}/30`}
+                  </p>
+                  <p className="mt-0.5 truncate text-[10.5px] font-bold text-foreground/75 tabular-nums">
+                    {nirPass.claimableMissionsCount > 0
+                      ? `${nirPass.claimableMissionsCount} مهمة مكتملة`
+                      : "موسم 25 يوماً"}
+                  </p>
+                </div>
+              </Link>
+
+              {/* Bento 2: Words & Smart Review */}
+              <Link
+                to={dueCount > 0 ? "/review" : "/words"}
+                onMouseEnter={() => prefetchRoute(dueCount > 0 ? "/review" : "/words")}
+                onTouchStart={() => prefetchRoute(dueCount > 0 ? "/review" : "/words")}
+                className="surface surface-interactive group flex flex-col justify-between gap-2.5 rounded-[22px] p-3.5 text-start"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="grid size-9 place-items-center rounded-[12px] border-[1.5px] border-foreground bg-accent text-foreground">
+                    <Star className="size-[17px]" strokeWidth={1.95} />
+                  </span>
+                  <ArrowLeft
+                    className="size-3.5 text-foreground/60 transition-transform duration-150 group-hover:-translate-x-1 group-hover:text-foreground"
+                    aria-hidden="true"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold text-muted-foreground">
+                    {dueCount > 0 ? "المراجعة المستحقة" : "حصيلة المفردات"}
+                  </p>
+                  <p className="font-display mt-0.5 truncate text-[14.5px] font-extrabold text-foreground tabular-nums">
+                    {dueCount > 0 ? `${dueCount} كلمة الآن` : `${learnedWordsCount.toLocaleString("en")} كلمة`}
+                  </p>
+                  <p className="mt-0.5 truncate text-[10.5px] text-muted-foreground tabular-nums">
+                    {dueCount > 0
+                      ? `${learnedWordsCount.toLocaleString("en")} كلمة مكتسبة`
+                      : `${todayTotalCount} عنصراً اليوم`}
+                  </p>
+                </div>
+              </Link>
+
+              {/* Bento 3: Today's Study Time & Top 300 */}
+              <Link
+                to="/top-300"
+                onMouseEnter={() => prefetchRoute("/top-300")}
+                onTouchStart={() => prefetchRoute("/top-300")}
+                className="surface surface-interactive group flex flex-col justify-between gap-2.5 rounded-[22px] p-3.5 text-start"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="grid size-9 place-items-center rounded-[12px] border-[1.5px] border-foreground bg-accent text-foreground">
+                    <Flame className="size-[17px]" strokeWidth={1.95} />
+                  </span>
+                  <ArrowLeft
+                    className="size-3.5 text-foreground/60 transition-transform duration-150 group-hover:-translate-x-1 group-hover:text-foreground"
+                    aria-hidden="true"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold text-muted-foreground">التوب 300 اليومي</p>
+                  <p className="font-display mt-0.5 truncate text-[14.5px] font-extrabold text-foreground tabular-nums">
+                    {todayMinutes} د اليوم
+                  </p>
+                  <p className="mt-0.5 truncate text-[10.5px] text-muted-foreground tabular-nums">
+                    نشاط المنصة {formatDailyHoursNumeric(appStats.dailyUsageSeconds)} س
+                  </p>
+                </div>
+              </Link>
+
+              {/* Bento 4: Unified Stories Library */}
+              <Link
+                to="/stories"
+                onMouseEnter={() => prefetchRoute("/stories")}
+                onTouchStart={() => prefetchRoute("/stories")}
+                className="surface surface-interactive group flex flex-col justify-between gap-2.5 rounded-[22px] p-3.5 text-start"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="grid size-9 place-items-center rounded-[12px] border-[1.5px] border-foreground bg-accent text-foreground">
+                    <BookOpen className="size-[17px]" strokeWidth={1.95} />
+                  </span>
+                  <ArrowLeft
+                    className="size-3.5 text-foreground/60 transition-transform duration-150 group-hover:-translate-x-1 group-hover:text-foreground"
+                    aria-hidden="true"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold text-muted-foreground">مكتبة القصص</p>
+                  <p className="font-display mt-0.5 truncate text-[14.5px] font-extrabold text-foreground">
+                    صفر إلى C2
+                  </p>
+                  <p className="mt-0.5 truncate text-[10.5px] text-muted-foreground">
+                    قصص متدرجة وروايات
+                  </p>
+                </div>
+              </Link>
+            </div>
+
             {/* Daily Goals visible in sticky start column on desktop */}
-            <div className="hidden lg:block">
+            <div
+              style={{ "--stagger-idx": 4 } as React.CSSProperties}
+              className="stagger-in hidden lg:block"
+            >
               <Goals />
             </div>
           </div>
 
-          {/* Main Column: Compact "تمرّن وتعلّم" + Rotating Top-5 Features Spotlight */}
-          <div className="lg:col-span-7 lg:-mt-4">
+          {/* Main Column: Learn & Practice Hub + Rotating Top-5 Spotlight */}
+          <div
+            style={{ "--stagger-idx": 3 } as React.CSSProperties}
+            className="stagger-in space-y-6 lg:col-span-7"
+          >
             <LearnPracticeHub
               todayTotalCount={todayTotalCount}
               todayUnreviewedCount={todayUnreviewedCount}
@@ -1435,13 +1752,15 @@ export function HomePage() {
               hasWallpaper={hasWallpaper}
             />
 
-            {/* Rotating Top-5 Flagship Features Card directly underneath Learn & Practice */}
             <FeaturedSpotlightCard />
           </div>
         </div>
 
-        {/* Specialties 250+ & Arab School Curricula — Calm, Tidy Shelf */}
-        <div className="mt-6">
+        {/* Specialties 250+ & Arab School Curricula */}
+        <div
+          style={{ "--stagger-idx": 4 } as React.CSSProperties}
+          className="stagger-in mt-7"
+        >
           <SpecialtiesShowcase
             lang={prefs.active}
             uiLang={prefs.uiLang}
@@ -1452,20 +1771,24 @@ export function HomePage() {
 
         {/* Editorial Rest Shelf: Featured Stories */}
         {featuredStories.length > 0 && (
-          <section aria-label="القصص المختارة" className="mt-6">
-            <div className="mb-2.5 flex items-baseline justify-between gap-3">
-              <h2 className="font-display text-[16px] font-bold text-foreground">
+          <section
+            aria-label="القصص المختارة"
+            style={{ "--stagger-idx": 5 } as React.CSSProperties}
+            className="stagger-in mt-7"
+          >
+            <div className="mb-3 flex items-baseline justify-between gap-3">
+              <h2 className="font-display text-[17px] font-extrabold tracking-tight text-foreground">
                 القصص والروايات
               </h2>
               <Link
                 to="/stories"
                 onMouseEnter={() => prefetchRoute("/stories")}
-                className="text-[12px] font-semibold text-primary transition hover:underline whitespace-nowrap shrink-0"
+                className="rounded-full border border-foreground bg-secondary px-3 py-0.5 text-[11.5px] font-extrabold text-foreground transition hover:bg-primary whitespace-nowrap shrink-0"
               >
                 عرض الكل
               </Link>
             </div>
-            <div className="no-scrollbar flex gap-2.5 overflow-x-auto pb-1">
+            <div className="no-scrollbar flex gap-3 overflow-x-auto pb-1.5">
               {featuredStories.map((story) => (
                 <Link
                   key={story.id}
@@ -1482,7 +1805,7 @@ export function HomePage() {
                     parts={story.parts}
                     variant="card"
                     size="sm"
-                    className="w-[88px] transition-transform duration-200 group-hover:scale-[1.02] sm:w-[98px]"
+                    className="w-[96px] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:scale-[1.02] sm:w-[108px]"
                   />
                 </Link>
               ))}
@@ -1491,19 +1814,22 @@ export function HomePage() {
         )}
 
         {/* Daily Goals on Mobile/Tablet */}
-        <div className="mt-6 lg:hidden">
+        <div
+          style={{ "--stagger-idx": 6 } as React.CSSProperties}
+          className="stagger-in mt-7 lg:hidden"
+        >
           <Goals />
         </div>
 
-        {/* Quiet Footer Customization Action */}
-        <div className="mt-7 flex justify-center">
+        {/* Crisp Ink-Outlined Footer Customization Pill */}
+        <div className="mt-8 flex justify-center">
           <button
             type="button"
             onClick={() => setCustomizeOpen(true)}
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-2xl border border-border/75 px-4 py-2 text-[12px] font-medium text-muted-foreground transition hover:border-border hover:text-foreground active:scale-95"
+            className="surface surface-interactive inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2 text-[12px] font-extrabold text-foreground"
           >
-            <SlidersHorizontal className="size-3.5 text-primary" />
-            <span>تخصيص الألوان وتصميم الواجهة</span>
+            <SlidersHorizontal className="size-3.5 text-foreground" strokeWidth={2.1} />
+            <span>تخصيص الألوان وتصميم الواجهة · {activeDesignMeta.name}</span>
           </button>
         </div>
 
@@ -2655,6 +2981,8 @@ function SectionRow({
 }
 
 type HomeTileVariant =
+  | "raycast"
+  | "stripe"
   | "cupertino"
   | "duolingo"
   | "linear"
@@ -2713,7 +3041,56 @@ function HomeTileCard({
   let containerClass = "";
   let body: React.ReactNode = null;
 
-  if (variant === "cupertino") {
+  if (variant === "raycast") {
+    containerClass =
+      "surface surface-interactive group flex min-h-[62px] w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-start";
+    body = (
+      <>
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-border bg-secondary/80 text-foreground/90 transition-colors group-hover:border-primary/40 group-hover:text-primary">
+            <Icon className="size-[17px]" strokeWidth={1.8} />
+          </span>
+          <div className="min-w-0">
+            <p className="truncate text-[13.5px] font-bold text-foreground">{title}</p>
+            {sub && (
+              <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{sub}</p>
+            )}
+          </div>
+        </div>
+        {badgeNode ?? (
+          <div className="flex shrink-0 items-center gap-2">
+            {formattedIdx && (
+              <span className="font-mono text-[10px] font-semibold text-muted-foreground/70 tabular-nums">
+                {formattedIdx}
+              </span>
+            )}
+            <ArrowLeft className="size-3.5 text-muted-foreground/60 transition-transform duration-150 group-hover:-translate-x-0.5 group-hover:text-primary" />
+          </div>
+        )}
+      </>
+    );
+  } else if (variant === "stripe") {
+    containerClass =
+      "surface surface-interactive group flex min-h-[66px] w-full items-center justify-between gap-3 rounded-2xl px-4 py-3 text-start";
+    body = (
+      <>
+        <div className="flex min-w-0 items-center gap-3.5">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent text-primary transition-transform duration-150 group-hover:scale-105">
+            <Icon className="size-[19px]" strokeWidth={1.9} />
+          </span>
+          <div className="min-w-0">
+            <p className="truncate text-[13.5px] font-bold text-foreground">{title}</p>
+            {sub && (
+              <p className="mt-0.5 truncate text-[11.5px] text-muted-foreground">{sub}</p>
+            )}
+          </div>
+        </div>
+        {badgeNode ?? (
+          <ArrowLeft className="size-4 shrink-0 text-muted-foreground/65 transition-transform duration-150 group-hover:-translate-x-0.5 group-hover:text-primary" />
+        )}
+      </>
+    );
+  } else if (variant === "cupertino") {
     containerClass =
       "group flex min-h-[60px] w-full items-center gap-3.5 px-4 py-3 text-start transition hover:bg-muted/45 active:bg-muted/70";
     body = (
@@ -3206,30 +3583,35 @@ function SpecialtiesShowcase({
   }, [specialties]);
 
   return (
-    <section aria-label="التخصصات والمناهج" className="space-y-3">
+    <section aria-label="التخصصات والمناهج" className="space-y-3.5">
       <div className="flex items-baseline justify-between gap-3">
-        <h2
-          className={cn(
-            "font-display text-[16px] font-bold text-foreground",
-            hasWallpaper && "rounded-xl bg-background/80 px-2.5 py-0.5 backdrop-blur-sm",
-          )}
-        >
-          التخصصات المهنية · {specialties.length} تخصصاً
-        </h2>
+        <div className="flex items-baseline gap-2">
+          <h2
+            className={cn(
+              "font-display text-[17px] font-extrabold tracking-tight text-foreground",
+              hasWallpaper && "rounded-xl bg-background/80 px-2.5 py-0.5 backdrop-blur-sm",
+            )}
+          >
+            التخصصات المهنية
+          </h2>
+          <span className="font-mono text-[11px] font-semibold text-muted-foreground tabular-nums">
+            {specialties.length} تخصصاً
+          </span>
+        </div>
         <Link
           to="/specialties"
           onMouseEnter={() => prefetchRoute("/specialties")}
           onTouchStart={() => prefetchRoute("/specialties")}
-          className="text-[12px] font-semibold text-primary transition hover:underline whitespace-nowrap shrink-0"
+          className="text-[12px] font-bold text-primary transition hover:underline whitespace-nowrap shrink-0"
         >
           عرض الكل
         </Link>
       </div>
 
-      {/* Calm, Manual-Scroll Compact Specialties Shelf (Zero Jittery Auto-Marquee) */}
+      {/* Calm, Tactile Specialties Shelf */}
       <div
         dir={uiDir}
-        className="no-scrollbar flex gap-2.5 overflow-x-auto pb-1"
+        className="no-scrollbar flex gap-2.5 overflow-x-auto pb-1.5"
       >
         {featuredSpecialties.map((spec) => {
           const domain = spec.domain ?? "medical";
@@ -3239,19 +3621,19 @@ function SpecialtiesShowcase({
             <Link
               key={spec.id}
               to={`/specialties/${spec.id}`}
-              className="group surface flex min-h-[96px] w-[98px] shrink-0 flex-col items-center justify-between rounded-2xl border border-border/75 p-2.5 text-center transition duration-150 hover:border-border active:scale-[0.97] sm:w-[106px]"
+              className="group surface surface-interactive flex min-h-[108px] w-[104px] shrink-0 flex-col items-center justify-between rounded-[20px] border border-border/80 p-3 text-center sm:w-[112px]"
             >
-              <span className="truncate text-[9px] font-medium text-muted-foreground">
+              <span className="truncate text-[9.5px] font-semibold text-muted-foreground">
                 {domainLabel}
               </span>
-              <div className="my-0.5 transition-transform duration-150 group-hover:scale-105">
+              <div className="my-0.5 transition-transform duration-200 group-hover:scale-110">
                 <SpecialtyIcon3D specialtyId={spec.id} domain={domain} size="sm" />
               </div>
               <span className="w-full min-w-0">
-                <span className="line-clamp-1 block text-[11px] font-bold leading-snug text-foreground">
+                <span className="line-clamp-1 block text-[11.5px] font-extrabold leading-snug text-foreground">
                   {specTitle}
                 </span>
-                <span className="mt-0.5 block truncate text-[9.5px] text-muted-foreground tabular-nums">
+                <span className="mt-0.5 block truncate text-[10px] text-muted-foreground tabular-nums">
                   {spec.totalCount.toLocaleString("en")} مادة
                 </span>
               </span>
@@ -3266,22 +3648,22 @@ function SpecialtiesShowcase({
           to="/school"
           onMouseEnter={() => prefetchRoute("/school")}
           onTouchStart={() => prefetchRoute("/school")}
-          className="group surface flex items-center justify-between gap-3 rounded-2xl border border-border/75 px-3.5 py-2.5 transition hover:border-border active:scale-[0.99]"
+          className="group surface surface-interactive flex items-center justify-between gap-3 rounded-[20px] border border-border/80 px-4 py-3"
         >
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-amber-500/12 text-amber-400">
-              <GraduationCap className="size-4.5" strokeWidth={1.9} />
+          <div className="flex min-w-0 items-center gap-3.5">
+            <div className="grid size-10 shrink-0 place-items-center rounded-[13px] border-[1.5px] border-foreground bg-accent text-foreground transition-transform duration-200 group-hover:scale-105">
+              <GraduationCap className="size-5" strokeWidth={1.9} />
             </div>
             <div className="min-w-0 text-right">
-              <span className="block truncate text-[13px] font-bold text-foreground">
+              <span className="block truncate text-[13.5px] font-extrabold text-foreground">
                 المناهج الدراسية العربية
               </span>
-              <span className="block truncate text-[11px] text-muted-foreground">
+              <span className="block truncate text-[11.5px] text-muted-foreground">
                 22 دولة عربية · من الأول الابتدائي حتى السادس الثانوي
               </span>
             </div>
           </div>
-          <ArrowLeft className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-foreground" />
+          <ArrowLeft className="size-4 shrink-0 text-muted-foreground/65 transition-transform duration-200 group-hover:-translate-x-1 group-hover:text-foreground" />
         </Link>
       )}
     </section>

@@ -325,12 +325,13 @@ function AppShell() {
       </Suspense>
       <ScrollToTop />
       <div
+        key={pathname}
         className={
           hasBottomNav(pathname)
             ? prefs.deviceMode === "tablet"
-              ? "pb-[calc(5.5rem+env(safe-area-inset-bottom))]"
-              : "pb-[calc(4.5rem+env(safe-area-inset-bottom))]"
-            : undefined
+              ? "page-enter pb-[calc(5.5rem+env(safe-area-inset-bottom))]"
+              : "page-enter pb-[calc(4.5rem+env(safe-area-inset-bottom))]"
+            : "page-enter"
         }
       >
         <Suspense fallback={<RouteLoadingBar />}>
@@ -353,7 +354,7 @@ function AppShell() {
             <Route path="/stories/write" element={<LazyPages.UserStoryComposerPage />} />
             <Route path="/stories/write/:storyId" element={<LazyPages.UserStoryComposerPage />} />
             <Route path="/stories/community/:id" element={<LazyPages.CommunityStoryReaderPage />} />
-            <Route path="/illustrated-stories" element={<LazyPages.IllustratedStoriesPage />} />
+            <Route path="/illustrated-stories" element={<Navigate to="/stories" replace />} />
             <Route path="/illustrated-stories/:id" element={<LazyPages.IllustratedStoryReaderPage />} />
             <Route path="/story/:id" element={<LazyPages.StoryReaderPage />} />
             <Route path="/path-story/:unitId" element={<LazyPages.PathStoryReaderPage />} />

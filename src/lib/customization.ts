@@ -13,6 +13,8 @@ export type HomeSectionBlockId =
 export type HomeGroupId = "review" | "start" | "media" | "special";
 
 export type StudioAppDesignId =
+  | "raycast"
+  | "stripe"
   | "cupertino"
   | "duolingo"
   | "linear"
@@ -62,7 +64,6 @@ export type HomeItemId =
   | "tracing"
   | "spelling"
   | "stories"
-  | "illustrated_stories"
   | "listening"
   | "podcasts"
   | "cartoons"
@@ -94,8 +95,7 @@ export const HOME_ITEM_CATALOG: HomeItemMeta[] = [
   { id: "tracing", title: "التدريب على الخط والتتبع", defaultGroup: "start" },
   { id: "spelling", title: "التدريب على الإملاء", defaultGroup: "start" },
 
-  { id: "stories", title: "القصص والروايات", defaultGroup: "media" },
-  { id: "illustrated_stories", title: "القصص المصوّرة", defaultGroup: "media" },
+  { id: "stories", title: "القصص والروايات المتدرجة", defaultGroup: "media" },
   { id: "listening", title: "إستماع", defaultGroup: "media" },
   { id: "podcasts", title: "البودكاست الصوتي", defaultGroup: "media" },
   { id: "cartoons", title: "المقاطع الكرتونية", defaultGroup: "media" },
@@ -116,7 +116,7 @@ export const HOME_GROUP_LABELS: Record<HomeGroupId, string> = {
 };
 
 export const HOME_BLOCK_LABELS: Record<HomeSectionBlockId, string> = {
-  quickTabs: "القصص المصوّرة والقصص والأقسام السريعة",
+  quickTabs: "القصص والأقسام السريعة",
   goals: "دروس اليوم والأهداف",
   everyday: "التحدث والأفعال اليومية",
   "group:review": "المراجعة",
@@ -140,7 +140,7 @@ export const DEFAULT_SECTION_ORDER: HomeSectionBlockId[] = [
 export const DEFAULT_GROUP_ITEMS: Record<HomeGroupId, HomeItemId[]> = {
   review: ["review_today", "review_hard", "placement"],
   start: ["guide", "translate", "vision_vocab", "level_zero", "words", "sentences", "grammar", "tracing", "spelling"],
-  media: ["stories", "illustrated_stories", "listening", "podcasts", "cartoons", "ai_coach", "ni_na_call"],
+  media: ["stories", "listening", "podcasts", "cartoons", "ai_coach", "ni_na_call"],
   special: ["anatomy", "school", "kids", "sign_language"],
 };
 
@@ -148,15 +148,53 @@ export const HOME_DESIGN_PRESETS: HomeDesignPresetMeta[] = [
   // === Flagship Signature Identity (Default) ===
   {
     id: "signature",
-    name: "الهوية الملكية (الأساسي)",
-    tagline: "واجهة هادئة فاخرة بقوائم «تمرّن وتعلّم» المبوّبة وأيقونات جوهرية بلا ازدحام",
+    name: "هوية Blobs · الحبر والخوخ (الأساسي)",
+    tagline: "أبيض نقي مع حبر #1D1C2B وخوخ دافئ #F7B986 وموجات عضوية وشخصيتي نا وني",
     shapeLabel: "الهوية الأساسية",
     tier: "layout",
-    paletteSwatches: ["#0B1122", "#141F3D", "#2DD4BF", "#F4F7FF"],
+    paletteSwatches: ["#FFFFFF", "#1D1C2B", "#F7B986", "#FCEBD8"],
     sectionOrder: [...DEFAULT_SECTION_ORDER],
   },
 
-  // === 6 Flagship Full-App Studio Designs (transform entire app: palette, fonts, nav, cards, home) ===
+  // === 8 Flagship Full-App Studio Designs (transform entire app: palette, fonts, nav, cards, home) ===
+  {
+    id: "raycast",
+    name: "رايكاست الداكن",
+    brandHint: "طابع Raycast Pro",
+    tagline: "واجهة أوامر زجاجية سوداء، خطوط شعرية مضيئة، وحركة ضغط زنبركية فائقة السرعة",
+    shapeLabel: "تطبيق كامل",
+    tier: "studio",
+    paletteSwatches: ["#09090B", "#141418", "#FF6363", "#FAFAFA"],
+    sectionOrder: [
+      "group:start",
+      "goals",
+      "group:review",
+      "everyday",
+      "quickTabs",
+      "group:media",
+      "specialties",
+      "group:special",
+    ],
+  },
+  {
+    id: "stripe",
+    name: "سترايب الدقيق",
+    brandHint: "طابع Stripe",
+    tagline: "بياض معماري هادئ، ظلال متعددة الطبقات، ونسب نيلي دقيق مع تفاعل ناعم",
+    shapeLabel: "تطبيق كامل",
+    tier: "studio",
+    paletteSwatches: ["#F6F9FC", "#FFFFFF", "#635BFF", "#0A2540"],
+    sectionOrder: [
+      "goals",
+      "group:start",
+      "group:review",
+      "quickTabs",
+      "everyday",
+      "group:media",
+      "specialties",
+      "group:special",
+    ],
+  },
   {
     id: "cupertino",
     name: "كوبرتينو",

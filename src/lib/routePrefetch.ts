@@ -44,10 +44,6 @@ export const ROUTE_LOADERS = {
     () => import("../pages/CommunityStoryReaderPage"),
     "CommunityStoryReaderPage",
   ),
-  "/illustrated-stories": makeNamedLoader(
-    () => import("../pages/IllustratedStoriesPage"),
-    "IllustratedStoriesPage",
-  ),
   "/illustrated-stories/detail": makeNamedLoader(
     () => import("../pages/IllustratedStoryReaderPage"),
     "IllustratedStoryReaderPage",
@@ -135,7 +131,6 @@ export const LazyPages = {
   StoriesPage: lazy(ROUTE_LOADERS["/stories"]),
   UserStoryComposerPage: lazy(ROUTE_LOADERS["/stories/write"]),
   CommunityStoryReaderPage: lazy(ROUTE_LOADERS["/stories/community"]),
-  IllustratedStoriesPage: lazy(ROUTE_LOADERS["/illustrated-stories"]),
   IllustratedStoryReaderPage: lazy(ROUTE_LOADERS["/illustrated-stories/detail"]),
   StoryReaderPage: lazy(ROUTE_LOADERS["/story"]),
   PathStoryReaderPage: lazy(ROUTE_LOADERS["/path-story"]),

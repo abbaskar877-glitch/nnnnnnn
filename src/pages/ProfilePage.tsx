@@ -267,10 +267,7 @@ export function ProfilePage() {
         levelIndex: s.level === "0" ? 0 : s.level === "A1" ? 0 : 1,
         wordCount: s.wordCount,
         to: `/illustrated-stories/${s.id}`,
-        aiArtId: s.aiArtId,
-        mood: s.coverMood,
-        subject: s.coverSubject,
-        metaText: `${s.scenesCount} مشاهد · ${s.wordCount} كلمة`,
+        metaText: `${s.scenesCount} مقطعاً · ${s.wordCount} كلمة`,
       });
     }
 

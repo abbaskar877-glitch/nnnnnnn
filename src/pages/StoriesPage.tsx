@@ -9,7 +9,6 @@ import {
   ChevronRight,
   Feather,
   Heart,
-  Image as ImageIcon,
   LayoutGrid,
   List,
   LoaderCircle,
@@ -53,6 +52,10 @@ import {
   oxfordStoriesQuery,
   useOxfordProgress,
 } from "../lib/oxfordData";
+import {
+  illustratedStoriesQuery,
+  useIllustratedStoryProgress,
+} from "../lib/illustratedStories";
 import { isUnitStoryDone, usePathProgress } from "../lib/path";
 import { getLocalizedLangName, LANGUAGES, usePrefs } from "../lib/prefs";
 import { pathStoriesQuery, storiesQuery } from "../lib/queries";
@@ -71,6 +74,7 @@ export function StoriesPage() {
   const queryClient = useQueryClient();
   const { progress: pathProgress } = usePathProgress(prefs.active);
   const { progress: oxfordProgress } = useOxfordProgress(prefs.active);
+  const illustratedDoneSet = useIllustratedStoryProgress(prefs.active);
   const storyLibrary = useStoryLibrary();
   const libraryMap = useMemo(
     () => new Map(storyLibrary.map((item) => [item.key, item])),
@@ -87,6 +91,7 @@ export function StoriesPage() {
   const [level, setLevel] = useState(() => {
     const raw = searchParams.get("level");
     if (raw === null) return -1;
+    if (raw === "0" || raw === "-2") return -2;
     const n = Number(raw);
     return Number.isInteger(n) && n >= 0 && n <= 5 ? n : -1;
   });
@@ -244,20 +249,82 @@ export function StoriesPage() {
 
   const deferredSearch = useDeferredValue(search);
 
+  const novelQueryLevel = level === -2 ? -1 : level;
   const query = useQuery({
-    ...storiesQuery(prefs.active, level, deferredSearch),
-    enabled: activeTab === "app",
+    ...storiesQuery(prefs.active, novelQueryLevel, deferredSearch),
+    enabled: activeTab === "app" && level !== -2,
   });
-  const stories = query.data ?? [];
+
+  const gradedLevelFilter: "all" | "0" | "A1" | "A2" =
+    level === -2 ? "0" : level === 0 ? "A1" : level === 1 ? "A2" : "all";
+  const shouldFetchGraded = activeTab === "app" && (level === -1 || level === -2 || level === 0 || level === 1);
+  const gradedStoriesRes = useQuery({
+    ...illustratedStoriesQuery(prefs.active, prefs.uiLang, gradedLevelFilter, deferredSearch),
+    enabled: shouldFetchGraded,
+  });
+
+  const unifiedAppStories = useMemo(() => {
+    const novels = level === -2 ? [] : (query.data ?? []);
+    const graded = shouldFetchGraded ? (gradedStoriesRes.data?.stories ?? []) : [];
+
+    type UnifiedAppItem = {
+      key: string;
+      id: string;
+      to: string;
+      title: string;
+      arabicTitle: string;
+      level: number;
+      levelLabel: string;
+      wordCount: number;
+      parts: number;
+      libraryKey: string;
+      done: boolean;
+      authorName?: string;
+    };
+
+    const gradedMapped: UnifiedAppItem[] = graded.map((g) => {
+      const mappedLevel = g.level === "A2" ? 1 : 0;
+      return {
+        key: `ill:${g.id}`,
+        id: g.id,
+        to: `/illustrated-stories/${g.id}`,
+        title: g.title,
+        arabicTitle: g.arabicTitle,
+        level: mappedLevel,
+        levelLabel: g.level === "0" ? "صفر" : g.level,
+        wordCount: g.wordCount,
+        parts: g.scenesCount,
+        libraryKey: `ill:${g.id}`,
+        done: illustratedDoneSet.has(g.id),
+        authorName: g.level === "0" ? "مبتدئ · صفر" : `قصة متدرجة · ${g.level}`,
+      };
+    });
+
+    const novelsMapped: UnifiedAppItem[] = novels.map((n) => ({
+      key: `novel:${n.id}`,
+      id: n.id,
+      to: `/story/${n.id}`,
+      title: n.title,
+      arabicTitle: n.arabicTitle,
+      level: n.level,
+      levelLabel: STORY_LEVEL_CODES[n.level] ?? "A1",
+      wordCount: n.wordCount,
+      parts: n.parts,
+      libraryKey: `novel:${n.id}`,
+      done: false,
+    }));
+
+    return [...gradedMapped, ...novelsMapped].sort((a, b) => a.level - b.level);
+  }, [level, query.data, shouldFetchGraded, gradedStoriesRes.data, illustratedDoneSet]);
 
   const pathStoriesRes = useQuery({
-    ...pathStoriesQuery(prefs.active, level, deferredSearch),
+    ...pathStoriesQuery(prefs.active, novelQueryLevel, deferredSearch),
     enabled: activeTab === "path" && pathTrack === "general",
   });
   const pathStories = pathStoriesRes.data ?? [];
 
   const oxfordStoriesRes = useQuery({
-    ...oxfordStoriesQuery(prefs.active, level, deferredSearch),
+    ...oxfordStoriesQuery(prefs.active, novelQueryLevel, deferredSearch),
     enabled: activeTab === "path" && pathTrack === "oxford",
   });
   const oxfordStories = oxfordStoriesRes.data ?? [];
@@ -329,23 +396,11 @@ export function StoriesPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          {activeTab === "community" ? (
+          {activeTab === "community" && (
             <Button asChild size="sm" className="h-10 gap-1.5 rounded-xl px-3.5 text-xs font-bold whitespace-nowrap">
               <Link to="/stories/write">
                 <Plus className="size-3.5" />
                 <span>نشر قصة</span>
-              </Link>
-            </Button>
-          ) : (
-            <Button
-              asChild
-              variant="outline"
-              size="sm"
-              className="h-10 gap-1.5 rounded-xl px-3 text-xs font-semibold whitespace-nowrap"
-            >
-              <Link to="/illustrated-stories">
-                <ImageIcon className="size-3.5 text-primary" />
-                <span>قصص مصوّرة</span>
               </Link>
             </Button>
           )}
@@ -473,6 +528,7 @@ export function StoriesPage() {
           className="h-11 shrink-0 rounded-xl border border-border bg-card px-2.5 text-xs font-semibold text-foreground outline-none"
         >
           <option value={-1}>كل المستويات</option>
+          {activeTab === "app" && <option value={-2}>المستوى صفر (مبتدئ)</option>}
           {STORY_LEVEL_CODES.map((code, idx) => (
             <option key={code} value={idx}>
               {code}
@@ -846,21 +902,28 @@ export function StoriesPage() {
           </ul>
         )
       ) : activeTab === "app" ? (
-        query.isPending ? (
-          <p className="py-12 text-center">جارِ تحميل الروايات…</p>
-        ) : query.isError ? (
+        (level !== -2 && query.isPending && (!shouldFetchGraded || gradedStoriesRes.isPending)) ||
+        (level === -2 && gradedStoriesRes.isPending) ? (
+          <p className="py-12 text-center">جارِ تحميل القصص والروايات…</p>
+        ) : query.isError && gradedStoriesRes.isError ? (
           <div role="alert" className="py-10">
-            تعذر تحميل الروايات.{" "}
-            <Button variant="link" onClick={() => query.refetch()}>
+            تعذر تحميل القصص.{" "}
+            <Button
+              variant="link"
+              onClick={() => {
+                void query.refetch();
+                void gradedStoriesRes.refetch();
+              }}
+            >
               إعادة المحاولة
             </Button>
           </div>
-        ) : stories.length === 0 ? (
+        ) : unifiedAppStories.length === 0 ? (
           <div className="py-14 text-center">
             <BookOpen className="mx-auto size-8 text-muted-foreground" />
-            <h2 className="mt-4 font-semibold">لا توجد روايات مطابقة حالياً</h2>
+            <h2 className="mt-4 font-semibold">لا توجد قصص مطابقة حالياً</h2>
             <p className="mt-2 text-sm leading-7 text-muted-foreground">
-              لم تتوفر نصوص طويلة بترجمات جاهزة لهذه اللغة أو لهذا المستوى بعد.
+              جرّب تغيير كلمة البحث أو اختيار مستوى آخر.
             </p>
           </div>
         ) : viewMode === "grid3" ? (
@@ -872,11 +935,11 @@ export function StoriesPage() {
                   : "grid grid-cols-3 gap-2.5 sm:gap-3"
               }
             >
-              {stories.map((story) => (
+              {unifiedAppStories.map((story) => (
                 <Link
-                  key={story.id}
-                  to={`/story/${story.id}`}
-                  className="group block rounded-xl transition hover:opacity-95 active:scale-[0.98]"
+                  key={story.key}
+                  to={story.to}
+                  className="group relative block rounded-xl transition hover:opacity-95 active:scale-[0.98]"
                 >
                   <StoryCover
                     id={story.id}
@@ -886,10 +949,19 @@ export function StoriesPage() {
                     lang={prefs.active}
                     wordCount={story.wordCount}
                     parts={story.parts}
+                    authorName={story.authorName}
                     variant="card"
                     size="sm"
                     className="w-full transition-transform duration-200 group-hover:scale-[1.015]"
                   />
+                  {story.done && (
+                    <span
+                      aria-label="مكتملة"
+                      className="absolute left-1.5 top-1.5 grid size-5 place-items-center rounded-full bg-success text-success-foreground shadow-sm"
+                    >
+                      <Check className="size-3" strokeWidth={3} />
+                    </span>
+                  )}
                 </Link>
               ))}
             </div>
@@ -902,9 +974,9 @@ export function StoriesPage() {
                 : "mt-5 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card"
             }
           >
-            {stories.map((story) => (
+            {unifiedAppStories.map((story) => (
               <li
-                key={story.id}
+                key={story.key}
                 className={isTablet ? "surface rounded-2xl p-3.5" : "px-3.5 py-3.5"}
               >
                 <Button
@@ -912,7 +984,7 @@ export function StoriesPage() {
                   variant="ghost"
                   className="h-auto w-full justify-start gap-3.5 whitespace-normal p-0 text-start hover:bg-transparent"
                 >
-                  <Link to={`/story/${story.id}`}>
+                  <Link to={story.to}>
                     <StoryCover
                       id={story.id}
                       title={story.title}
@@ -925,9 +997,14 @@ export function StoriesPage() {
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
                         <span>
-                          {STORY_LEVEL_CODES[story.level]} · {story.wordCount} كلمة
+                          {story.levelLabel} · {story.wordCount} كلمة
                         </span>
-                        <StoryLibraryMiniIndicators entry={libraryMap.get(`novel:${story.id}`)} />
+                        {story.done && (
+                          <span className="inline-flex items-center gap-0.5 font-semibold text-success">
+                            · مقروءة
+                          </span>
+                        )}
+                        <StoryLibraryMiniIndicators entry={libraryMap.get(story.libraryKey)} />
                       </span>
                       <span
                         dir="auto"

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 export type PresetThemeId =
+  | "blobs-ink"
   | "royal-midnight"
   | "white"
   | "obsidian"
@@ -42,8 +43,17 @@ export interface CustomThemeConfig {
 
 export const THEMES: ThemeOption[] = [
   {
+    id: "blobs-ink",
+    name: "Blobs · الحبر والخوخ (الأساسي)",
+    subtitle: "كحلي حبري #1D1C2B · أبيض نقي · خوخي دافئ #F7B986",
+    mode: "فاتح",
+    isNew: true,
+    pair: ["#1D1C2B", "#F7B986"],
+    swatch: ["#FFFFFF", "#1D1C2B", "#F7B986", "#FCEBD8"],
+  },
+  {
     id: "royal-midnight",
-    name: "ليلي ملكي (الأساسي)",
+    name: "ليلي ملكي",
     subtitle: "كحلي ليلي مخملي · عاجي نقي · فيروزي هادئ",
     mode: "داكن",
     isNew: true,
@@ -201,14 +211,14 @@ export const THEMES: ThemeOption[] = [
   },
 ];
 
-export const DEFAULT_THEME: ThemeId = "royal-midnight";
+export const DEFAULT_THEME: ThemeId = "blobs-ink";
 export const DEFAULT_CUSTOM_COLORS: CustomThemeConfig = {
-  bg: "#0B1122",
-  accent: "#2DD4BF",
+  bg: "#FFFFFF",
+  accent: "#F7B986",
 };
 
 const THEME_KEY = "lugha-theme";
-const THEME_V3_KEY = "lugha-theme-v3";
+const THEME_V3_KEY = "lugha-theme-v4";
 const CUSTOM_THEME_KEY = "lugha-custom-theme";
 const THEME_EVENT = "lugha-theme-change";
 

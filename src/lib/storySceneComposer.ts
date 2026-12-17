@@ -1000,7 +1000,10 @@ function accentToCompanion(accent?: IllustratedSubject): CompanionProp | null {
  */
 export function composeUniqueScenePlan(input: SceneComposeInput): UniqueScenePlan {
   const storyId = (input.storyId || "").trim();
-  const sceneIdx = typeof input.sceneIndex === "number" ? input.sceneIndex : 0;
+  const sceneIdx =
+    typeof input.sceneIndex === "number" && Number.isFinite(input.sceneIndex)
+      ? Math.max(0, Math.floor(input.sceneIndex))
+      : 0;
   const keyBasis =
     input.sceneKey ||
     `${storyId || "scene"}:${sceneIdx}:${input.subject || "sun"}:${input.mood || "morning"}:${(input.sceneText || input.storyTitle || "").slice(0, 48)}`;
@@ -1100,8 +1103,8 @@ export function composeUniqueScenePlan(input: SceneComposeInput): UniqueScenePla
 
   // 2. Pick palette variant within mood
   const paletteChoices = MOOD_PALETTE_VARIANTS[mood] ?? MOOD_PALETTE_VARIANTS.morning;
-  const paletteIdx = (hash + sceneIdx) % paletteChoices.length;
-  const palette = paletteChoices[paletteIdx];
+  const paletteIdx = ((hash + sceneIdx) >>> 0) % paletteChoices.length;
+  const palette = paletteChoices[paletteIdx] ?? paletteChoices[0];
 
   // 3. Pick companion prop (contextual first, then environment pool rotated by hash)
   let companionProp: CompanionProp;
@@ -1113,13 +1116,13 @@ export function composeUniqueScenePlan(input: SceneComposeInput): UniqueScenePla
     companionProp =
       accentProp && sceneIdx % 2 === 0
         ? accentProp
-        : envPool[(hash2 + sceneIdx) % envPool.length];
+        : envPool[((hash2 + sceneIdx) >>> 0) % envPool.length];
   }
 
-  // 4. Spatial layout variation — rotate through 4 distinct compositions so consecutive scenes never share geometry
-  const layoutMode = (((hash >> 3) + sceneIdx) % 4) as LayoutMode;
-  const skySeed = (hash >> 6) % 12;
-  const foregroundTrim = (hash2 >> 4) % 8;
+  // 4. Spatial layout variation — rotate through 4 distinct compositions using unsigned shifts so indices stay in [0..3]
+  const layoutMode = ((((hash >>> 3) + sceneIdx) >>> 0) % 4) as LayoutMode;
+  const skySeed = (hash >>> 6) % 12;
+  const foregroundTrim = (hash2 >>> 4) % 8;
 
   const signature = `${environment}:${focalMotif}:${companionProp}:${mood}-v${paletteIdx}:L${layoutMode}:S${skySeed}:F${foregroundTrim}`;
 

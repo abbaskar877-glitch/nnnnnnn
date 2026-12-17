@@ -110,12 +110,88 @@
   --seg-active-fg: var(--foreground);
   --seg-muted-fg: var(--muted-foreground);
   --list-divider: color-mix(in oklab, var(--border) 82%, transparent);
+
+  /* Proven Stripe / Raycast compositor motion curves */
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --press-scale: 0.972;
 }
 
 /* ============================================================================
-   FLAGSHIP IDENTITY — ROYAL MIDNIGHT NAVY (DEFAULT)
-   Handcrafted deep velvety sapphire-navy canvas, crisp optical ivory ink,
-   periwinkle hairlines, and jewel-toned accents.
+   FLAGSHIP IDENTITY — BLOBS INK & APRICOT PEACH (DEFAULT)
+   Crisp gallery white canvas (#FFFFFF), deep charcoal-ink navy (#1D1C2B),
+   and warm apricot peach accent (#F7B986) with clean 1.5px ink outlines.
+   ============================================================================ */
+:root[data-theme="blobs-ink"] {
+  --radius: 1.25rem;
+  --background: #FFFFFF;
+  --foreground: #1D1C2B;
+  --card: #FFFFFF;
+  --card-foreground: #1D1C2B;
+  --popover: #FFFFFF;
+  --popover-foreground: #1D1C2B;
+  --primary: #F7B986;
+  --primary-foreground: #1D1C2B;
+  --secondary: #FCEBD8;
+  --secondary-foreground: #1D1C2B;
+  --muted: #F7F5F2;
+  --muted-foreground: #5C5B6B;
+  --accent: #FCEBD8;
+  --accent-foreground: #1D1C2B;
+  --border: rgba(29, 28, 43, 0.22);
+  --input: #1D1C2B;
+  --ring: #1D1C2B;
+  --bar: #F7B986;
+  --success: #1F9D6B;
+  --success-foreground: #FFFFFF;
+  --destructive: #D94848;
+  --destructive-foreground: #FFFFFF;
+  --reward: #F7B986;
+  --reward-foreground: #1D1C2B;
+  --google: #FFFFFF;
+  --google-foreground: #1D1C2B;
+  --google-border: #1D1C2B;
+
+  --s-bg: #FFFFFF;
+  --s-fg: #1D1C2B;
+  --s-muted-fg: #5C5B6B;
+  --s-muted: #F7F5F2;
+  --s-secondary: #FCEBD8;
+  --s-border: #1D1C2B;
+  --s-primary: #F7B986;
+  --s-primary-fg: #1D1C2B;
+  --s-success: #1F9D6B;
+
+  --h-bg: #1D1C2B;
+  --h-fg: #FFFFFF;
+  --h-muted-fg: #C6C5D4;
+  --h-muted: rgba(255, 255, 255, 0.12);
+  --h-border: #1D1C2B;
+  --h-primary: #F7B986;
+  --h-primary-fg: #1D1C2B;
+  --h-bar: #F7B986;
+  --h-shadow: none;
+
+  --n-bg: #1D1C2B;
+  --n-fg: #FFFFFF;
+  --n-muted-fg: #A3A2B3;
+  --n-primary: #F7B986;
+  --n-primary-fg: #1D1C2B;
+  --n-border: #1D1C2B;
+
+  --reading-bg: #FFFFFF;
+  --reading-fg: #1D1C2B;
+  --reading-ring: #1D1C2B;
+
+  --seg-track: #FFFFFF;
+  --seg-active-bg: #1D1C2B;
+  --seg-active-fg: #FFFFFF;
+  --seg-muted-fg: #5C5B6B;
+  --list-divider: rgba(29, 28, 43, 0.14);
+}
+
+/* ============================================================================
+   ROYAL MIDNIGHT NAVY
    ============================================================================ */
 :root[data-theme="royal-midnight"] {
   --radius: 1.05rem;
@@ -1230,10 +1306,152 @@
 }
 
 /* ============================================================================
-   6 FLAGSHIP STUDIO FULL-APP DESIGN SYSTEMS
+   8 FLAGSHIP STUDIO FULL-APP DESIGN SYSTEMS
    Each system transforms typography, radius, surface physics, elevation,
    navigation chrome, and (when data-app-design-palette="true") full palette.
    ============================================================================ */
+
+/* A. RAYCAST PRO (Obsidian Glass Command Studio + Electric Coral Accent) */
+:root[data-app-design="raycast"] {
+  --font-sans: "IBM Plex Sans Arabic", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: "Alexandria", "Plus Jakarta Sans", "IBM Plex Sans Arabic", sans-serif;
+  --radius: 0.85rem;
+  --press-scale: 0.968;
+}
+:root[data-app-design="raycast"][data-app-design-palette="true"] {
+  --background: #09090B;
+  --foreground: #FAFAFA;
+  --card: #121216;
+  --card-foreground: #FAFAFA;
+  --popover: #16161B;
+  --popover-foreground: #FAFAFA;
+  --primary: #FF6363;
+  --primary-foreground: #FFFFFF;
+  --secondary: #1A1A20;
+  --secondary-foreground: #F4F4F5;
+  --muted: #16161B;
+  --muted-foreground: #A1A1AA;
+  --accent: #22222A;
+  --accent-foreground: #FAFAFA;
+  --border: rgba(255, 255, 255, 0.085);
+  --input: rgba(255, 255, 255, 0.14);
+  --ring: #FF6363;
+  --bar: #FF6363;
+  --success: #34D399;
+  --success-foreground: #052218;
+  --destructive: #EF4444;
+  --destructive-foreground: #FFFFFF;
+  --reward: #FBBF24;
+  --reward-foreground: #1C1302;
+
+  --s-bg: linear-gradient(180deg, rgba(24, 24, 29, 0.94) 0%, rgba(16, 16, 20, 0.98) 100%);
+  --s-fg: #FAFAFA;
+  --s-muted-fg: #A1A1AA;
+  --s-muted: #16161B;
+  --s-secondary: #1E1E25;
+  --s-border: rgba(255, 255, 255, 0.085);
+  --s-primary: #FF6363;
+  --s-primary-fg: #FFFFFF;
+  --s-success: #34D399;
+
+  --h-bg: radial-gradient(95% 85% at 88% 0%, rgba(255, 99, 99, 0.2), transparent 58%), radial-gradient(80% 70% at 15% 100%, rgba(99, 102, 241, 0.12), transparent 62%), linear-gradient(180deg, #16161C 0%, #0F0F13 100%);
+  --h-fg: #FAFAFA;
+  --h-muted-fg: #A1A1AA;
+  --h-muted: rgba(255, 255, 255, 0.055);
+  --h-border: rgba(255, 255, 255, 0.12);
+  --h-primary: #FF6363;
+  --h-primary-fg: #FFFFFF;
+  --h-bar: #FF7878;
+  --h-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 24px 52px -24px rgba(0, 0, 0, 0.92);
+
+  --n-bg: rgba(14, 14, 18, 0.84);
+  --n-fg: #FAFAFA;
+  --n-muted-fg: #71717A;
+  --n-primary: #FF6363;
+  --n-primary-fg: #FFFFFF;
+  --n-border: rgba(255, 255, 255, 0.11);
+
+  --reading-bg: #FAFAFA;
+  --reading-fg: #09090B;
+  --reading-ring: #FF6363;
+
+  --seg-track: #18181D;
+  --seg-active-bg: #26262F;
+  --seg-active-fg: #FAFAFA;
+  --seg-muted-fg: #A1A1AA;
+  --list-divider: rgba(255, 255, 255, 0.075);
+}
+
+/* B. STRIPE PRECISION (Architectural Crisp Slate-Ivory + Royal Indigo + Multi-Stop Depth) */
+:root[data-app-design="stripe"] {
+  --font-sans: "Readex Pro", "Plus Jakarta Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Readex Pro", "IBM Plex Sans Arabic", sans-serif;
+  --radius: 0.9rem;
+  --press-scale: 0.978;
+}
+:root[data-app-design="stripe"][data-app-design-palette="true"] {
+  --background: #F6F9FC;
+  --foreground: #0A2540;
+  --card: #FFFFFF;
+  --card-foreground: #0A2540;
+  --popover: #FFFFFF;
+  --popover-foreground: #0A2540;
+  --primary: #635BFF;
+  --primary-foreground: #FFFFFF;
+  --secondary: #EBF1F7;
+  --secondary-foreground: #0A2540;
+  --muted: #EFF3F8;
+  --muted-foreground: #425466;
+  --accent: #EEEBFF;
+  --accent-foreground: #4F46E5;
+  --border: rgba(10, 37, 64, 0.09);
+  --input: rgba(10, 37, 64, 0.16);
+  --ring: #635BFF;
+  --bar: #635BFF;
+  --success: #00B894;
+  --success-foreground: #FFFFFF;
+  --destructive: #DF1B41;
+  --destructive-foreground: #FFFFFF;
+  --reward: #F59E0B;
+  --reward-foreground: #FFFFFF;
+
+  --s-bg: #FFFFFF;
+  --s-fg: #0A2540;
+  --s-muted-fg: #425466;
+  --s-muted: #F6F9FC;
+  --s-secondary: #EDF2F7;
+  --s-border: rgba(10, 37, 64, 0.085);
+  --s-primary: #635BFF;
+  --s-primary-fg: #FFFFFF;
+  --s-success: #00B894;
+
+  --h-bg: radial-gradient(95% 110% at 92% 0%, rgba(0, 212, 182, 0.14), transparent 52%), radial-gradient(85% 95% at 10% 100%, rgba(99, 91, 255, 0.12), transparent 55%), linear-gradient(160deg, #0A2540 0%, #103254 100%);
+  --h-fg: #FFFFFF;
+  --h-muted-fg: #ADBDCC;
+  --h-muted: rgba(255, 255, 255, 0.09);
+  --h-border: rgba(255, 255, 255, 0.14);
+  --h-primary: #00D4B6;
+  --h-primary-fg: #0A2540;
+  --h-bar: #00D4B6;
+  --h-shadow: 0 4px 12px rgba(10, 37, 64, 0.12), 0 24px 48px -20px rgba(10, 37, 64, 0.34);
+
+  --n-bg: rgba(255, 255, 255, 0.9);
+  --n-fg: #0A2540;
+  --n-muted-fg: #5B6C7D;
+  --n-primary: #635BFF;
+  --n-primary-fg: #FFFFFF;
+  --n-border: rgba(10, 37, 64, 0.09);
+
+  --reading-bg: #FFFFFF;
+  --reading-fg: #0A2540;
+  --reading-ring: #635BFF;
+
+  --seg-track: #E9EFF6;
+  --seg-active-bg: #FFFFFF;
+  --seg-active-fg: #0A2540;
+  --seg-muted-fg: #425466;
+  --list-divider: rgba(10, 37, 64, 0.08);
+}
 
 /* 1. CUPERTINO (Apple iOS / Books / Fitness+) */
 :root[data-app-design="cupertino"] {
@@ -1641,6 +1859,16 @@
   font-family: var(--font-display);
 }
 
+:root[data-theme="blobs-ink"] body {
+  background-color: #FFFFFF;
+  background-image: none;
+}
+
+:root[data-theme="blobs-ink"] .surface {
+  border: 1.5px solid #1D1C2B;
+  box-shadow: none;
+}
+
 :root[data-theme="royal-midnight"] body {
   background-image: radial-gradient(85% 36% at 50% 0%, rgba(52, 92, 182, 0.13), transparent 72%);
   background-repeat: no-repeat;
@@ -1769,6 +1997,125 @@
 /* Airbnb Atelier: airy architectural gallery elevation */
 :root[data-app-design="airbnb"] .surface {
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.045), 0 10px 24px -16px rgba(0, 0, 0, 0.09);
+}
+
+/* Raycast Pro: obsidian spotlight, specular top hairline & tactile depth */
+:root[data-app-design="raycast"][data-app-design-palette="true"] body {
+  background-image:
+    radial-gradient(60% 26% at 50% 0%, rgba(255, 99, 99, 0.11), transparent 70%),
+    radial-gradient(45% 20% at 85% 6%, rgba(99, 102, 241, 0.08), transparent 75%);
+  background-repeat: no-repeat;
+}
+:root[data-app-design="raycast"] .surface {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 10px 26px -18px rgba(0, 0, 0, 0.85);
+}
+
+/* Stripe Precision: calibrated multi-stop crisp shadows & subtle cool tint */
+:root[data-app-design="stripe"][data-app-design-palette="true"] body {
+  background-image: radial-gradient(75% 28% at 50% 0%, rgba(99, 91, 255, 0.055), transparent 75%);
+  background-repeat: no-repeat;
+}
+:root[data-app-design="stripe"] .surface {
+  box-shadow: 0 1px 2px rgba(10, 37, 64, 0.04), 0 8px 20px -12px rgba(10, 37, 64, 0.12);
+}
+
+/* ============================================================================
+   APP-WIDE TACTILE MOTION, CLICK DETENT & PAGE TRANSITIONS (GPU-Composited)
+   ============================================================================ */
+
+button:not(:disabled),
+[role="button"],
+a.surface,
+.surface-interactive {
+  transition:
+    transform 150ms var(--ease-spring),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 180ms var(--ease-spring),
+    opacity 150ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:not(:disabled):not(.duo-push):not(.duo-push-white):not(.no-press):active,
+[role="button"]:not(.no-press):active,
+a.surface:active,
+.surface-interactive:active {
+  transform: scale(var(--press-scale));
+}
+
+@media (hover: hover) {
+  .surface-interactive:hover,
+  a.surface:hover {
+    border-color: color-mix(in oklab, var(--primary) 32%, var(--border));
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes page-enter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.994);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.page-enter {
+  animation: page-enter 230ms var(--ease-spring) both;
+}
+
+@keyframes stagger-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.986);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.stagger-in {
+  animation: stagger-rise 360ms var(--ease-spring) calc(var(--stagger-idx, 0) * 48ms) both;
+}
+
+.vt-hub-panel {
+  view-transition-name: hub-panel;
+}
+
+::view-transition-old(hub-panel),
+::view-transition-new(hub-panel) {
+  animation-duration: 210ms;
+  animation-timing-function: var(--ease-spring);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+  animation-timing-function: var(--ease-spring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter,
+  .stagger-in,
+  .animate-rise,
+  .animate-pop {
+    animation: none !important;
+  }
+  button:not(:disabled):active,
+  [role="button"]:active,
+  a.surface:active,
+  .surface-interactive:active {
+    transform: none !important;
+  }
+  ::view-transition-old(hub-panel),
+  ::view-transition-new(hub-panel),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0ms !important;
+  }
 }
 
 .path-hero {

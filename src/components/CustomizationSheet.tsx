@@ -555,11 +555,15 @@ export function CustomizationSheet({
                           <span className="truncate text-xs font-bold text-foreground">
                             {preset.name}
                           </span>
-                          {preset.brandHint && (
+                          {(preset.id === "raycast" || preset.id === "stripe") ? (
+                            <span className="shrink-0 font-display text-[10px] font-bold text-primary">
+                              جديد · {preset.brandHint?.replace("طابع ", "")}
+                            </span>
+                          ) : preset.brandHint ? (
                             <span className="shrink-0 text-[10px] font-medium text-muted-foreground">
                               {preset.brandHint}
                             </span>
-                          )}
+                          ) : null}
                         </div>
                         <p className="mt-0.5 line-clamp-2 text-[10.5px] leading-snug text-muted-foreground">
                           {preset.tagline}
@@ -1199,6 +1203,85 @@ function StudioDesignMiniMockup({
   swatches: [string, string, string, string];
 }) {
   const [canvas, surface, accent, ink] = swatches;
+
+  if (id === "raycast") {
+    return (
+      <div
+        className="flex h-[84px] flex-col justify-between p-2"
+        style={{
+          backgroundColor: canvas,
+          backgroundImage: `radial-gradient(80% 45% at 75% 0%, ${accent}38, transparent)`,
+        }}
+      >
+        {/* Raycast spotlight command bar */}
+        <div
+          className="flex h-4 items-center justify-between rounded-md border px-1.5"
+          style={{ backgroundColor: surface, borderColor: "rgba(255,255,255,0.12)" }}
+        >
+          <div className="flex items-center gap-1">
+            <span className="size-1.5 rounded-full" style={{ backgroundColor: accent }} />
+            <span className="h-1.5 w-9 rounded-xs" style={{ backgroundColor: ink, opacity: 0.85 }} />
+          </div>
+          <span className="h-2 w-4 rounded-xs" style={{ backgroundColor: "rgba(255,255,255,0.14)" }} />
+        </div>
+        <div className="grid grid-cols-2 gap-1">
+          <div
+            className="h-5 rounded-md border p-1"
+            style={{ backgroundColor: surface, borderColor: "rgba(255,255,255,0.09)" }}
+          >
+            <span className="block h-1.5 w-6 rounded-xs" style={{ backgroundColor: accent }} />
+          </div>
+          <div
+            className="h-5 rounded-md border p-1"
+            style={{ backgroundColor: surface, borderColor: "rgba(255,255,255,0.09)" }}
+          >
+            <span className="block h-1.5 w-6 rounded-xs bg-white/30" />
+          </div>
+        </div>
+        <div
+          className="mx-auto flex h-3 w-4/5 items-center justify-around rounded-md border"
+          style={{ backgroundColor: surface, borderColor: "rgba(255,255,255,0.12)" }}
+        >
+          <span className="h-[2px] w-3.5 rounded-full" style={{ backgroundColor: accent }} />
+          <span className="size-1 rounded-full bg-white/30" />
+          <span className="size-1 rounded-full bg-white/30" />
+        </div>
+      </div>
+    );
+  }
+
+  if (id === "stripe") {
+    return (
+      <div className="flex h-[84px] flex-col justify-between p-2" style={{ backgroundColor: canvas }}>
+        {/* Stripe deep-navy metric banner */}
+        <div
+          className="flex items-center justify-between rounded-lg px-2 py-1.5"
+          style={{ background: "linear-gradient(135deg, #0A2540 0%, #143B61 100%)" }}
+        >
+          <div className="space-y-1">
+            <span className="block h-1.5 w-9 rounded-full bg-white/85" />
+            <span className="block h-1 w-6 rounded-full" style={{ backgroundColor: "#00D4B6" }} />
+          </div>
+          <span className="h-3 w-5 rounded-md" style={{ backgroundColor: accent }} />
+        </div>
+        <div className="grid grid-cols-2 gap-1.5">
+          <div
+            className="h-5 rounded-lg border shadow-xs"
+            style={{ backgroundColor: surface, borderColor: "rgba(10,37,64,0.09)" }}
+          />
+          <div
+            className="h-5 rounded-lg border shadow-xs"
+            style={{ backgroundColor: surface, borderColor: "rgba(10,37,64,0.09)" }}
+          />
+        </div>
+        <div className="flex h-2.5 items-center justify-around border-t" style={{ borderColor: "rgba(10,37,64,0.09)" }}>
+          <span className="h-[2px] w-3 rounded-full" style={{ backgroundColor: accent }} />
+          <span className="size-1 rounded-full" style={{ backgroundColor: ink, opacity: 0.28 }} />
+          <span className="size-1 rounded-full" style={{ backgroundColor: ink, opacity: 0.28 }} />
+        </div>
+      </div>
+    );
+  }
 
   if (id === "cupertino") {
     return (

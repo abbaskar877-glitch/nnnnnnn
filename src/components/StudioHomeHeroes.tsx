@@ -125,6 +125,256 @@ export function StudioHomeHero(props: StudioHomeHeroProps) {
   const stageLabel = nodeKind === "stage" ? `المرحلة ${nodeNumber}` : `المراجعة ${nodeNumber}`;
 
   // =========================================================================
+  // A. RAYCAST PRO (Obsidian Command Center + Shortcut Spotlight & Coral CTA)
+  // =========================================================================
+  if (designId === "raycast") {
+    return (
+      <section className="animate-rise space-y-3 pt-1">
+        {/* Top Command Header */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <Link
+              to="/profile"
+              aria-label="الملف الشخصي"
+              className="shrink-0 overflow-hidden rounded-lg border border-border transition hover:border-primary/50 active:scale-95"
+            >
+              {user && profile?.avatarSrc ? (
+                <UserAvatar src={profile.avatarSrc} name={profile.name} className="size-9 rounded-lg" />
+              ) : (
+                <span className="grid size-9 place-items-center bg-secondary font-display text-xs font-extrabold text-primary">
+                  {initialLetter}
+                </span>
+              )}
+            </Link>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground tabular-nums">
+                <span className="text-foreground font-semibold">{displayName}</span>
+                <span>·</span>
+                <span>{activeLangName} {langFlag}</span>
+                <span>·</span>
+                <span className="text-primary font-display font-bold">{levelCode}</span>
+              </div>
+              <h1 className="truncate font-display text-[17px] font-bold tracking-tight text-foreground">
+                لوحة التحكم السريعة
+              </h1>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={onOpenNi}
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 font-mono text-[11px] font-semibold text-foreground transition hover:border-primary/45 active:scale-95"
+            >
+              <span className="size-1.5 rounded-full bg-primary" />
+              <span>Ni</span>
+            </button>
+            <button
+              type="button"
+              onClick={onOpenCustomize}
+              aria-label="تخصيص الواجهة"
+              className="grid size-8 place-items-center rounded-lg border border-border bg-card text-muted-foreground transition hover:text-foreground active:scale-95"
+            >
+              <SlidersHorizontal className="size-3.5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Raycast Command Launch Card */}
+        <div className="hero-card relative overflow-hidden rounded-2xl p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold text-primary">
+                المسار النشط · {stageLabel}
+              </p>
+              <h2 className="mt-1 truncate font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+                {levelName} ({levelCode})
+              </h2>
+              <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+                {completedStagesCount} مرحلة مكتملة · {learnedWordsCount} كلمة · {todayMinutes} د اليوم
+              </p>
+            </div>
+
+            <Link
+              to="/learn"
+              onMouseEnter={() => prefetchRoute("/learn")}
+              className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl bg-primary px-4 text-xs font-extrabold text-primary-foreground shadow-[0_6px_20px_-4px_rgba(255,99,99,0.55)] transition hover:brightness-110 active:scale-95 whitespace-nowrap"
+            >
+              <span>{started ? "متابعة" : "ابدأ"}</span>
+              <ArrowLeft className="size-3.5" />
+            </Link>
+          </div>
+
+          <div className="mt-4 flex items-center gap-3">
+            <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
+              <span
+                className="block h-full rounded-full bg-primary transition-all duration-700"
+                style={{ width: `${Math.max(4, levelPct)}%` }}
+              />
+            </span>
+            <span className="font-mono text-[11px] font-bold tabular-nums text-foreground">
+              {levelPct}%
+            </span>
+          </div>
+
+          {/* Raycast Quick Action Strip */}
+          <div className="mt-3.5 grid grid-cols-3 gap-2 border-t border-white/10 pt-3">
+            <Link
+              to="/words"
+              onMouseEnter={() => prefetchRoute("/words")}
+              className="flex items-center justify-between rounded-lg bg-white/[0.04] px-2.5 py-2 text-[11px] font-semibold text-foreground/90 transition hover:bg-white/[0.09] active:scale-95"
+            >
+              <span className="truncate">القاموس</span>
+              <span className="font-mono text-[10px] text-muted-foreground">01</span>
+            </Link>
+            <Link
+              to="/stories"
+              onMouseEnter={() => prefetchRoute("/stories")}
+              className="flex items-center justify-between rounded-lg bg-white/[0.04] px-2.5 py-2 text-[11px] font-semibold text-foreground/90 transition hover:bg-white/[0.09] active:scale-95"
+            >
+              <span className="truncate">القصص</span>
+              <span className="font-mono text-[10px] text-muted-foreground">02</span>
+            </Link>
+            <Link
+              to="/nir-pass"
+              onMouseEnter={() => prefetchRoute("/nir-pass")}
+              className="flex items-center justify-between rounded-lg bg-white/[0.04] px-2.5 py-2 text-[11px] font-semibold text-primary transition hover:bg-white/[0.09] active:scale-95"
+            >
+              <span className="truncate">نير باس</span>
+              <span className="font-mono text-[10px] text-primary/80">30</span>
+            </Link>
+          </div>
+        </div>
+
+        {!user && <GoogleSyncBar onGoogleSignIn={onGoogleSignIn} className="rounded-xl" />}
+      </section>
+    );
+  }
+
+  // =========================================================================
+  // B. STRIPE PRECISION (Architectural White + Deep Navy Hero & Sharp Metrics)
+  // =========================================================================
+  if (designId === "stripe") {
+    return (
+      <section className="animate-rise space-y-3.5 pt-1">
+        {/* Crisp Architectural Top Bar */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <Link
+              to="/profile"
+              aria-label="الملف الشخصي"
+              className="shrink-0 overflow-hidden rounded-full border border-border bg-card shadow-xs transition active:scale-95"
+            >
+              {user && profile?.avatarSrc ? (
+                <UserAvatar src={profile.avatarSrc} name={profile.name} className="size-9 rounded-full" />
+              ) : (
+                <span className="grid size-9 place-items-center bg-foreground font-display text-xs font-bold text-background">
+                  {initialLetter}
+                </span>
+              )}
+            </Link>
+            <div className="min-w-0">
+              <p className="truncate text-[11px] font-medium text-muted-foreground">
+                {getTimeGreetingAr()}، {displayName}
+              </p>
+              <div className="flex items-center gap-2 text-xs font-bold text-foreground">
+                <Link to="/settings?open=langs" className="hover:text-primary transition">
+                  {activeLangName} {langFlag}
+                </Link>
+                <span className="text-muted-foreground">·</span>
+                <span className="font-display text-primary tabular-nums">{levelCode}</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1.5">
+            <Link
+              to="/settings?open=ui-lang"
+              className="inline-flex h-8 items-center gap-1 rounded-lg border border-border bg-card px-2.5 text-[11px] font-semibold text-foreground shadow-xs transition hover:border-primary/35 active:scale-95"
+            >
+              <span aria-hidden="true">{uiLangFlag}</span>
+              <span data-no-ui-translate="true">{uiLangNative}</span>
+            </Link>
+            <button
+              type="button"
+              onClick={onOpenNi}
+              className="h-8 rounded-lg border border-border bg-card px-2.5 font-display text-[11px] font-bold text-foreground shadow-xs transition hover:border-primary/35 active:scale-95"
+            >
+              Ni
+            </button>
+            <button
+              type="button"
+              onClick={onOpenCustomize}
+              aria-label="تخصيص الواجهة"
+              className="grid size-8 place-items-center rounded-lg border border-border bg-card text-foreground shadow-xs transition hover:border-primary/35 active:scale-95"
+            >
+              <SlidersHorizontal className="size-3.5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Stripe Signature Deep-Navy Telemetry Card */}
+        <div className="hero-card relative overflow-hidden rounded-2xl p-5">
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <span className="text-[11px] font-bold tracking-wide text-[#00D4B6]">
+                التقدّم الأكاديمي · {levelCode}
+              </span>
+              <h1 className="mt-1 truncate font-display text-xl font-extrabold tracking-tight text-white sm:text-2xl">
+                {stageLabel} · {levelName}
+              </h1>
+            </div>
+
+            <Link
+              to="/learn"
+              onMouseEnter={() => prefetchRoute("/learn")}
+              className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-[#00D4B6] px-4 text-xs font-extrabold text-[#0A2540] shadow-md transition hover:brightness-105 active:scale-95 whitespace-nowrap"
+            >
+              <span>{started ? "واصل التعلم" : "ابدأ الآن"}</span>
+              <ArrowLeft className="size-3.5" />
+            </Link>
+          </div>
+
+          <div className="mt-4 flex items-center gap-3">
+            <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/15">
+              <span
+                className="block h-full rounded-full bg-[#00D4B6] transition-all duration-700"
+                style={{ width: `${Math.max(4, levelPct)}%` }}
+              />
+            </span>
+            <span className="font-display text-xs font-bold tabular-nums text-white">
+              {levelPct}%
+            </span>
+          </div>
+
+          <div className="mt-4 grid grid-cols-3 divide-x divide-x-reverse divide-white/12 border-t border-white/12 pt-3 text-center">
+            <div className="px-2">
+              <p className="font-display text-sm font-extrabold text-white tabular-nums">
+                {completedStagesCount}
+              </p>
+              <p className="text-[10.5px] text-white/70">مرحلة منجزة</p>
+            </div>
+            <div className="px-2">
+              <p className="font-display text-sm font-extrabold text-white tabular-nums">
+                {learnedWordsCount}
+              </p>
+              <p className="text-[10.5px] text-white/70">كلمة مكتسبة</p>
+            </div>
+            <div className="px-2">
+              <p className="font-display text-sm font-extrabold text-[#00D4B6] tabular-nums">
+                {todayMinutes} د
+              </p>
+              <p className="text-[10.5px] text-white/70">نشاط اليوم</p>
+            </div>
+          </div>
+        </div>
+
+        {!user && <GoogleSyncBar onGoogleSignIn={onGoogleSignIn} className="rounded-xl" />}
+      </section>
+    );
+  }
+
+  // =========================================================================
   // 1. CUPERTINO (Apple iOS / Books / Fitness+)
   // =========================================================================
   if (designId === "cupertino") {

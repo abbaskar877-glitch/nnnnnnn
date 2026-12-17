@@ -35,7 +35,7 @@ const PATH_LABELS_AR: Record<string, string> = {
   "/medical": "التخصصات الطبية",
   "/school": "المنهج المدرسي",
   "/stories": "مكتبة القصص",
-  "/illustrated-stories": "القصص المصورة",
+  "/illustrated-stories": "قصة متدرجة",
   "/listening": "الاستماع",
   "/podcasts": "البودكاست",
   "/cartoons": "الكرتون التعليمي",

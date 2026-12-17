@@ -16,7 +16,6 @@ import {
   GraduationCap,
   Hand,
   Headphones,
-  Image as ImageIcon,
   Keyboard,
   Languages,
   Map as MapIcon,
@@ -41,8 +40,6 @@ import { cn } from "../lib/utils";
 
 export type LearnHubTabId = "start" | "read_listen" | "practice" | "tracks";
 
-type JewelTone = "mint" | "gold" | "coral" | "indigo" | "sky" | "rose" | "emerald";
-
 interface HubItemDef {
   id: string;
   homeItemId?: HomeItemId;
@@ -50,7 +47,6 @@ interface HubItemDef {
   title: string;
   sub: string;
   icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
-  tone: JewelTone;
   badge?: number;
 }
 
@@ -60,16 +56,6 @@ const HUB_TABS: Array<{ id: LearnHubTabId; label: string }> = [
   { id: "practice", label: "تمرّن" },
   { id: "tracks", label: "مسارات" },
 ];
-
-const JEWEL_STYLES: Record<JewelTone, { bg: string; color: string }> = {
-  mint: { bg: "rgba(45, 212, 191, 0.14)", color: "#2DD4BF" },
-  gold: { bg: "rgba(240, 180, 41, 0.14)", color: "#EAB308" },
-  coral: { bg: "rgba(242, 109, 91, 0.15)", color: "#F26D5B" },
-  indigo: { bg: "rgba(129, 140, 248, 0.16)", color: "#818CF8" },
-  sky: { bg: "rgba(56, 189, 248, 0.15)", color: "#38BDF8" },
-  rose: { bg: "rgba(251, 113, 133, 0.15)", color: "#FB7185" },
-  emerald: { bg: "rgba(52, 211, 153, 0.15)", color: "#34D399" },
-};
 
 export interface LearnPracticeHubProps {
   todayTotalCount: number;
@@ -113,7 +99,6 @@ export function LearnPracticeHub({
               ? `${nirPass.claimableMissionsCount} مهمة مكتملة (+${nirPass.claimableMissionsPoints} نقطة)`
               : `المحطة ${nirPass.currentTier}/30 · مهام يومية وأسبوعية (25 يوماً)`,
         icon: Crown,
-        tone: "gold",
         badge:
           nirPass.claimableCount + nirPass.claimableMissionsCount > 0
             ? nirPass.claimableCount + nirPass.claimableMissionsCount
@@ -125,7 +110,6 @@ export function LearnPracticeHub({
         title: "الأحداث والفعاليات اليومية",
         sub: "مهام أسبوعية وشهرية وتعاونية بجوائز وتصاميم نا وني",
         icon: Trophy,
-        tone: "gold",
       },
       {
         id: "level_zero",
@@ -134,7 +118,6 @@ export function LearnPracticeHub({
         title: "المستوى صفر",
         sub: "من أول حرف للمبتدئين",
         icon: Box,
-        tone: "mint",
       },
       {
         id: "grammar",
@@ -143,7 +126,6 @@ export function LearnPracticeHub({
         title: "القواعد الشاملة",
         sub: "اللغة واللفظ والكلام (A1 إلى C2)",
         icon: BookMarked,
-        tone: "gold",
       },
       {
         id: "tracing",
@@ -152,7 +134,6 @@ export function LearnPracticeHub({
         title: "التدريب على الخط",
         sub: "تتبّع الحروف والكلمات",
         icon: PenTool,
-        tone: "coral",
       },
       {
         id: "spelling",
@@ -161,7 +142,6 @@ export function LearnPracticeHub({
         title: "التدريب على الإملاء",
         sub: "إملاء فوري بالكيبورد واليد",
         icon: AlignRight,
-        tone: "indigo",
       },
       {
         id: "guide",
@@ -170,7 +150,6 @@ export function LearnPracticeHub({
         title: "دلّيني",
         sub: "دليل التائهين بخطوة خطوة",
         icon: MapIcon,
-        tone: "mint",
       },
       {
         id: "words",
@@ -179,7 +158,6 @@ export function LearnPracticeHub({
         title: "القاموس الشامل",
         sub: "أكثر من 25,000 كلمة بالنطق والأمثلة",
         icon: BookOpen,
-        tone: "sky",
       },
       {
         id: "sentences",
@@ -188,7 +166,6 @@ export function LearnPracticeHub({
         title: "مكتبة الجمل",
         sub: "15,000 جملة منطوقة بكل المستويات",
         icon: MessageSquare,
-        tone: "emerald",
       },
       {
         id: "translate",
@@ -197,7 +174,6 @@ export function LearnPracticeHub({
         title: "المترجم الشامل",
         sub: "صور، ملفات PDF، فيديو ونصوص",
         icon: Languages,
-        tone: "sky",
       },
       {
         id: "vision_vocab",
@@ -206,7 +182,6 @@ export function LearnPracticeHub({
         title: "عدسة الكاميرا والمفردات",
         sub: "صوّر أي غرض واستخرج كلماته وجمله فوراً",
         icon: Camera,
-        tone: "rose",
       },
     ],
     read_listen: [
@@ -214,19 +189,9 @@ export function LearnPracticeHub({
         id: "stories",
         homeItemId: "stories",
         to: "/stories",
-        title: "القصص والروايات",
-        sub: "اقرأ واستمع مع المعنى الفوري",
+        title: "مكتبة القصص والروايات",
+        sub: "قصص متدرجة (صفر · A1–C2) وروايات بالصوت والمعنى",
         icon: BookOpen,
-        tone: "gold",
-      },
-      {
-        id: "illustrated_stories",
-        homeItemId: "illustrated_stories",
-        to: "/illustrated-stories",
-        title: "القصص المصوّرة",
-        sub: "180 قصة لطيفة بمستويات صفر و A1 و A2",
-        icon: ImageIcon,
-        tone: "coral",
       },
       {
         id: "listening",
@@ -235,7 +200,6 @@ export function LearnPracticeHub({
         title: "إستماع",
         sub: "50 مقطع محادثة يومية واضحة",
         icon: Volume2,
-        tone: "mint",
       },
       {
         id: "podcasts",
@@ -244,7 +208,6 @@ export function LearnPracticeHub({
         title: "البودكاست الصوتي",
         sub: "180 حلقة صوتية متدرّجة (A1 إلى C2)",
         icon: Radio,
-        tone: "indigo",
       },
       {
         id: "cartoons",
@@ -253,7 +216,6 @@ export function LearnPracticeHub({
         title: "المقاطع الكرتونية",
         sub: "كرتونات عالمية 3–5 دقائق · كل دقيقة مشهد",
         icon: Film,
-        tone: "rose",
       },
       {
         id: "ai_coach",
@@ -262,7 +224,6 @@ export function LearnPracticeHub({
         title: "المعلم الذكي للقراءة",
         sub: "قراءة صوتية وتصحيح نطق مباشر",
         icon: Sparkles,
-        tone: "emerald",
       },
       {
         id: "ni_na_call",
@@ -271,7 +232,6 @@ export function LearnPracticeHub({
         title: "حوار مع Ni, NA",
         sub: "مكالمة تعليمية أو ونسة صوتية حرة",
         icon: Headphones,
-        tone: "sky",
       },
     ],
     practice: [
@@ -287,7 +247,6 @@ export function LearnPracticeHub({
               : `راجعت ${todayTotalCount} عنصراً اليوم`
             : "كلمات وجمل دروسك اليوم",
         icon: CalendarCheck,
-        tone: "mint",
         badge: todayBadge,
       },
       {
@@ -302,7 +261,6 @@ export function LearnPracticeHub({
               ? `${totalCount} كلمة محفوظة للمراجعة`
               : "أخطاء الدروس والكلمات الصعبة",
         icon: Star,
-        tone: "gold",
         badge: dueCount > 0 ? dueCount : undefined,
       },
       {
@@ -312,7 +270,6 @@ export function LearnPracticeHub({
         title: "اختبار تحديد المستوى",
         sub: placementSummary || "حدّد مستواك بدقة من A1 إلى C2",
         icon: Compass,
-        tone: "emerald",
       },
       {
         id: "verbs-lab",
@@ -320,7 +277,6 @@ export function LearnPracticeHub({
         title: "مختبر الأفعال والأزمنة",
         sub: "الأفعال الشاذة وأزمنة وتصريف كل لغة",
         icon: Flame,
-        tone: "coral",
       },
       {
         id: "survival",
@@ -328,7 +284,6 @@ export function LearnPracticeHub({
         title: "جمل مهمة يومية",
         sub: "1,000 جملة أساسية بلغة تعلّمك",
         icon: MessageSquare,
-        tone: "sky",
       },
       {
         id: "confusables",
@@ -336,7 +291,6 @@ export function LearnPracticeHub({
         title: "المتشابهات والفروقات",
         sub: "أدق الفروقات في المعنى والنطق والإملاء",
         icon: GitCompare,
-        tone: "indigo",
       },
       {
         id: "dictation",
@@ -344,7 +298,6 @@ export function LearnPracticeHub({
         title: "إملاء الجمل السريع",
         sub: "استماع وكتابة أو ترتيب 1,000 جملة",
         icon: Keyboard,
-        tone: "indigo",
       },
       {
         id: "places",
@@ -352,7 +305,6 @@ export function LearnPracticeHub({
         title: "مفردات الأماكن",
         sub: "+12,900 مفردة و 6,000 جملة في 20 مكاناً",
         icon: MapPin,
-        tone: "mint",
       },
       {
         id: "roleplay",
@@ -360,7 +312,6 @@ export function LearnPracticeHub({
         title: "مواقف المحادثة ومقابلات العمل",
         sub: "30 موقفاً تفاعلياً و 256 سؤال مقابلة",
         icon: MessagesSquare,
-        tone: "rose",
       },
       {
         id: "idioms",
@@ -368,7 +319,6 @@ export function LearnPracticeHub({
         title: "التعابير الاصطلاحية ولغة الشارع",
         sub: "+440 تعبيراً عامياً واصطلاحياً لكل اللغات",
         icon: Sparkles,
-        tone: "gold",
       },
       {
         id: "sentence-builder",
@@ -376,7 +326,6 @@ export function LearnPracticeHub({
         title: "مصنع الجمل وأدوات الربط",
         sub: "1,800 جملة في 6 مستويات حسب القواعد",
         icon: Wrench,
-        tone: "emerald",
       },
     ],
     tracks: [
@@ -387,7 +336,6 @@ export function LearnPracticeHub({
         title: "المناهج الدراسية العربية",
         sub: "22 دولة عربية · كل الصفوف واللغات",
         icon: GraduationCap,
-        tone: "gold",
       },
       {
         id: "specialties",
@@ -395,7 +343,6 @@ export function LearnPracticeHub({
         title: "التخصصات المهنية والأكاديمية",
         sub: "أكثر من 250 تخصصاً طبياً وهندسياً ومهنياً",
         icon: Stethoscope,
-        tone: "sky",
       },
       {
         id: "oxford-path",
@@ -403,7 +350,6 @@ export function LearnPracticeHub({
         title: "مسار أوكسفورد 5000",
         sub: "أهم 5,000 كلمة أكاديمية متدرّجة (A1–C2)",
         icon: BookMarked,
-        tone: "mint",
       },
       {
         id: "anatomy",
@@ -412,7 +358,6 @@ export function LearnPracticeHub({
         title: "التشريح ثلاثي الأبعاد",
         sub: "العظام والعضلات والأعصاب بتقنية 3D",
         icon: Bone,
-        tone: "indigo",
       },
       {
         id: "sign_language",
@@ -421,7 +366,6 @@ export function LearnPracticeHub({
         title: "لغة الإشارة الشاملة",
         sub: "الأبجدية، الإشارات اليومية، والترجمة الفورية",
         icon: Hand,
-        tone: "mint",
       },
       {
         id: "kids",
@@ -430,7 +374,6 @@ export function LearnPracticeHub({
         title: "علّم طفلك",
         sub: "حروف وكلمات وقصص تفاعلية للأطفال",
         icon: Smile,
-        tone: "coral",
       },
       {
         id: "notebook",
@@ -438,7 +381,6 @@ export function LearnPracticeHub({
         title: "دفتر كلماتي المحفوظة",
         sub: "كلماتك من القصص وملاحظاتك والبطاقات",
         icon: BookmarkCheck,
-        tone: "emerald",
       },
     ],
   };
@@ -462,20 +404,20 @@ export function LearnPracticeHub({
       )}
     >
       {/* Clean Compact Section Header */}
-      <div className="mb-2.5 flex items-baseline justify-between gap-3">
+      <div className="mb-3 flex items-baseline justify-between gap-3 px-0.5">
         <h2 className="font-display text-[19px] font-extrabold leading-tight tracking-tight text-foreground sm:text-[20px]">
           تمرّن وتعلّم
         </h2>
-        <span className="text-[11.5px] text-muted-foreground tabular-nums">
+        <span className="rounded-full border border-foreground bg-secondary px-2.5 py-0.5 text-[11px] font-extrabold text-foreground tabular-nums">
           {visibleList.length} أقسام
         </span>
       </div>
 
-      {/* Slim Segmented Tab Switcher */}
+      {/* Capsule Segmented Tab Switcher */}
       <div
         role="tablist"
         aria-label="تصنيفات التعلم والتدريب"
-        className="grid grid-cols-4 gap-1 rounded-[15px] p-1"
+        className="grid grid-cols-4 gap-1 rounded-full border-[1.5px] border-foreground p-1"
         style={{ backgroundColor: "var(--seg-track)" }}
       >
         {HUB_TABS.map((tab) => {
@@ -491,8 +433,8 @@ export function LearnPracticeHub({
                 setExpanded(false);
               }}
               className={cn(
-                "min-h-[38px] rounded-[11px] px-1.5 py-1.5 text-center text-[12px] transition-all duration-150 whitespace-nowrap sm:text-[13px]",
-                isActive ? "font-bold shadow-xs" : "font-medium hover:opacity-90",
+                "min-h-[38px] rounded-full px-1.5 py-1.5 text-center text-[12px] transition-all duration-150 whitespace-nowrap sm:text-[13px]",
+                isActive ? "font-extrabold" : "font-semibold hover:opacity-90",
               )}
               style={
                 isActive
@@ -511,11 +453,10 @@ export function LearnPracticeHub({
         })}
       </div>
 
-      {/* Compact, Sleek Hairline-Divided Feature List */}
-      <div role="tabpanel" className="mt-1">
+      {/* Framed Blobs-Style Feature List */}
+      <div role="tabpanel" className="surface mt-3 overflow-hidden rounded-[26px]">
         {shownList.map((item, idx) => {
           const Icon = item.icon;
-          const jewel = JEWEL_STYLES[item.tone];
           const showBorder = idx < shownList.length - 1 || hasMore;
           return (
             <Link
@@ -525,38 +466,29 @@ export function LearnPracticeHub({
               onTouchStart={() => prefetchRoute(item.to)}
               onFocus={() => prefetchRoute(item.to)}
               className={cn(
-                "group flex min-h-[54px] items-center gap-3 px-1 py-2.5 text-start transition-colors duration-150 hover:bg-foreground/[0.025] active:bg-foreground/[0.05]",
+                "group flex min-h-[58px] items-center gap-3 px-3.5 py-2.5 text-start transition-colors duration-150 hover:bg-secondary/45 active:bg-secondary/70",
                 showBorder && "border-b",
               )}
               style={showBorder ? { borderColor: "var(--list-divider)" } : undefined}
             >
-              {/* Compact 38x38 Jewel-Tinted Rounded Square Icon Tile */}
-              <span
-                className="grid size-9.5 shrink-0 place-items-center rounded-[12px] transition-transform duration-150 group-hover:scale-[1.04] group-active:scale-95"
-                style={{
-                  backgroundColor: jewel.bg,
-                  color: jewel.color,
-                }}
-              >
-                <Icon className="size-[18px]" strokeWidth={1.85} />
+              {/* Ink-Outlined Peach Icon Tile */}
+              <span className="grid size-10 shrink-0 place-items-center rounded-[13px] border-[1.5px] border-foreground bg-accent text-foreground transition-transform duration-150 group-hover:scale-[1.04] group-active:scale-95">
+                <Icon className="size-[18px]" strokeWidth={1.9} />
               </span>
 
               {/* Crisp Compact Stacked Typography */}
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[14px] font-bold leading-snug text-foreground">
+                <span className="block truncate text-[14px] font-extrabold leading-snug text-foreground">
                   {item.title}
                 </span>
-                <span className="mt-0.5 block truncate text-[11.5px] font-normal leading-snug text-muted-foreground">
+                <span className="mt-0.5 block truncate text-[11.5px] font-medium leading-snug text-muted-foreground">
                   {item.sub}
                 </span>
               </span>
 
-              {/* Quiet Tabular Counter ONLY when item has live pending count */}
+              {/* Tabular Counter Pill when item has live pending count */}
               {item.badge !== undefined && item.badge > 0 && (
-                <span
-                  className="shrink-0 font-display text-[12px] font-bold tabular-nums"
-                  style={{ color: jewel.color }}
-                >
+                <span className="shrink-0 rounded-full border border-foreground bg-primary px-2.5 py-0.5 font-display text-[11.5px] font-extrabold text-primary-foreground tabular-nums">
                   {item.badge}
                 </span>
               )}
@@ -568,7 +500,7 @@ export function LearnPracticeHub({
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
-            className="flex min-h-[40px] w-full items-center justify-center gap-1.5 py-2 text-[12px] font-semibold text-primary transition hover:opacity-85 active:opacity-70"
+            className="flex min-h-[44px] w-full items-center justify-center gap-1.5 bg-secondary/40 py-2 text-[12px] font-extrabold text-foreground transition hover:bg-secondary active:opacity-80"
           >
             <span>
               {expanded ? "عرض أقل" : `عرض المزيد من الأقسام (+${hiddenCount})`}

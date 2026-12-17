@@ -81,6 +81,96 @@ export function BottomNav() {
 
   const designId = customization.homeLayout.designId;
 
+  // A. RAYCAST PRO (Smoky obsidian command dock with coral glowing accent bar)
+  if (designId === "raycast") {
+    return (
+      <nav
+        aria-label="التنقل الرئيسي"
+        className="navbar fixed inset-x-3 bottom-[calc(0.55rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-md rounded-2xl border border-border backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_18px_40px_-14px_rgba(0,0,0,0.9)]"
+      >
+        <ul className="grid grid-cols-5 px-1.5 py-1">
+          {NAV_ITEMS.map(({ id, to, label, match }) => {
+            const active = match(pathname);
+            return (
+              <li key={to}>
+                <Link
+                  to={to}
+                  onMouseEnter={() => prefetchRoute(to)}
+                  onTouchStart={() => prefetchRoute(to)}
+                  onFocus={() => prefetchRoute(to)}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "group relative flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-xl py-1 text-[10.5px] transition-all duration-150 active:scale-95",
+                    active
+                      ? "bg-primary/14 text-foreground"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-0 h-[2px] w-7 rounded-full bg-primary shadow-[0_2px_8px_rgba(255,99,99,0.65)]"
+                    />
+                  )}
+                  <span className="transition-transform duration-150 group-active:scale-90">
+                    <NavIcon kind={id} active={active} />
+                  </span>
+                  <span className={cn("leading-none", active ? "font-bold text-primary" : "font-medium")}>
+                    {label}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    );
+  }
+
+  // B. STRIPE PRECISION (Crisp white architectural dock with indigo active underline)
+  if (designId === "stripe") {
+    return (
+      <nav
+        aria-label="التنقل الرئيسي"
+        className="navbar fixed inset-x-0 bottom-0 z-40 border-t border-border pb-[env(safe-area-inset-bottom)] backdrop-blur-xl shadow-[0_-4px_20px_-10px_rgba(10,37,64,0.08)]"
+      >
+        <ul className="mx-auto grid max-w-3xl grid-cols-5 px-2 py-1">
+          {NAV_ITEMS.map(({ id, to, label, match }) => {
+            const active = match(pathname);
+            return (
+              <li key={to}>
+                <Link
+                  to={to}
+                  onMouseEnter={() => prefetchRoute(to)}
+                  onTouchStart={() => prefetchRoute(to)}
+                  onFocus={() => prefetchRoute(to)}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "group relative flex min-h-[50px] flex-col items-center justify-center gap-1 rounded-xl py-1 text-[10.5px] transition-all duration-150 active:scale-95",
+                    active ? "text-primary" : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute bottom-0.5 h-[2.5px] w-7 rounded-full bg-primary"
+                    />
+                  )}
+                  <span className="transition-transform duration-150 group-hover:-translate-y-0.5 group-active:scale-90">
+                    <NavIcon kind={id} active={active} />
+                  </span>
+                  <span className={cn("leading-none", active ? "font-bold" : "font-medium")}>
+                    {label}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    );
+  }
+
   // 1. CUPERTINO (Apple frosted floating glass dock)
   if (designId === "cupertino") {
     return (
@@ -321,9 +411,9 @@ export function BottomNav() {
   return (
     <nav
       aria-label="التنقل الرئيسي"
-      className="navbar fixed inset-x-0 bottom-0 z-40 border-t border-border/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl"
+      className="fixed inset-x-0 bottom-0 z-40 rounded-t-[26px] border-t-[1.5px] border-foreground bg-[#1D1C2B] pb-[env(safe-area-inset-bottom)] text-white"
     >
-      <ul className="mx-auto grid max-w-3xl grid-cols-5 px-2 py-1">
+      <ul className="mx-auto grid max-w-3xl grid-cols-5 gap-1 px-2.5 py-2">
         {NAV_ITEMS.map(({ id, to, label, match }) => {
           const active = match(pathname);
           return (
@@ -335,27 +425,16 @@ export function BottomNav() {
                 onFocus={() => prefetchRoute(to)}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "group relative flex min-h-[52px] flex-col items-center justify-center gap-1 py-1.5 text-[11px] transition-colors duration-150",
+                  "group relative flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-[18px] py-1 text-[10.5px] transition-all duration-150 active:scale-95",
                   active
-                    ? "text-primary"
-                    : "text-muted-foreground hover:text-foreground",
+                    ? "bg-[#F7B986] text-[#1D1C2B]"
+                    : "text-white/65 hover:text-white",
                 )}
               >
-                {active && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-0 h-[2.5px] w-7 rounded-full bg-primary"
-                  />
-                )}
                 <span className="transition-transform duration-150 group-active:scale-90">
                   <NavIcon kind={id} active={active} />
                 </span>
-                <span
-                  className={cn(
-                    "leading-none tracking-tight",
-                    active ? "font-bold text-foreground" : "font-medium",
-                  )}
-                >
+                <span className={cn("leading-none tracking-tight", active ? "font-extrabold" : "font-medium")}>
                   {label}
                 </span>
               </Link>

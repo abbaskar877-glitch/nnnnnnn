@@ -16,7 +16,6 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
-import { IllustratedSceneArt } from "./IllustratedSceneArt";
 import { STORY_LEVEL_CODES, StoryCover } from "./StoryCover";
 import { type CommunityStorySummary } from "../lib/communityStories";
 import { getLocalizedLangName } from "../lib/prefs";
@@ -46,9 +45,6 @@ export interface AutoCompletedStoryFallback {
   wordCount: number;
   to: string;
   coverPreset?: string;
-  aiArtId?: Parameters<typeof IllustratedSceneArt>[0]["aiArtId"];
-  mood?: Parameters<typeof IllustratedSceneArt>[0]["mood"];
-  subject?: Parameters<typeof IllustratedSceneArt>[0]["subject"];
   parts?: number;
   metaText?: string;
 }
@@ -342,35 +338,6 @@ export function ProfileStoryShelf({
   };
 
   const renderCover = (item: MergedShelfItem, compact?: boolean) => {
-    if (
-      item.meta.kind === "illustrated" &&
-      item.meta.aiArtId &&
-      item.meta.mood &&
-      item.meta.subject
-    ) {
-      return (
-        <div
-          className={cn(
-            "overflow-hidden rounded-xl bg-muted shadow-xs",
-            compact ? "h-24 w-[70px] shrink-0" : "aspect-[2/3] w-full",
-          )}
-        >
-          <IllustratedSceneArt
-            aiArtId={item.meta.aiArtId as Parameters<typeof IllustratedSceneArt>[0]["aiArtId"]}
-            mood={item.meta.mood as Parameters<typeof IllustratedSceneArt>[0]["mood"]}
-            subject={item.meta.subject as Parameters<typeof IllustratedSceneArt>[0]["subject"]}
-            storyId={item.meta.id}
-            sceneKey={`${item.meta.id}:cover`}
-            sceneIndex={0}
-            storyTitle={item.meta.title}
-            storyArabicTitle={item.meta.arabicTitle}
-            alt={item.meta.arabicTitle || item.meta.title}
-            className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
-          />
-        </div>
-      );
-    }
-
     return (
       <StoryCover
         id={item.meta.id}

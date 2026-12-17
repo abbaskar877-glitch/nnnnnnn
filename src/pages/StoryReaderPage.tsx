@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronRight,
-  Image as ImageIcon,
   Languages,
   LoaderCircle,
   RotateCcw,
@@ -17,17 +16,12 @@ import {
 } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { AiVoicePickerSheet, getVoiceTriggerLabel } from "../components/AiVoicePicker";
-import { IllustratedSceneArt } from "../components/IllustratedSceneArt";
 import { MarkDifficultButton } from "../components/MarkDifficultButton";
 import { StoryActionBar } from "../components/StoryActionBar";
 import { STORY_LEVEL_CODES, StoryCover } from "../components/StoryCover";
 import { Button } from "../components/ui/button";
 import { markDailyRoutineStep } from "../lib/dailyRoutine";
 import { recordGoalActivity } from "../lib/goals";
-import {
-  type AiIllustrationId,
-  inferSceneForParagraph,
-} from "../lib/illustratedStories";
 import { emitNiEvent } from "../lib/niCompanion";
 import {
   fetchNeuralTtsBlobUrl,
@@ -564,34 +558,8 @@ export function StoryReaderPage() {
 
   const [speed, setSpeed] = useState<StorySpeed>(readSavedSpeed);
   const [viewMode, setViewMode] = useState<StoryViewMode>(readSavedViewMode);
-  const [showIllustrations, setShowIllustrations] = useState(true);
   const [showAllTranslations, setShowAllTranslations] = useState(true);
   const [showAllProns, setShowAllProns] = useState(true);
-
-  const hasLevelIllustrations = Boolean(story && story.level <= 1);
-
-  const groupIllustrations = useMemo(() => {
-    if (!hasLevelIllustrations) return [];
-    const used = new Set<AiIllustrationId>();
-    return storyGroups.map((g, idx) => {
-      const joined = g.items.map((item) => item.text).join(" ");
-      return inferSceneForParagraph(joined, idx, used);
-    });
-  }, [hasLevelIllustrations, storyGroups]);
-
-  const lineSectionIllustrations = useMemo(() => {
-    const map = new Map<number, ReturnType<typeof inferSceneForParagraph>>();
-    if (!hasLevelIllustrations) return map;
-    const used = new Set<AiIllustrationId>();
-    for (let i = 0; i < storyLines.length; i += 3) {
-      const chunkText = storyLines
-        .slice(i, i + 3)
-        .map((item) => item.text)
-        .join(" ");
-      map.set(i, inferSceneForParagraph(chunkText, Math.floor(i / 3), used));
-    }
-    return map;
-  }, [hasLevelIllustrations, storyLines]);
   const [lineTransOpen, setLineTransOpen] = useState<Record<number, boolean>>({});
   const [linePronOpen, setLinePronOpen] = useState<Record<number, boolean>>({});
   const [bookmark, setBookmark] = useState<number | null>(null);
@@ -777,23 +745,6 @@ export function StoryReaderPage() {
                 <span>نطق</span>
               </button>
 
-              {hasLevelIllustrations && (
-                <button
-                  type="button"
-                  aria-pressed={showIllustrations}
-                  onClick={() => setShowIllustrations((v) => !v)}
-                  className={cn(
-                    "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-2.5 text-xs font-semibold transition active:scale-[0.97] whitespace-nowrap",
-                    showIllustrations
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted/65 text-foreground/85 hover:bg-muted",
-                  )}
-                >
-                  <ImageIcon className="size-3.5 shrink-0" />
-                  <span>صور</span>
-                </button>
-              )}
-
               <button
                 type="button"
                 aria-label="اختيار صوت القارئ"
@@ -880,10 +831,9 @@ export function StoryReaderPage() {
 
           {viewMode === "full" ? (
             <article aria-label="القصة كاملة" className="mt-3 divide-y divide-border/70">
-              {storyGroups.map((group, gIdx) => {
+              {storyGroups.map((group) => {
                 const isGroupPlaying = playingGroup === group.groupIdx;
                 const firstIdx = group.items[0]?.index ?? 0;
-                const sceneArt = groupIllustrations[gIdx];
 
                 return (
                   <section
@@ -891,25 +841,6 @@ export function StoryReaderPage() {
                     id={`part-${firstIdx}`}
                     className="scroll-mt-24 py-5"
                   >
-                    {hasLevelIllustrations && showIllustrations && sceneArt && (
-                      <div className="mb-4 overflow-hidden rounded-2xl border border-border/70 bg-card/60">
-                        <IllustratedSceneArt
-                          mood={sceneArt.mood}
-                          subject={sceneArt.subject}
-                          accent={sceneArt.accent}
-                          aiArtId={sceneArt.aiArtId}
-                          storyId={story.id}
-                          sceneKey={`${story.id}:g:${gIdx}`}
-                          sceneIndex={gIdx}
-                          sceneText={group.items.map((item) => item.text).join(" ")}
-                          sceneArabic={group.items.map((item) => item.arabic).filter(Boolean).join(" ")}
-                          storyTitle={story.version.title}
-                          storyArabicTitle={story.arabic.title}
-                          alt={group.items[0]?.arabic || story.arabic.title}
-                        />
-                      </div>
-                    )}
-
                     <div className="mb-3 flex items-center justify-between gap-2">
                       <span
                         dir="ltr"
@@ -1006,10 +937,6 @@ export function StoryReaderPage() {
                 const showTrans = lineTransOpen[idx] ?? showAllTranslations;
                 const showPron = linePronOpen[idx] ?? showAllProns;
                 const isPlayingLine = playing === idx;
-                const sectionArt =
-                  hasLevelIllustrations && showIllustrations
-                    ? lineSectionIllustrations.get(idx)
-                    : undefined;
 
                 return (
                   <section
@@ -1020,25 +947,6 @@ export function StoryReaderPage() {
                       isPlayingLine && "rounded-xl bg-secondary/45 px-2",
                     )}
                   >
-                    {sectionArt && (
-                      <div className="mb-4 overflow-hidden rounded-2xl border border-border/70 bg-card/60">
-                        <IllustratedSceneArt
-                          mood={sectionArt.mood}
-                          subject={sectionArt.subject}
-                          accent={sectionArt.accent}
-                          aiArtId={sectionArt.aiArtId}
-                          storyId={story.id}
-                          sceneKey={`${story.id}:s:${idx}`}
-                          sceneIndex={Math.floor(idx / 3)}
-                          sceneText={storyLines.slice(idx, idx + 3).map((l) => l.text).join(" ")}
-                          sceneArabic={storyLines.slice(idx, idx + 3).map((l) => l.arabic).filter(Boolean).join(" ")}
-                          storyTitle={story.version.title}
-                          storyArabicTitle={story.arabic.title}
-                          alt={item.arabic || story.arabic.title}
-                        />
-                      </div>
-                    )}
-
                     <div className="mb-1.5 flex items-center justify-between gap-2">
                       <span
                         dir="ltr"

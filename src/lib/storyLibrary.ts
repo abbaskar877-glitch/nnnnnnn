@@ -49,7 +49,7 @@ const MAX_LIBRARY_ITEMS = 400;
 export const STORY_SOURCE_LABELS: Record<StorySourceKind, string> = {
   community: "قصة عضو",
   novel: "رواية",
-  illustrated: "قصة مصوّرة",
+  illustrated: "قصة متدرجة",
   path: "قصة المسار",
   oxford: "قصة أوكسفورد",
 };

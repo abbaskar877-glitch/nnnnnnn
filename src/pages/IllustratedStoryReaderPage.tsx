@@ -22,7 +22,6 @@ import {
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { AiVoicePickerSheet, getVoiceTriggerLabel } from "../components/AiVoicePicker";
-import { IllustratedSceneArt } from "../components/IllustratedSceneArt";
 import { MarkDifficultButton } from "../components/MarkDifficultButton";
 import { StoryActionBar } from "../components/StoryActionBar";
 import { Button } from "../components/ui/button";
@@ -31,7 +30,6 @@ import { recordGoalActivity } from "../lib/goals";
 import {
   illustratedStoryQuery,
   markIllustratedStoryDone,
-  preloadAiStoryImage,
   useIllustratedStoryProgress,
   type IllustratedStoryFull,
 } from "../lib/illustratedStories";
@@ -457,19 +455,12 @@ export function IllustratedStoryReaderPage() {
 
   const nextStoryId = useMemo(() => getNextStoryId(id), [id]);
 
-  // Speed optimization: Preload all scenes artwork for current story, prefetch next story, & pre-warm Scene 1 audio
+  // Prefetch next story & pre-warm Scene 1 audio
   useEffect(() => {
     if (!story) return;
-    preloadAiStoryImage(story.aiArtId);
-    for (const sc of story.scenes) {
-      preloadAiStoryImage(sc.aiArtId);
-    }
     if (nextStoryId) {
       void queryClient
         .fetchQuery(illustratedStoryQuery(prefs.active, uiLang, nextStoryId))
-        .then((nextData) => {
-          preloadAiStoryImage(nextData?.aiArtId ?? nextData?.scenes[0]?.aiArtId);
-        })
         .catch(() => {});
     }
     if (prefs.sound && story.scenes[0]?.text) {
@@ -582,8 +573,8 @@ export function IllustratedStoryReaderPage() {
         <div className="flex items-center gap-2.5 min-w-0">
           <Button asChild variant="secondary" size="icon" className="size-10 shrink-0 rounded-full">
             <Link
-              to={`/illustrated-stories?level=${story?.level ?? "0"}`}
-              aria-label="رجوع إلى القصص المصوّرة"
+              to="/stories"
+              aria-label="رجوع إلى القصص"
             >
               <ChevronRight className="size-4" />
             </Link>
@@ -630,7 +621,7 @@ export function IllustratedStoryReaderPage() {
         </div>
       ) : query.isError || !story ? (
         <div role="alert" className="py-16 text-center text-sm">
-          تعذر تحميل القصة المصوّرة.{" "}
+          تعذر تحميل القصة المتدرجة.{" "}
           <Button variant="link" onClick={() => query.refetch()}>
             إعادة المحاولة
           </Button>
@@ -661,9 +652,6 @@ export function IllustratedStoryReaderPage() {
                 cefrCode: story.level === "0" ? "مبتدئ" : story.level,
                 wordCount: story.wordCount,
                 to: `/illustrated-stories/${story.id}`,
-                aiArtId: story.aiArtId,
-                mood: story.coverMood,
-                subject: story.coverSubject,
               }}
             />
 
@@ -807,33 +795,13 @@ export function IllustratedStoryReaderPage() {
             </section>
           )}
 
-          {/* Picture Book Mode */}
+          {/* Focused Card Reader Mode */}
           {layoutMode === "book" && currentScene ? (
-            <section className="mt-5 overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
-              <IllustratedSceneArt
-                mood={currentScene.mood}
-                subject={currentScene.subject}
-                accent={currentScene.accent}
-                aiArtId={currentScene.aiArtId}
-                storyId={story.id}
-                sceneKey={`${story.id}:scene:${pageIdx}`}
-                sceneIndex={pageIdx}
-                sceneText={currentScene.text}
-                sceneArabic={currentScene.arabic}
-                storyTitle={story.title}
-                storyArabicTitle={story.arabicTitle}
-                alt={currentScene.arabic}
-                coverLabel={`المشهد ${pageIdx + 1} من ${totalScenes} · ${story.level === "0" ? "صفر" : story.level}`}
-                coverTitle={story.arabicTitle}
-                coverSub={story.title}
-                activeHighlight={playingIdx === pageIdx}
-                priority
-              />
-
+            <section className="surface mt-5 overflow-hidden rounded-3xl bg-card">
               <div className="p-5 sm:p-6">
                 <div className="mb-3 flex items-center justify-between gap-2">
                   <span className="text-xs font-medium text-muted-foreground tabular-nums">
-                    المشهد {pageIdx + 1} من {totalScenes}
+                    المقطع {pageIdx + 1} من {totalScenes}
                   </span>
                   <div className="flex items-center gap-1.5">
                     <MarkDifficultButton
@@ -845,7 +813,7 @@ export function IllustratedStoryReaderPage() {
                         pron: currentScene.pron,
                         lang: prefs.active,
                         sourceType: "story",
-                        sourceLabelAr: `قصة مصوّرة: ${story.arabicTitle}`,
+                        sourceLabelAr: `قصة متدرجة: ${story.arabicTitle}`,
                         sourceUrl: `/illustrated-stories/${story.id}`,
                       }}
                     />
@@ -940,8 +908,8 @@ export function IllustratedStoryReaderPage() {
               </div>
             </section>
           ) : (
-            /* Full Scroll Mode with explanatory pictures between every section */
-            <div className="mt-5 space-y-6">
+            /* Full Text Scroll Mode */
+            <div className="mt-5 space-y-4">
               {story.scenes.map((scene, idx) => {
                 const activeSceneHighlight = playingIdx === idx;
                 return (
@@ -951,34 +919,14 @@ export function IllustratedStoryReaderPage() {
                       sceneRefs.current[idx] = el;
                     }}
                     className={cn(
-                      "group overflow-hidden rounded-3xl border bg-card shadow-sm transition-colors",
-                      activeSceneHighlight ? "border-primary/60 ring-1 ring-primary/25" : "border-border",
+                      "surface overflow-hidden rounded-3xl bg-card transition-colors",
+                      activeSceneHighlight && "ring-2 ring-primary",
                     )}
                   >
-                    <IllustratedSceneArt
-                      mood={scene.mood}
-                      subject={scene.subject}
-                      accent={scene.accent}
-                      aiArtId={scene.aiArtId}
-                      storyId={story.id}
-                      sceneKey={`${story.id}:scene:${idx}`}
-                      sceneIndex={idx}
-                      sceneText={scene.text}
-                      sceneArabic={scene.arabic}
-                      storyTitle={story.title}
-                      storyArabicTitle={story.arabicTitle}
-                      alt={scene.arabic}
-                      coverLabel={`المشهد ${idx + 1} من ${totalScenes} · ${story.level === "0" ? "صفر" : story.level}`}
-                      coverTitle={idx === 0 ? story.arabicTitle : `${story.arabicTitle} · المشهد ${idx + 1}`}
-                      coverSub={idx === 0 ? story.title : story.themeAr}
-                      activeHighlight={activeSceneHighlight}
-                      imgClassName="group-hover:scale-[1.02]"
-                      priority={idx < 2}
-                    />
                     <div className="p-5">
                       <div className="mb-2.5 flex items-center justify-between gap-2">
                         <span className="text-xs font-medium text-muted-foreground tabular-nums">
-                          المشهد {idx + 1} / {totalScenes}
+                          المقطع {idx + 1} / {totalScenes}
                         </span>
                         <div className="flex items-center gap-1.5">
                           <MarkDifficultButton
