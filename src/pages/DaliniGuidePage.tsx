@@ -46,6 +46,7 @@ import {
   X,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { toast } from "sonner";
 import {
   DALINI_CATEGORIES,
   DALINI_FAQS,
@@ -57,7 +58,6 @@ import {
   type DaliniIconKey,
   type DaliniSectionGuide,
 } from "../lib/daliniGuideData";
-import { openNiChat } from "../lib/niCompanion";
 import { prefetchRoute } from "../lib/routePrefetch";
 import { cn } from "../lib/utils";
 
@@ -714,12 +714,11 @@ export function DaliniGuidePage() {
                   <button
                     type="button"
                     onClick={() => {
-                      setActiveSectionId(null);
-                      openNiChat(undefined, "ni");
+                      toast.info("المحادثة مع نا وني ستتوفر قريباً");
                     }}
                     className="inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-xl border border-border bg-secondary px-3 text-xs font-bold text-foreground transition hover:bg-secondary/80 whitespace-nowrap"
                   >
-                    افتح Ni·NA
+                    Ni·NA (قريباً)
                   </button>
                 )}
               </div>

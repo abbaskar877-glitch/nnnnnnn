@@ -963,7 +963,7 @@ export function OxfordLessonPage() {
                     <span className={microCheck.isEnglishOptions ? "font-display" : undefined}>
                       {opt}
                     </span>
-                    {solved && isRight && <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />}
+                    {solved && isRight && <CheckCircle2 className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />}
                     {pickedThis && microStatus === "wrong" && (
                       <XCircle className="size-4 shrink-0 text-red-500" />
                     )}
@@ -1075,7 +1075,7 @@ export function OxfordLessonPage() {
           </div>
           <div>
             <dt className="text-[10px] text-muted-foreground">الإجابات الصحيحة</dt>
-            <dd className="mt-0.5 font-display text-lg font-bold tabular-nums text-emerald-600">
+            <dd className="mt-0.5 font-display text-lg font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
               {firstTryCorrect}/{totalBaseQuestions}
             </dd>
           </div>
@@ -1092,7 +1092,7 @@ export function OxfordLessonPage() {
                 <li key={w.id} className="flex items-center justify-between gap-2 py-2.5">
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <Check className="size-3.5 shrink-0 text-emerald-600" />
+                      <Check className="size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                       <span
                         dir={isRtlTarget ? "rtl" : "ltr"}
                         className="font-display text-sm font-bold text-foreground"
@@ -1354,7 +1354,7 @@ export function OxfordLessonPage() {
                   >
                     <span className={isTargetOpt ? "font-display" : undefined}>{opt}</span>
                     {isCorrectAnswer !== null && isCorrectOpt && (
-                      <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
+                      <CheckCircle2 className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                     )}
                     {isCorrectAnswer !== null && isSelected && !isCorrectOpt && (
                       <XCircle className="size-4 shrink-0 text-red-500" />

@@ -1,5 +1,6 @@
 import React from "react";
 import { RotateCcw, ShieldAlert } from "lucide-react";
+import { tryAutoReloadOnModuleError } from "../lib/lazyRetry";
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -24,6 +25,7 @@ export class ErrorBoundary extends React.Component<
 
   componentDidCatch(error: Error) {
     console.error("App ErrorBoundary:", error);
+    tryAutoReloadOnModuleError(error);
   }
 
   render() {

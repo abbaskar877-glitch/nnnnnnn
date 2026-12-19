@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="ar" dir="rtl" data-theme="blobs-ink" suppressHydrationWarning>
+<html lang="ar" dir="rtl" data-theme="blobs-ink" data-app-design="nova" data-app-design-palette="true" suppressHydrationWarning>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#1D1C2B" />
+    <meta name="theme-color" content="#080D1A" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -30,17 +30,23 @@
           "caramel", "sky", "coffee", "night", "emerald", "ocean", "lavender", "rose", "midnight", "forest", "gray", "custom"
         ];
         document.documentElement.dataset.theme = validThemes.indexOf(t) > -1 ? t : "blobs-ink";
-        var hasHomeV2 = localStorage.getItem("nearfa-home-v2");
+        var hasHomeV3 = localStorage.getItem("nearfa-home-v3");
         var rawCustom = localStorage.getItem("nearfa-app-customization-v1");
-        if (hasHomeV2 && rawCustom) {
+        var studioDesigns = ["nova", "raycast", "stripe", "cupertino", "duolingo", "linear", "notion", "spotify", "airbnb"];
+        if (hasHomeV3 && rawCustom) {
           var parsedCustom = JSON.parse(rawCustom);
-          var studioDesigns = ["raycast", "stripe", "cupertino", "duolingo", "linear", "notion", "spotify", "airbnb"];
           var dId = parsedCustom && parsedCustom.homeLayout && parsedCustom.homeLayout.designId;
           if (studioDesigns.indexOf(dId) > -1) {
             document.documentElement.dataset.appDesign = dId;
             var usePal = parsedCustom.homeLayout.useDesignPalette !== false;
             document.documentElement.dataset.appDesignPalette = usePal ? "true" : "false";
+          } else {
+            delete document.documentElement.dataset.appDesign;
+            delete document.documentElement.dataset.appDesignPalette;
           }
+        } else {
+          document.documentElement.dataset.appDesign = "nova";
+          document.documentElement.dataset.appDesignPalette = "true";
         }
         var rawPrefs = localStorage.getItem("lugha-prefs");
         if (rawPrefs) {

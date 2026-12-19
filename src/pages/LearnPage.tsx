@@ -54,7 +54,7 @@ import { cn } from "../lib/utils";
 const PATH_WIDTH = 288;
 const STEP_HEIGHT = 104;
 const NODE_SIZE = 64;
-const WAVE_X = [0, 52, 84, 52, 0, -52, -84, -52];
+const WAVE_X = [0, 32, 52, 32, 0, -32, -52, -32];
 
 export function LearnPage() {
   const [prefs, updatePrefs, prefsReady] = usePrefs();

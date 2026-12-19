@@ -5,8 +5,8 @@ import {
   Compass,
   Flame,
   GraduationCap,
-  Languages,
   Play,
+  Radio,
   SlidersHorizontal,
   Smartphone,
   Sparkles,
@@ -40,7 +40,7 @@ export interface StudioHomeHeroProps {
   todayMinutes: number;
   dailyHoursFormatted: string;
   niHidden: boolean;
-  onOpenNi: () => void;
+  onOpenNi?: () => void;
   onToggleNiHidden: () => void;
   onOpenCustomize: () => void;
   onGoogleSignIn: () => Promise<string | null>;
@@ -112,7 +112,6 @@ export function StudioHomeHero(props: StudioHomeHeroProps) {
     learnedWordsCount,
     todayMinutes,
     niHidden,
-    onOpenNi,
     onToggleNiHidden,
     onOpenCustomize,
     onGoogleSignIn,
@@ -123,6 +122,36 @@ export function StudioHomeHero(props: StudioHomeHeroProps) {
   const displayName = user ? (profile?.name?.trim() || "nearfa") : "nearfa";
   const initialLetter = (profile?.name?.[0] || "N").toUpperCase();
   const stageLabel = nodeKind === "stage" ? `المرحلة ${nodeNumber}` : `المراجعة ${nodeNumber}`;
+
+  // =========================================================================
+  // 0. NOVA HORIZON (Default Midnight Navy + Sweeping Silver Wave Hero)
+  // =========================================================================
+  if (designId === "nova") {
+    return (
+      <section className="animate-rise space-y-3 pt-1">
+        <div className="hero-card relative overflow-hidden rounded-[22px] p-5">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold text-muted-foreground">
+                المسار النشط · {stageLabel}
+              </p>
+              <h1 className="mt-1 truncate font-display text-xl font-extrabold text-foreground">
+                {levelName} ({levelCode})
+              </h1>
+            </div>
+            <Link
+              to="/learn"
+              onMouseEnter={() => prefetchRoute("/learn")}
+              className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-white px-4 text-xs font-extrabold text-[#080D1A]"
+            >
+              <span>{started ? "متابعة" : "ابدأ الدرس الآن"}</span>
+              <ArrowLeft className="size-3.5" />
+            </Link>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   // =========================================================================
   // A. RAYCAST PRO (Obsidian Command Center + Shortcut Spotlight & Coral CTA)
@@ -161,14 +190,6 @@ export function StudioHomeHero(props: StudioHomeHeroProps) {
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5">
-            <button
-              type="button"
-              onClick={onOpenNi}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 font-mono text-[11px] font-semibold text-foreground transition hover:border-primary/45 active:scale-95"
-            >
-              <span className="size-1.5 rounded-full bg-primary" />
-              <span>Ni</span>
-            </button>
             <button
               type="button"
               onClick={onOpenCustomize}
@@ -295,13 +316,6 @@ export function StudioHomeHero(props: StudioHomeHeroProps) {
               <span aria-hidden="true">{uiLangFlag}</span>
               <span data-no-ui-translate="true">{uiLangNative}</span>
             </Link>
-            <button
-              type="button"
-              onClick={onOpenNi}
-              className="h-8 rounded-lg border border-border bg-card px-2.5 font-display text-[11px] font-bold text-foreground shadow-xs transition hover:border-primary/35 active:scale-95"
-            >
-              Ni
-            </button>
             <button
               type="button"
               onClick={onOpenCustomize}
@@ -493,23 +507,13 @@ export function StudioHomeHero(props: StudioHomeHeroProps) {
           </div>
 
           <div className="mt-3.5 flex items-center justify-between border-t border-border/70 pt-3 text-xs text-muted-foreground">
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={onOpenNi}
-                className="font-semibold text-primary transition hover:opacity-80"
-              >
-                المساعد Ni · NA
-              </button>
-              <span aria-hidden="true">·</span>
-              <button
-                type="button"
-                onClick={onToggleNiHidden}
-                className="transition hover:text-foreground"
-              >
-                {niHidden ? "إظهار المساعد" : "إخفاء المساعد"}
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={onToggleNiHidden}
+              className="transition hover:text-foreground"
+            >
+              {niHidden ? "إظهار المساعد" : "إخفاء المساعد"}
+            </button>
             <Link to="/settings?open=langs" className="font-medium transition hover:text-foreground">
               تغيير اللغة
             </Link>
@@ -612,13 +616,6 @@ export function StudioHomeHero(props: StudioHomeHeroProps) {
               <Compass className="size-4" />
               <span>دلّيني</span>
             </Link>
-            <button
-              type="button"
-              onClick={onOpenNi}
-              className="flex h-12 shrink-0 items-center justify-center rounded-2xl bg-black/16 px-3.5 font-display text-xs font-extrabold text-white transition hover:bg-black/22 active:translate-y-[1px]"
-            >
-              Ni · NA
-            </button>
           </div>
         </div>
 
@@ -674,13 +671,6 @@ export function StudioHomeHero(props: StudioHomeHeroProps) {
               <Compass className="size-3.5 text-primary" />
               <span>دلّيني</span>
             </Link>
-            <button
-              type="button"
-              onClick={onOpenNi}
-              className="inline-flex h-8 items-center rounded-lg border border-border bg-card px-2.5 font-display text-[11px] font-medium text-muted-foreground transition hover:border-foreground/25 hover:text-foreground"
-            >
-              Ni·NA
-            </button>
             <button
               type="button"
               onClick={onOpenCustomize}
@@ -773,9 +763,6 @@ export function StudioHomeHero(props: StudioHomeHeroProps) {
             <Link to="/guide" className="transition hover:text-foreground">
               دلّيني
             </Link>
-            <button type="button" onClick={onOpenNi} className="transition hover:text-foreground">
-              Ni · NA
-            </button>
             <button
               type="button"
               onClick={onOpenCustomize}
@@ -836,7 +823,7 @@ export function StudioHomeHero(props: StudioHomeHeroProps) {
     const quickJumps = [
       { to: "/learn", title: stageLabel, icon: Play, tint: "bg-[#1DB954] text-[#071A0E]" },
       { to: "/stories", title: "القصص والروايات", icon: BookOpen, tint: "bg-[#E13300] text-white" },
-      { to: "/translate", title: "المترجم الشامل", icon: Languages, tint: "bg-[#1E3264] text-white" },
+      { to: "/podcasts", title: "البودكاست الصوتي", icon: Radio, tint: "bg-[#1E3264] text-white" },
       { to: "/vision-vocab", title: "عدسة الكاميرا", icon: Camera, tint: "bg-[#8D67AB] text-white" },
       { to: "/words", title: "القاموس الشامل", icon: Smartphone, tint: "bg-[#148A08] text-white" },
       { to: "/guide", title: "دلّيني", icon: Compass, tint: "bg-[#D84000] text-white" },
@@ -871,13 +858,6 @@ export function StudioHomeHero(props: StudioHomeHeroProps) {
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5">
-            <button
-              type="button"
-              onClick={onOpenNi}
-              className="h-9 rounded-full bg-secondary px-3.5 font-display text-[11px] font-bold text-foreground transition hover:bg-accent"
-            >
-              Ni · NA
-            </button>
             <button
               type="button"
               onClick={onOpenCustomize}
@@ -1056,13 +1036,6 @@ export function StudioHomeHero(props: StudioHomeHeroProps) {
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            <button
-              type="button"
-              onClick={onOpenNi}
-              className="h-9 rounded-xl border border-border bg-secondary px-3 font-display text-xs font-bold text-foreground transition hover:bg-muted"
-            >
-              Ni · NA
-            </button>
             <Link
               to="/settings?open=ui-lang"
               className="inline-flex h-9 items-center gap-1 rounded-xl border border-border bg-card px-2.5 text-[11px] font-semibold text-muted-foreground hover:text-foreground"

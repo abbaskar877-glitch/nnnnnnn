@@ -6230,7 +6230,9 @@ async function startServer() {
     rawSentences,
     britishSentencesCache,
   });
-  if (isProd || process.env.DISABLE_HMR === "true") {
+  const isHmrDisabled =
+    process.env.DISABLE_HMR === "true" || Boolean(process.env.CONTROL_PLANE_PORT);
+  if (isProd || isHmrDisabled) {
     httpServer.on("upgrade", (req, socket) => {
       const pathname = (req.url || "").split("?")[0];
       if (pathname !== "/api/live-call" && pathname !== "/api/duel-ws") {
@@ -6312,8 +6314,9 @@ async function startServer() {
       server: {
         middlewareMode: true,
         allowedHosts: true,
-        ws: process.env.DISABLE_HMR === "true" ? false : { server: httpServer },
-        hmr: process.env.DISABLE_HMR === "true" ? false : { server: httpServer },
+        ws: isHmrDisabled ? false : undefined,
+        hmr: isHmrDisabled ? false : { server: httpServer },
+        watch: isHmrDisabled ? null : undefined,
       },
       appType: "spa",
     });

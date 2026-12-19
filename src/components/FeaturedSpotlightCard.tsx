@@ -6,11 +6,9 @@ import {
   ChevronLeft,
   ChevronRight,
   GraduationCap,
-  Headphones,
   Stethoscope,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import { NiRobot } from "./NiRobot";
 import { usePrefs } from "../lib/prefs";
 import { prefetchRoute } from "../lib/routePrefetch";
 import { cn, runWithViewTransition } from "../lib/utils";
@@ -23,20 +21,9 @@ interface SpotlightSlide {
   desc: string;
   cta: string;
   icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
-  useDuoArt?: boolean;
 }
 
 const SPOTLIGHT_SLIDES: SpotlightSlide[] = [
-  {
-    id: "ni-na-call",
-    to: "/ni-na-call",
-    kicker: "الأكثر تفاعلاً · محادثة صوتية",
-    title: "مكالمة مباشرة مع Ni و NA",
-    desc: "تكلّم بصوتك بحرية وتدرّب على النطق والرد السريع مع رفيقيك الأذكياء.",
-    cta: "ابدأ المكالمة",
-    icon: Headphones,
-    useDuoArt: true,
-  },
   {
     id: "anatomy-3d",
     to: "/anatomy",
@@ -182,21 +169,10 @@ export function FeaturedSpotlightCard({ className }: { className?: string }) {
             </span>
           </div>
 
-          {/* Right Visual Anchor (Sculpted Ni & Na inside dark #1D1C2B ink frame, or crisp peach icon tile) */}
-          {active.useDuoArt ? (
-            <div className="relative flex h-[84px] w-[96px] shrink-0 items-center justify-center rounded-[20px] border-[1.5px] border-foreground bg-[#1D1C2B] px-1">
-              <div className="-ml-2.5 translate-y-0.5">
-                <NiRobot character="ni" mood="wave" size={44} />
-              </div>
-              <div className="-mr-2.5 translate-y-1">
-                <NiRobot character="na" mood="happy" size={44} />
-              </div>
-            </div>
-          ) : (
-            <div className="grid size-[74px] shrink-0 place-items-center rounded-[20px] border-[1.5px] border-foreground bg-accent text-foreground transition-transform duration-200 group-hover:scale-[1.04]">
-              <Icon className="size-8" strokeWidth={1.85} />
-            </div>
-          )}
+          {/* Right Visual Anchor */}
+          <div className="grid size-[74px] shrink-0 place-items-center rounded-[20px] border-[1.5px] border-foreground bg-accent text-foreground transition-transform duration-200 group-hover:scale-[1.04]">
+            <Icon className="size-8" strokeWidth={1.85} />
+          </div>
         </Link>
 
         {/* Crisp Capsule Progress Bars */}

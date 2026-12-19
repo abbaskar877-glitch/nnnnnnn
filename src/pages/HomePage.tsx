@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowLeft,
+  ArrowLeftRight,
   Bone,
   BookmarkCheck,
   BookMarked,
@@ -9,6 +10,7 @@ import {
   Box,
   CalendarCheck,
   Camera,
+  ChevronLeft,
   Compass,
   Crown,
   Film,
@@ -19,9 +21,11 @@ import {
   Headphones,
   Keyboard,
   Languages,
+  Lightbulb,
   MapPin,
   MessageSquare,
   MessagesSquare,
+  Mic,
   PenTool,
   Radio,
   RotateCcw,
@@ -31,26 +35,30 @@ import {
   Sparkles,
   SpellCheck,
   Star,
+  Target,
   Trophy,
   UserRound,
   Volume2,
   Wrench,
+  Zap,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
+import { lazyWithRetry } from "../lib/lazyRetry";
 import { FeaturedSpotlightCard } from "../components/FeaturedSpotlightCard";
 import { LearnPracticeHub } from "../components/LearnPracticeHub";
 import { PersonalTasksCard } from "../components/PersonalTasksCard";
 import { Goals } from "../components/Goals";
 
-const LazyCustomizationSheet = lazy(() =>
+const LazyCustomizationSheet = lazyWithRetry(() =>
   import("../components/CustomizationSheet").then((m) => ({ default: m.CustomizationSheet })),
 );
 import { StoryCover } from "../components/StoryCover";
 import { StudioHomeHero } from "../components/StudioHomeHeroes";
 import { SpecialtyIcon3D } from "../components/TactileIcon3D";
 import { NiRobot } from "../components/NiRobot";
+import { PathBuddyCompanion } from "../components/PathBuddyCompanion";
 import { UserAvatar } from "../components/UserAvatar";
 import { useAppUserStats } from "../lib/analytics";
 import { useAuth } from "../lib/auth";
@@ -60,7 +68,6 @@ import {
   getLocalizedSpecialtyName,
 } from "../lib/medicalIcons";
 import {
-  openNiChat,
   readNiHidden,
   subscribeNiVisibility,
   writeNiHidden,
@@ -77,16 +84,18 @@ import {
 } from "../lib/customization";
 import { usePlacementResult } from "../lib/placement";
 import { useNirPass } from "../lib/nirPass";
+import { useGoals } from "../lib/goals";
 import {
   getLangInfo,
   getLocalizedLangName,
   getLocalizedStarterMeaning,
   usePrefs,
 } from "../lib/prefs";
-import { medicalSpecialtiesQuery, storiesQuery } from "../lib/queries";
+import { medicalSpecialtiesQuery, podcastsListQuery, storiesQuery } from "../lib/queries";
 import { formatLeaderboardHours, useRealStudyTrackerState } from "../lib/realStudyTracker";
 import { useReviewStore, useTodayStudiedStore } from "../lib/reviewStore";
 import { prefetchRoute } from "../lib/routePrefetch";
+import { computeConsecutiveStreak, readActivityDays } from "../lib/studyActivity";
 import { getUiLangInfo } from "../lib/uiLanguages";
 import { cn, runWithViewTransition } from "../lib/utils";
 
@@ -129,6 +138,84 @@ function getTimeGreetingAr(): string {
   return "مساء الخير";
 }
 
+const NOVA_HERO_EXACT_PATH =
+  "M 34,9 C 98,22 162,24 228,12 C 288,2 346,16 392,11 C 406,10 410,28 403,56 C 397,78 398,104 405,128 C 411,148 398,158 372,152 C 316,140 258,158 196,154 C 132,150 74,140 34,150 C 18,154 10,142 15,118 C 21,92 22,68 15,44 C 9,22 18,6 34,9 Z";
+
+const NOVA_TILE_EXACT_PATH =
+  "M 24,10 C 56,16 84,18 114,12 C 144,6 172,14 196,11 C 207,10 210,24 205,46 C 201,62 209,78 198,84 C 172,92 142,80 110,85 C 76,90 48,80 22,85 C 11,87 9,74 14,52 C 18,36 10,16 24,10 Z";
+
+function NovaWavyTileFrame({
+  variant,
+  animated,
+}: {
+  variant: "right" | "left";
+  animated: boolean;
+}) {
+  const clipId = `novaTileClip-${variant}`;
+  const bgId = `novaTileBg-${variant}`;
+  const rimBaseId = `novaTileRimBase-${variant}`;
+  const beamId = `novaTileBeam-${variant}`;
+
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 220 96"
+      preserveAspectRatio="none"
+      className="pointer-events-none absolute inset-0 size-full overflow-visible"
+    >
+      <defs>
+        <clipPath id={clipId}>
+          <path d={NOVA_TILE_EXACT_PATH} />
+        </clipPath>
+        <linearGradient id={bgId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#10182E" />
+          <stop offset="60%" stopColor="#0C1324" />
+          <stop offset="100%" stopColor="#0A101E" />
+        </linearGradient>
+        <linearGradient id={rimBaseId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#CBD5E1" stopOpacity="0.46" />
+          <stop offset="50%" stopColor="#64748B" stopOpacity="0.34" />
+          <stop offset="100%" stopColor="#CBD5E1" stopOpacity="0.46" />
+        </linearGradient>
+        <linearGradient id={beamId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.98" />
+          <stop offset="55%" stopColor="#E2E8F0" stopOpacity="0.88" />
+          <stop offset="100%" stopColor="#94A3B8" stopOpacity="0.55" />
+        </linearGradient>
+      </defs>
+
+      <g clipPath={`url(#${clipId})`}>
+        <rect x="0" y="0" width="220" height="96" fill={`url(#${bgId})`} />
+      </g>
+
+      <path
+        d={NOVA_TILE_EXACT_PATH}
+        fill="none"
+        stroke={`url(#${rimBaseId})`}
+        strokeWidth="1.25"
+        vectorEffect="non-scaling-stroke"
+      />
+
+      <path
+        d={NOVA_TILE_EXACT_PATH}
+        fill="none"
+        stroke={`url(#${beamId})`}
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeDasharray="105 215"
+        vectorEffect="non-scaling-stroke"
+        className={
+          animated
+            ? variant === "right"
+              ? "nova-wave-rim-tile"
+              : "nova-wave-rim-tile-alt"
+            : undefined
+        }
+      />
+    </svg>
+  );
+}
+
 export function HomePage() {
   const [prefs] = usePrefs();
   const { user, profile, signInQuick, signInWithGoogle } = useAuth();
@@ -144,9 +231,23 @@ export function HomePage() {
   const [activeTab, setActiveTab] = useState<HomeTabId>("stories");
   const [niHidden, setNiHidden] = useState(() => readNiHidden());
   const [customizeOpen, setCustomizeOpen] = useState(false);
+  const [factIdx, setFactIdx] = useState(0);
+  const [reduceMotion, setReduceMotion] = useState(() =>
+    typeof window !== "undefined" &&
+    Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches),
+  );
 
-  const designId: HomeDesignPresetId = customization.homeLayout.designId ?? "signature";
+  const designId: HomeDesignPresetId = customization.homeLayout.designId ?? "nova";
   const activeDesignMeta = getHomeDesignPreset(designId);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onChange = () => setReduceMotion(mq.matches);
+    onChange();
+    mq.addEventListener?.("change", onChange);
+    return () => mq.removeEventListener?.("change", onChange);
+  }, []);
 
   useEffect(() => {
     return subscribeNiVisibility(setNiHidden);
@@ -163,9 +264,24 @@ export function HomePage() {
   const learnedWordsCount = completedStages.length * 10;
   const todayMinutes = Math.floor(Math.max(0, studyTracker.todayActiveSeconds) / 60);
   const hasWallpaper = Boolean(customization.wallpaper.dataUrl);
+  const goals = useGoals(prefs.active);
+  const activityStreak = useMemo(
+    () => computeConsecutiveStreak(readActivityDays(prefs.active)),
+    [prefs.active, studyTracker.todayActiveSeconds],
+  );
 
   const storiesQ = useQuery(storiesQuery(prefs.active, -1, ""));
   const featuredStories = (storiesQ.data ?? []).slice(0, 14);
+  const podcastsQ = useQuery({
+    ...podcastsListQuery(-1, "", 0, 10, prefs.active, prefs.uiLang),
+    enabled: designId === "nova",
+  });
+  const featuredPodcasts = (podcastsQ.data?.items ?? []).slice(0, 10);
+
+  const COMING_SOON_ITEM_IDS = useMemo(
+    () => new Set<HomeItemId>(["translate", "ai_coach", "ni_na_call"]),
+    [],
+  );
 
   const itemDefinitions = useMemo<
     Record<
@@ -220,10 +336,11 @@ export function HomePage() {
           : "حدد مستواك A1–C2",
       },
       translate: {
-        to: "/translate",
         icon: Languages,
         title: "المترجم الشامل",
         sub: "صور، ملفات PDF، فيديو ونصوص",
+        comingSoon: true,
+        onPress: () => toast.info("المترجم الشامل سيتوفر قريباً"),
       },
       vision_vocab: {
         to: "/vision-vocab",
@@ -298,16 +415,18 @@ export function HomePage() {
         sub: "كرتونات عالمية 3–5 دقائق · كل دقيقة مشهد",
       },
       ai_coach: {
-        to: "/ai-coach",
         icon: Sparkles,
         title: "المعلم الذكي للقراءة",
         sub: "قراءة صوتية وتصحيح نطق",
+        comingSoon: true,
+        onPress: () => toast.info("المعلم الذكي سيتوفر قريباً"),
       },
       ni_na_call: {
-        to: "/ni-na-call",
         icon: Headphones,
         title: "حوار مع Ni, NA",
         sub: "مكالمة تعليمية أو ونسة صوتية",
+        comingSoon: true,
+        onPress: () => toast.info("المكالمة الصوتية ستتوفر قريباً"),
       },
       anatomy: {
         to: "/anatomy",
@@ -807,7 +926,7 @@ export function HomePage() {
 
   const renderGroupSection = (groupId: HomeGroupId) => {
     const itemIds = (customization.homeLayout.groupItems[groupId] ?? []).filter(
-      (id) => !hiddenItemSet.has(id),
+      (id) => !hiddenItemSet.has(id) && !COMING_SOON_ITEM_IDS.has(id),
     );
     if (itemIds.length === 0) return null;
 
@@ -1270,6 +1389,973 @@ export function HomePage() {
     }
   }
 
+  if (designId === "nova") {
+    const displayName = user ? (profile?.name?.trim() || "nearfa") : "nearfa";
+    const initialLetter = (profile?.name?.[0] || "N").toUpperCase();
+    const stageLabel =
+      nodeInfo.kind === "stage" ? `المرحلة ${nodeInfo.number}` : `المراجعة ${nodeInfo.number}`;
+    const wordPairs = langInfo.words.length > 0 ? langInfo.words : [["Pillow", "مخدة"] as [string, string]];
+    const activePair = wordPairs[factIdx % wordPairs.length];
+    const factMeaning = getLocalizedStarterMeaning(activePair[1], prefs.uiLang);
+
+    const trackRight = [
+      { num: "01", title: "القصص والروايات", to: "/stories", active: true, shift: "ps-1" },
+      { num: "02", title: "القاموس", to: "/words", active: false, shift: "ps-5" },
+      { num: "03", title: "الجمل", to: "/sentences", active: false, shift: "ps-1" },
+    ];
+    const trackLeft = [
+      { num: "04", title: "القواعد", to: "/grammar", active: false, shift: "ps-5" },
+      { num: "05", title: "لغة الإشارة", to: "/sign-language", active: false, shift: "ps-1" },
+      { num: "06", title: "الكاميرا", to: "/vision-vocab", active: false, shift: "ps-5" },
+    ];
+
+    const extraFeatures: Array<{
+      to: string;
+      icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+      title: string;
+      sub: string;
+    }> = [
+      {
+        to: "/review?mode=today",
+        icon: CalendarCheck,
+        title: "مراجعة اليوم",
+        sub: todayTotalCount > 0 ? `${todayTotalCount} عنصراً اليوم` : "كلمات دروسك اليوم",
+      },
+      {
+        to: "/spelling",
+        icon: SpellCheck,
+        title: "التدريب على الإملاء",
+        sub: "إملاء فوري بالكيبورد واليد",
+      },
+      {
+        to: "/dictation",
+        icon: Keyboard,
+        title: "إملاء الجمل السريع",
+        sub: "استماع وكتابة 1,000 جملة",
+      },
+      {
+        to: "/listening",
+        icon: Volume2,
+        title: "إستماع",
+        sub: "50 مقطع محادثة يومية",
+      },
+      {
+        to: "/cartoons",
+        icon: Film,
+        title: "المقاطع الكرتونية",
+        sub: "كرتونات عالمية مترجمة",
+      },
+      {
+        to: "/oxford-path",
+        icon: BookMarked,
+        title: "مسار أوكسفورد",
+        sub: "أهم 5,000 كلمة (A1–C2)",
+      },
+      {
+        to: "/roleplay",
+        icon: MessagesSquare,
+        title: "مواقف المحادثة",
+        sub: "30 موقفاً و256 سؤال مقابلة",
+      },
+      {
+        to: "/sentence-builder",
+        icon: Wrench,
+        title: "مصنع الجمل",
+        sub: "1,800 جملة وأدوات ربط",
+      },
+      {
+        to: "/idioms",
+        icon: Sparkles,
+        title: "التعابير الاصطلاحية",
+        sub: "+440 تعبيراً ولغة الشارع",
+      },
+      {
+        to: "/confusables",
+        icon: GitCompare,
+        title: "المتشابهات والفروقات",
+        sub: "أدق الفروقات في المعنى والنطق",
+      },
+      {
+        to: "/survival",
+        icon: MessageSquare,
+        title: "جمل مهمة يومية",
+        sub: "1,000 جملة يومية سريعة",
+      },
+      {
+        to: "/places",
+        icon: MapPin,
+        title: "مفردات الأماكن",
+        sub: "+12,900 مفردة في 20 مكاناً",
+      },
+      {
+        to: "/level-zero",
+        icon: Box,
+        title: "المستوى صفر",
+        sub: "من أول حرف للمبتدئين",
+      },
+      {
+        to: "/placement",
+        icon: Compass,
+        title: "اختبار تحديد المستوى",
+        sub: placementResult ? `مستواك: ${placementResult.cefrCode}` : "حدد مستواك A1–C2",
+      },
+      {
+        to: "/anatomy",
+        icon: Bone,
+        title: "التشريح ثلاثي الأبعاد",
+        sub: "العظام والعضلات والأعصاب 3D",
+      },
+      ...(isEnglishLang
+        ? [
+            {
+              to: "/school",
+              icon: GraduationCap,
+              title: "المناهج الدراسية",
+              sub: "22 دولة عربية · كل الصفوف",
+            },
+          ]
+        : []),
+      {
+        to: "/kids",
+        icon: Smile,
+        title: "علّم طفلك",
+        sub: "حروف وكلمات وقصص للأطفال",
+      },
+      {
+        to: "/specialties",
+        icon: Star,
+        title: "التخصصات المهنية",
+        sub: "طب · هندسة · تقنية · أعمال",
+      },
+      {
+        to: "/nir-pass",
+        icon: Crown,
+        title: "نير باس المجاني",
+        sub: `المحطة ${nirPass.currentTier}/30 · مهام وجوائز`,
+      },
+      {
+        to: "/events",
+        icon: Trophy,
+        title: "الفعاليات والمكافآت",
+        sub: "تحديات وأوسمة موسمية",
+      },
+      {
+        to: "/notebook",
+        icon: BookmarkCheck,
+        title: "دفتر كلماتي المحفوظة",
+        sub: "كلماتك وملاحظاتك والبطاقات",
+      },
+      {
+        to: "/top-300",
+        icon: Trophy,
+        title: "التوب ٣٠٠ اليوم",
+        sub: "لوحة المتصدرين المباشرة",
+      },
+      {
+        to: "/learn/vocab",
+        icon: BookOpen,
+        title: "مفردات المسار",
+        sub: "مراجعة مفردات المراحل",
+      },
+      {
+        to: "/stories/write",
+        icon: PenTool,
+        title: "اكتب قصتك",
+        sub: "ألّف قصة وشاركها مع المجتمع",
+      },
+      {
+        to: "/guide",
+        icon: Compass,
+        title: "دلّيني · دليل التائهين",
+        sub: "شرح كل أقسام التطبيق",
+      },
+    ];
+
+    return (
+      <main className="mx-auto min-h-screen max-w-xl px-4 pb-24 pt-3 md:max-w-3xl lg:max-w-5xl lg:px-8">
+        {/* 1. Top Header: User Avatar + Name + Streak | Active Language & Level | Quick Actions */}
+        <header
+          style={{ "--stagger-idx": 0 } as React.CSSProperties}
+          className="stagger-in mb-4 flex items-center justify-between gap-2"
+        >
+          {/* User Photo, Name & Study Streak */}
+          <Link
+            to="/profile"
+            onMouseEnter={() => prefetchRoute("/profile")}
+            onTouchStart={() => prefetchRoute("/profile")}
+            aria-label="الملف الشخصي"
+            className="group flex min-w-0 items-center gap-2.5 transition active:scale-95"
+          >
+            <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-full border border-white/20 bg-white text-[#080D1A] shadow-sm transition group-hover:border-amber-400/60">
+              {user && profile?.avatarSrc ? (
+                <UserAvatar
+                  src={profile.avatarSrc}
+                  name={profile.name}
+                  className="size-full rounded-full"
+                />
+              ) : (
+                <span className="font-display text-sm font-extrabold">{initialLetter}</span>
+              )}
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate font-display text-[13.5px] font-extrabold text-white">
+                {displayName}
+              </span>
+              <span className="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-slate-400 tabular-nums">
+                <Flame className="size-3 text-amber-400" strokeWidth={2.2} />
+                <span>
+                  {activityStreak > 0 ? `${activityStreak} يوم` : `${todayMinutes} د اليوم`}
+                </span>
+              </span>
+            </span>
+          </Link>
+
+          {/* Active Learning Language & CEFR Level Selector */}
+          <Link
+            to="/settings?open=langs"
+            onMouseEnter={() => prefetchRoute("/settings")}
+            className="inline-flex min-h-[40px] max-w-[190px] sm:max-w-none items-center gap-1.5 rounded-full border border-white/12 bg-[#11192C]/90 px-3 py-1.5 text-[11.5px] font-semibold text-slate-100 shadow-xs transition hover:border-white/25 active:scale-95"
+          >
+            <span aria-hidden="true" className="text-sm leading-none">
+              {langInfo.flag}
+            </span>
+            <span className="truncate">
+              {activeLangName} · {levelInfo.name} ({levelInfo.code})
+            </span>
+          </Link>
+
+          {/* Customization & NI/NA Actions */}
+          <div className="flex shrink-0 items-center gap-1.5">
+            {!niHidden && (
+              <div className="pointer-events-none hidden items-center gap-1 sm:flex">
+                <div data-na-home="true" aria-hidden="true" className="h-[26px] w-[34px]" />
+                <div data-ni-home="true" aria-hidden="true" className="h-[26px] w-[34px]" />
+              </div>
+            )}
+            {niHidden && (
+              <button
+                type="button"
+                onClick={() => writeNiHidden(false)}
+                aria-label="إظهار ني ونا"
+                className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-white/15 bg-[#11192C]/90 px-3 font-display text-[11px] font-extrabold text-slate-100 transition hover:border-amber-400/50 hover:text-white active:scale-95 whitespace-nowrap"
+              >
+                إظهار Ni·NA
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setCustomizeOpen(true)}
+              aria-label="تخصيص التصميم والألوان"
+              className="grid size-10 shrink-0 place-items-center rounded-full border border-white/12 bg-[#11192C]/90 text-slate-200 transition hover:border-amber-400/50 hover:text-white active:scale-95"
+            >
+              <SlidersHorizontal className="size-4" />
+            </button>
+          </div>
+        </header>
+
+        {/* 2. Dashboard Hero Card with Sweeping Silver Wave */}
+        <section
+          aria-label="لوحة التحكم ومسار اليوم"
+          style={{ "--stagger-idx": 1 } as React.CSSProperties}
+          className="stagger-in mb-5"
+        >
+          <div className="mb-2 flex items-center justify-between px-0.5">
+            <h1 className="font-display text-[15px] font-extrabold tracking-tight text-white">
+              لوحة التحكم ومسار اليوم
+            </h1>
+            <span className="font-mono text-[11px] font-bold text-amber-400 tabular-nums">
+              {levelPct}% · {levelInfo.code}
+            </span>
+          </div>
+
+          <div className="relative px-7 py-5 sm:px-8 sm:py-5">
+            {/* Exact Screenshot Wavy Silhouette + Metallic Silver Rim + Layered Silver Ribbons */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 420 160"
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute inset-0 size-full overflow-visible drop-shadow-[0_18px_36px_rgba(2,6,23,0.72)]"
+            >
+              <defs>
+                <clipPath id="novaHeroClip">
+                  <path d={NOVA_HERO_EXACT_PATH} />
+                </clipPath>
+                <linearGradient id="novaHeroBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#0E1528" />
+                  <stop offset="55%" stopColor="#0C1224" />
+                  <stop offset="100%" stopColor="#080D1B" />
+                </linearGradient>
+                <linearGradient id="novaWaveA" x1="0%" y1="50%" x2="100%" y2="50%">
+                  <stop offset="0%" stopColor="#F8FAFC" stopOpacity="0.92" />
+                  <stop offset="28%" stopColor="#CBD5E1" stopOpacity="0.58" />
+                  <stop offset="68%" stopColor="#475569" stopOpacity="0.22" />
+                  <stop offset="100%" stopColor="#0F172A" stopOpacity="0" />
+                </linearGradient>
+                <linearGradient id="novaWaveB" x1="0%" y1="50%" x2="100%" y2="50%">
+                  <stop offset="0%" stopColor="#CBD5E1" stopOpacity="0.48" />
+                  <stop offset="45%" stopColor="#64748B" stopOpacity="0.2" />
+                  <stop offset="100%" stopColor="#0F172A" stopOpacity="0" />
+                </linearGradient>
+                <linearGradient id="novaHeroBorderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#CBD5E1" stopOpacity="0.48" />
+                  <stop offset="50%" stopColor="#64748B" stopOpacity="0.34" />
+                  <stop offset="100%" stopColor="#CBD5E1" stopOpacity="0.48" />
+                </linearGradient>
+                <linearGradient id="novaHeroBeamGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.98" />
+                  <stop offset="55%" stopColor="#E2E8F0" stopOpacity="0.88" />
+                  <stop offset="100%" stopColor="#94A3B8" stopOpacity="0.55" />
+                </linearGradient>
+              </defs>
+
+              <g clipPath="url(#novaHeroClip)">
+                <rect x="0" y="0" width="420" height="160" fill="url(#novaHeroBgGrad)" />
+                {/* Thin Top Silver Hairline Swoosh */}
+                <path
+                  d="M-6,76 C56,42 114,58 174,108 C224,148 272,140 326,104"
+                  fill="none"
+                  stroke="rgba(226,232,240,0.28)"
+                  strokeWidth="1.25"
+                />
+                {/* Primary Bright Silver Wave Ribbon */}
+                <path
+                  d="M-10,118 C36,68 96,64 156,108 C208,144 268,148 335,106 L335,166 L-10,166 Z"
+                  fill="url(#novaWaveA)"
+                />
+                {/* Secondary Soft Slate Wave Layer */}
+                <path
+                  d="M-10,138 C46,86 106,94 168,132 C216,158 265,152 325,124 L325,166 L-10,166 Z"
+                  fill="url(#novaWaveB)"
+                />
+                {/* Crisp Inner Silver Highlight Spline */}
+                <path
+                  d="M6,96 C54,66 108,74 162,114 C212,149 266,144 318,112"
+                  fill="none"
+                  stroke="rgba(255,255,255,0.62)"
+                  strokeWidth="1.35"
+                />
+              </g>
+
+              {/* Base Metallic Silver Rim */}
+              <path
+                d={NOVA_HERO_EXACT_PATH}
+                fill="none"
+                stroke="url(#novaHeroBorderGrad)"
+                strokeWidth="1.25"
+                vectorEffect="non-scaling-stroke"
+              />
+
+              {/* Sweeping Bright Silver-White Highlight Along Exact Border */}
+              <path
+                d={NOVA_HERO_EXACT_PATH}
+                fill="none"
+                stroke="url(#novaHeroBeamGrad)"
+                strokeWidth="1.85"
+                strokeLinecap="round"
+                strokeDasharray="170 430"
+                vectorEffect="non-scaling-stroke"
+                className={!reduceMotion ? "nova-wave-rim-hero" : undefined}
+              />
+            </svg>
+
+            <div className="relative z-10 flex flex-col items-start pe-16 text-right sm:pe-20">
+              <p className="text-[11px] font-medium text-slate-300/90">
+                المسار النشط · {stageLabel}
+              </p>
+              <h2 className="mt-1 font-display text-[19px] font-extrabold leading-snug text-white sm:text-[22px]">
+                {started
+                  ? `${levelInfo.name} · ${stageLabel}`
+                  : "التحيات والمحادثات اليومية"}
+              </h2>
+              <p className="mt-0.5 text-[11px] text-slate-300/80 tabular-nums">
+                {started
+                  ? `${completedStages.length} مرحلة مكتملة · ${learnedWordsCount} كلمة · ${todayMinutes} دقائق اليوم`
+                  : "كيف تعرّف عن نفسك وتتحدث بثقة · 6 دقائق"}
+              </p>
+
+              <Link
+                to="/learn"
+                onMouseEnter={() => prefetchRoute("/learn")}
+                onTouchStart={() => prefetchRoute("/learn")}
+                className="mt-3 inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full bg-white px-5 text-[12px] font-extrabold text-[#080D1A] shadow-[0_4px_16px_rgba(255,255,255,0.2)] transition hover:bg-slate-100 active:scale-95"
+              >
+                <Zap className="size-3.5 text-[#080D1A]" strokeWidth={2.2} />
+                <span>{started ? "متابعة الدرس الآن" : "ابدأ الدرس الآن"}</span>
+              </Link>
+            </div>
+
+            <PathBuddyCompanion anchorClassName="bottom-2.5 left-4 sm:bottom-3 sm:left-6" size={58} />
+          </div>
+
+          {!user && (
+            <div className="mt-2.5 flex items-center justify-between gap-2 rounded-2xl border border-white/10 bg-[#101829]/90 px-3.5 py-2.5">
+              <span className="min-w-0 truncate text-[11px] font-medium text-slate-300">
+                سجّل بحسابك لحفظ تقدّمك ومزامنته على كل أجهزتك
+              </span>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const err = await signInWithGoogle();
+                    if (err) toast.error(err);
+                    else toast.success("تم ربط حساب Google ومزامنة تقدّمك");
+                  }}
+                  className="inline-flex h-8 items-center rounded-full border border-white/15 bg-white/10 px-3 text-[11px] font-bold text-white transition hover:bg-white/20 active:scale-95"
+                >
+                  Google
+                </button>
+                <Link
+                  to="/settings"
+                  className="inline-flex h-8 items-center rounded-full bg-amber-400 px-3 text-[11px] font-extrabold text-[#080D1A] transition hover:brightness-105 active:scale-95"
+                >
+                  دخول
+                </Link>
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* 3. Slightly Wavy Box-Free 6-Feature Learning Path ("مسار التعلّم") */}
+        <section
+          aria-label="مسار التعلّم"
+          style={{ "--stagger-idx": 2 } as React.CSSProperties}
+          className="stagger-in mb-5"
+        >
+          <h2 className="mb-2.5 px-0.5 font-display text-[15px] font-extrabold tracking-tight text-white">
+            مسار التعلّم
+          </h2>
+          <div className="grid grid-cols-2 gap-x-4 px-1">
+            {[trackRight, trackLeft].map((col, cIdx) => (
+              <div key={cIdx} className="relative space-y-1.5 py-0.5">
+                {/* Gentle S-Wave Connecting Path */}
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 44 156"
+                  preserveAspectRatio="none"
+                  className="pointer-events-none absolute top-0 bottom-0 start-0 h-full w-11 rtl:-scale-x-100"
+                >
+                  <path
+                    d={
+                      cIdx === 0
+                        ? "M 14 25 C 23 44, 30 56, 30 78 C 30 100, 23 112, 14 131"
+                        : "M 30 25 C 21 44, 14 56, 14 78 C 14 100, 21 112, 30 131"
+                    }
+                    fill="none"
+                    stroke="rgba(255,255,255,0.24)"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                  />
+                </svg>
+                {col.map((node) => (
+                  <Link
+                    key={node.num}
+                    to={node.to}
+                    onMouseEnter={() => prefetchRoute(node.to)}
+                    onTouchStart={() => prefetchRoute(node.to)}
+                    className={cn(
+                      "group relative flex min-h-[46px] items-center gap-2.5 py-1.5 transition active:scale-[0.98]",
+                      node.shift,
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "relative z-10 grid size-5 shrink-0 place-items-center rounded-full border transition",
+                        node.active
+                          ? "border-white bg-[#080D1A] shadow-[0_0_12px_rgba(255,255,255,0.5)]"
+                          : "border-white/35 bg-[#080D1A] group-hover:border-white/75",
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "size-2 rounded-full transition",
+                          node.active ? "bg-white" : "bg-white/25 group-hover:bg-white/60",
+                        )}
+                      />
+                    </span>
+                    <span className="truncate text-[12.5px] font-bold text-slate-100 transition group-hover:text-white">
+                      <span className="me-1 font-mono text-[11px] text-slate-400">
+                        {node.num}.
+                      </span>
+                      {node.title}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 4. Daily Training + XP Progress Bar */}
+        <section
+          aria-label="التدريب اليومي"
+          style={{ "--stagger-idx": 3 } as React.CSSProperties}
+          className="stagger-in mb-5 space-y-2.5"
+        >
+          <h2 className="px-0.5 font-display text-[15px] font-extrabold tracking-tight text-white">
+            التدريب اليومي
+          </h2>
+          <div className="grid grid-cols-2 gap-2.5">
+            <Link
+              to="/review"
+              onMouseEnter={() => prefetchRoute("/review")}
+              onTouchStart={() => prefetchRoute("/review")}
+              className="group relative flex min-h-[82px] flex-col items-center justify-center px-3.5 py-3 text-center transition active:scale-[0.98]"
+            >
+              <NovaWavyTileFrame variant="right" animated={!reduceMotion} />
+              <span className="relative z-10 w-full truncate text-[12.5px] font-extrabold text-white">
+                مراجعة الكلمات
+              </span>
+              <div className="relative z-10 mt-1 flex max-w-full items-center justify-center gap-1.5 text-[10.5px] text-slate-300/85 tabular-nums">
+                <ArrowLeftRight className="size-3.5 shrink-0 text-slate-300" />
+                <span className="truncate">
+                  {dueCount > 0
+                    ? `${dueCount} كلمة تحتاج تثبيت`
+                    : totalCount > 0
+                      ? `${totalCount} كلمة محفوظة`
+                      : "ثبّت كلماتك بالأمثلة"}
+                </span>
+              </div>
+            </Link>
+
+            <Link
+              to="/verbs-lab"
+              onMouseEnter={() => prefetchRoute("/verbs-lab")}
+              onTouchStart={() => prefetchRoute("/verbs-lab")}
+              className="group relative flex min-h-[82px] flex-col items-center justify-center px-3.5 py-3 text-center transition active:scale-[0.98]"
+            >
+              <NovaWavyTileFrame variant="left" animated={!reduceMotion} />
+              <span className="relative z-10 w-full truncate text-[12.5px] font-extrabold text-white">
+                مختبر الأفعال والأزمنة
+              </span>
+              <div className="relative z-10 mt-1 flex max-w-full items-center justify-center gap-1.5 text-[10.5px] text-slate-300/85">
+                <Mic className="size-3.5 shrink-0 text-slate-300" />
+                <span className="truncate">تحدي النطق والأزمنة · تدرّب صوتياً</span>
+              </div>
+            </Link>
+          </div>
+
+          <div className="rounded-[18px] border border-white/10 bg-[#101829] px-3.5 py-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2">
+                <span className="grid size-7 shrink-0 place-items-center rounded-full bg-amber-400/15 text-amber-400">
+                  <Target className="size-3.5" />
+                </span>
+                <span className="truncate text-[11.5px] font-bold text-slate-100 tabular-nums">
+                  هدف اليوم: أكملت {goals.xpPct}% من الهدف
+                </span>
+              </div>
+              <span className="shrink-0 font-mono text-[11.5px] font-bold text-slate-300 tabular-nums">
+                {goals.activeXp} / {goals.activeXpTarget} XP
+              </span>
+            </div>
+            <div className="mt-2.5 flex items-center gap-2">
+              <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/10">
+                <div
+                  className="h-full rounded-full bg-gradient-to-l from-[#F59E0B] to-[#FBBF24] transition-all duration-700"
+                  style={{ width: `${Math.max(4, goals.xpPct)}%` }}
+                />
+              </div>
+              <span className="rounded-full bg-amber-400/18 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-300 tabular-nums">
+                {goals.xpPct}%
+              </span>
+            </div>
+          </div>
+        </section>
+
+        {/* 5. Scalloped Two-Layer-Border Cloud Banner ("هل تعلم؟") */}
+        <section
+          aria-label="هل تعلم"
+          style={{ "--stagger-idx": 4 } as React.CSSProperties}
+          className="stagger-in mb-5"
+        >
+          <button
+            type="button"
+            onClick={() => {
+              window.dispatchEvent(new Event("nearfa-learning-pulse"));
+              setFactIdx((prev) => prev + 1);
+            }}
+            aria-label="اعرض معلومة وكلمة جديدة"
+            className="group relative flex w-full items-center justify-between gap-3 px-7 py-6 text-start text-[#0F172A] transition active:scale-[0.985] sm:px-10 sm:py-7"
+          >
+            {/* Scalloped Fluffy Cloud SVG with Double-Layer Border */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 440 156"
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute inset-0 size-full drop-shadow-[0_14px_26px_rgba(96,165,250,0.28)]"
+            >
+              <defs>
+                <linearGradient id="novaCloudFill" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#F8FBFF" />
+                  <stop offset="55%" stopColor="#E1F0FF" />
+                  <stop offset="100%" stopColor="#C7E2FE" />
+                </linearGradient>
+              </defs>
+              {/* Layer 1: Outer Sky-Blue Cloud Border */}
+              <path
+                d="M 56,120 C 26,120 10,100 16,74 C 6,52 24,24 54,28 C 70,8 108,8 128,24 C 152,6 194,6 220,22 C 246,6 288,6 312,24 C 334,8 370,10 386,30 C 416,26 434,52 424,76 C 432,102 412,122 382,120 C 362,138 324,138 300,124 C 274,140 234,140 208,124 C 182,140 142,140 116,124 C 92,136 68,132 56,120 Z"
+                fill="none"
+                stroke="#38BDF8"
+                strokeOpacity="0.92"
+                strokeWidth="12"
+                strokeLinejoin="round"
+              />
+              {/* Layer 2: Crisp White Inner Cloud Border + Cloud Fill */}
+              <path
+                d="M 56,120 C 26,120 10,100 16,74 C 6,52 24,24 54,28 C 70,8 108,8 128,24 C 152,6 194,6 220,22 C 246,6 288,6 312,24 C 334,8 370,10 386,30 C 416,26 434,52 424,76 C 432,102 412,122 382,120 C 362,138 324,138 300,124 C 274,140 234,140 208,124 C 182,140 142,140 116,124 C 92,136 68,132 56,120 Z"
+                fill="url(#novaCloudFill)"
+                stroke="#FFFFFF"
+                strokeWidth="5.5"
+                strokeLinejoin="round"
+              />
+              {/* Subtle Inner Cloud Highlight Seam */}
+              <path
+                d="M 56,120 C 26,120 10,100 16,74 C 6,52 24,24 54,28 C 70,8 108,8 128,24 C 152,6 194,6 220,22 C 246,6 288,6 312,24 C 334,8 370,10 386,30 C 416,26 434,52 424,76 C 432,102 412,122 382,120 C 362,138 324,138 300,124 C 274,140 234,140 208,124 C 182,140 142,140 116,124 C 92,136 68,132 56,120 Z"
+                transform="translate(220 74) scale(0.958 0.915) translate(-220 -74)"
+                fill="none"
+                stroke="#BAE6FD"
+                strokeOpacity="0.65"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              />
+            </svg>
+
+            <div className="relative z-10 min-w-0 flex-1">
+              <div className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600">
+                <Lightbulb className="size-3.5 text-amber-500" strokeWidth={2.3} />
+                <span>هل تعلم؟ · اضغط لكلمة أخرى</span>
+              </div>
+              <p className="mt-1 text-[14px] font-extrabold leading-snug text-[#0B1736] sm:text-[16px]">
+                هل تعلم بأن كلمة{" "}
+                <span
+                  dir="ltr"
+                  className="mx-0.5 inline-block rounded-lg bg-white/85 px-2 py-0.5 font-display text-[#0F172A] shadow-xs"
+                >
+                  {activePair[0]}
+                </span>{" "}
+                تُسمى {factMeaning}؟
+              </p>
+            </div>
+
+            <div className="relative z-10 flex shrink-0 items-center justify-center">
+              <span className="grid size-[56px] place-items-center rounded-full bg-white/75 ring-2 ring-sky-200 transition-transform duration-200 group-hover:scale-105">
+                <NiRobot character="ni" mood="happy" size={48} />
+              </span>
+            </div>
+          </button>
+        </section>
+
+        {/* 6. White Horizontal Shelf: Stories ("القصص") */}
+        <section
+          aria-label="القصص"
+          style={{ "--stagger-idx": 6 } as React.CSSProperties}
+          className="stagger-in mb-5"
+        >
+          <div className="mb-2.5 flex items-center justify-between gap-2 px-0.5">
+            <h2 className="font-display text-[15px] font-extrabold text-white">القصص</h2>
+            <Link
+              to="/stories"
+              onMouseEnter={() => prefetchRoute("/stories")}
+              className="inline-flex items-center gap-0.5 text-[11.5px] font-bold text-slate-300 transition hover:text-white"
+            >
+              <span>عرض الكل</span>
+              <ChevronLeft className="size-3.5" />
+            </Link>
+          </div>
+
+          {storiesQ.isPending ? (
+            <div className="no-scrollbar flex gap-2.5 overflow-x-auto pb-1">
+              {[0, 1, 2, 3].map((i) => (
+                <div
+                  key={i}
+                  className="h-[88px] w-[138px] shrink-0 animate-pulse rounded-[16px] bg-white/20 sm:w-[156px]"
+                />
+              ))}
+            </div>
+          ) : featuredStories.length > 0 ? (
+            <div className="no-scrollbar flex gap-2.5 overflow-x-auto pb-1">
+              {featuredStories.slice(0, 10).map((story, idx) => {
+                const cefrCode = getLocalizedCefrLevel(story.level, prefs.uiLang).code;
+                const mins = Math.max(3, Math.round((story.wordCount || 180) / 45));
+                return (
+                  <Link
+                    key={story.id}
+                    to={`/story/${story.id}`}
+                    onMouseEnter={() => prefetchRoute(`/story/${story.id}`)}
+                    className="group flex min-h-[88px] w-[138px] shrink-0 flex-col justify-between rounded-[16px] bg-white p-3 text-[#0F172A] shadow-[0_8px_20px_-10px_rgba(0,0,0,0.65)] transition hover:-translate-y-0.5 active:scale-[0.98] sm:w-[156px]"
+                  >
+                    <p className="line-clamp-2 text-[12px] font-extrabold leading-snug text-[#0F172A]">
+                      {story.arabicTitle || story.title}
+                    </p>
+                    <div className="mt-2 flex items-center justify-between gap-1">
+                      <span className="truncate text-[10px] font-semibold text-slate-500 tabular-nums">
+                        {cefrCode} · {mins} دقائق
+                      </span>
+                      {idx === 0 && (
+                        <span className="shrink-0 rounded-full bg-amber-100 px-1.5 py-0.5 font-mono text-[9.5px] font-extrabold text-amber-700">
+                          +25 XP
+                        </span>
+                      )}
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          ) : (
+            <Link
+              to="/stories"
+              className="flex min-h-[68px] items-center justify-between rounded-[16px] bg-white px-4 py-3 text-[#0F172A] transition active:scale-[0.99]"
+            >
+              <div>
+                <p className="text-xs font-extrabold">مكتبة القصص والروايات</p>
+                <p className="mt-0.5 text-[11px] text-slate-500">قصص متدرجة بالصوت والترجمة</p>
+              </div>
+              <ChevronLeft className="size-4 text-slate-400" />
+            </Link>
+          )}
+        </section>
+
+        {/* 8. White Horizontal Shelf: Podcasts ("البودكاست") */}
+        <section
+          aria-label="البودكاست"
+          style={{ "--stagger-idx": 7 } as React.CSSProperties}
+          className="stagger-in mb-5"
+        >
+          <div className="mb-2.5 flex items-center justify-between gap-2 px-0.5">
+            <h2 className="font-display text-[15px] font-extrabold text-white">البودكاست</h2>
+            <Link
+              to="/podcasts"
+              onMouseEnter={() => prefetchRoute("/podcasts")}
+              className="inline-flex items-center gap-0.5 text-[11.5px] font-bold text-slate-300 transition hover:text-white"
+            >
+              <span>عرض الكل</span>
+              <ChevronLeft className="size-3.5" />
+            </Link>
+          </div>
+
+          {podcastsQ.isPending ? (
+            <div className="no-scrollbar flex gap-2.5 overflow-x-auto pb-1">
+              {[0, 1, 2, 3].map((i) => (
+                <div
+                  key={i}
+                  className="h-[88px] w-[138px] shrink-0 animate-pulse rounded-[16px] bg-white/20 sm:w-[156px]"
+                />
+              ))}
+            </div>
+          ) : featuredPodcasts.length > 0 ? (
+            <div className="no-scrollbar flex gap-2.5 overflow-x-auto pb-1">
+              {featuredPodcasts.map((ep) => {
+                const mins = Math.max(2, Math.round((ep.durationSec || 360) / 60));
+                return (
+                  <Link
+                    key={ep.id}
+                    to={`/podcasts/${ep.id}`}
+                    className="group flex min-h-[88px] w-[138px] shrink-0 flex-col justify-between rounded-[16px] bg-white p-3 text-[#0F172A] shadow-[0_8px_20px_-10px_rgba(0,0,0,0.65)] transition hover:-translate-y-0.5 active:scale-[0.98] sm:w-[156px]"
+                  >
+                    <p className="line-clamp-2 text-[12px] font-extrabold leading-snug text-[#0F172A]">
+                      {ep.arabicTitle || ep.title}
+                    </p>
+                    <span className="mt-2 truncate text-[10px] font-semibold text-slate-500 tabular-nums">
+                      {ep.cefrCode} · {mins} دقائق
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          ) : (
+            <Link
+              to="/podcasts"
+              className="flex min-h-[68px] items-center justify-between rounded-[16px] bg-white px-4 py-3 text-[#0F172A] transition active:scale-[0.99]"
+            >
+              <div>
+                <p className="text-xs font-extrabold">البودكاست الصوتي</p>
+                <p className="mt-0.5 text-[11px] text-slate-500">180 حلقة صوتية متدرجة</p>
+              </div>
+              <ChevronLeft className="size-4 text-slate-400" />
+            </Link>
+          )}
+        </section>
+
+        {/* 9. Bottom Writing & Spelling Row */}
+        <section
+          style={{ "--stagger-idx": 8 } as React.CSSProperties}
+          className="stagger-in mb-6"
+        >
+          <Link
+            to="/tracing"
+            onMouseEnter={() => prefetchRoute("/tracing")}
+            onTouchStart={() => prefetchRoute("/tracing")}
+            className="flex min-h-[58px] items-center justify-between gap-3 rounded-[18px] border border-white/10 bg-[#101829] px-3.5 py-2.5 transition hover:border-white/20 active:scale-[0.99]"
+          >
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-sky-400/25 bg-sky-500/15 text-sky-300">
+                <PenTool className="size-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-[13px] font-extrabold text-white">
+                  التدريب على الخط والإملاء
+                </p>
+                <p className="mt-0.5 truncate text-[11px] text-slate-400">
+                  حسّن مهارات الكتابة والإملاء
+                </p>
+              </div>
+            </div>
+            <ChevronLeft className="size-4 shrink-0 text-slate-400" />
+          </Link>
+        </section>
+
+        {/* 10. All Remaining App Features at the Very Bottom */}
+        <section
+          aria-label="باقي المميزات والأقسام"
+          style={{ "--stagger-idx": 9 } as React.CSSProperties}
+          className="stagger-in space-y-3 border-t border-white/10 pt-5"
+        >
+          <div className="flex items-center justify-between px-0.5">
+            <h2 className="font-display text-[14px] font-extrabold text-white">
+              باقي المميزات والأقسام
+            </h2>
+            <span className="font-mono text-[11px] font-semibold text-slate-400 tabular-nums">
+              {extraFeatures.length} قسماً
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+            {extraFeatures.map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  onMouseEnter={() => prefetchRoute(item.to)}
+                  onTouchStart={() => prefetchRoute(item.to)}
+                  className="group flex min-h-[60px] items-center gap-2.5 rounded-2xl border border-white/8 bg-[#101829]/85 px-3 py-2.5 transition hover:border-amber-400/35 hover:bg-[#141F35] active:scale-[0.98]"
+                >
+                  <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-white/[0.06] text-amber-400 transition group-hover:bg-amber-400/15">
+                    <Icon className="size-4" strokeWidth={1.9} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[12px] font-bold text-slate-100 group-hover:text-white">
+                      {item.title}
+                    </span>
+                    <span className="mt-0.5 block truncate text-[10px] text-slate-400">
+                      {item.sub}
+                    </span>
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+
+          <div className="pt-2">
+            <Goals />
+          </div>
+
+          <div className="flex justify-center pt-2">
+            <button
+              type="button"
+              onClick={() => setCustomizeOpen(true)}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/12 bg-[#101829] px-5 py-2 text-xs font-bold text-slate-200 transition hover:border-amber-400/45 hover:text-white active:scale-95"
+            >
+              <SlidersHorizontal className="size-3.5 text-amber-400" />
+              <span>تخصيص الشكل والألوان · {activeDesignMeta.name}</span>
+            </button>
+          </div>
+        </section>
+
+        {/* 11. Coming Soon Features at the Very Bottom */}
+        <section
+          aria-label="قريباً"
+          style={{ "--stagger-idx": 10 } as React.CSSProperties}
+          className="stagger-in mt-6 space-y-3 border-t border-white/10 pt-5"
+        >
+          <div className="flex items-center justify-between px-0.5">
+            <h2 className="font-display text-[14px] font-extrabold text-white">
+              قريباً
+            </h2>
+            <span className="rounded-full border border-amber-400/35 bg-amber-400/12 px-2.5 py-0.5 text-[10.5px] font-extrabold text-amber-300">
+              قيد التطوير
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            {[
+              {
+                id: "ai-coach",
+                title: "المعلم الذكي",
+                sub: "الذكاء الاصطناعي · قراءة وتصحيح نطق",
+                icon: Sparkles,
+                iconTone: "border-emerald-400/25 bg-emerald-500/12 text-emerald-300",
+              },
+              {
+                id: "translate",
+                title: "المترجم",
+                sub: "نصوص · صور · ملفات",
+                icon: Languages,
+                iconTone: "border-amber-400/25 bg-amber-500/12 text-amber-300",
+              },
+              {
+                id: "ni-na-chat",
+                title: "المحادثة مع نا وني",
+                sub: "دردشة وخطة ذكية مع Ni و NA",
+                icon: MessagesSquare,
+                iconTone: "border-sky-400/25 bg-sky-500/12 text-sky-300",
+              },
+              {
+                id: "ni-na-call",
+                title: "المكالمة الصوتية",
+                sub: "حوار صوتي مباشر مع نا وني",
+                icon: Headphones,
+                iconTone: "border-indigo-400/25 bg-indigo-500/12 text-indigo-300",
+              },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => toast.info(`${item.title} ستتوفر قريباً`)}
+                  className="flex min-h-[76px] items-center gap-2.5 rounded-2xl border border-white/10 bg-[#101829]/75 px-3 py-2.5 text-start opacity-90 transition hover:border-white/20 active:scale-[0.98]"
+                >
+                  <span
+                    className={cn(
+                      "grid size-9 shrink-0 place-items-center rounded-xl border",
+                      item.iconTone,
+                    )}
+                  >
+                    <Icon className="size-4" strokeWidth={2} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center justify-between gap-1.5">
+                      <span className="truncate text-[12px] font-bold text-slate-100">
+                        {item.title}
+                      </span>
+                      <span className="shrink-0 rounded-full border border-amber-400/35 bg-amber-400/15 px-2 py-0.5 text-[9.5px] font-extrabold text-amber-300">
+                        قريباً
+                      </span>
+                    </span>
+                    <span className="mt-0.5 block truncate text-[10px] text-slate-400">
+                      {item.sub}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {customizeOpen && (
+          <Suspense fallback={null}>
+            <LazyCustomizationSheet
+              open={customizeOpen}
+              onClose={() => setCustomizeOpen(false)}
+              initialTab="layout"
+            />
+          </Suspense>
+        )}
+      </main>
+    );
+  }
+
   if (designId === "signature") {
     const placementSummary = placementResult
       ? `مستواك الحالي: ${placementResult.cefrCode} (${placementResult.levelName})`
@@ -1379,26 +2465,11 @@ export function HomePage() {
           </svg>
         </header>
 
-        {/* 2. Three White-Ringed Circular Medallions Overlapping the Wave (Ni · User · NA) */}
+        {/* 2. White-Ringed User Avatar Medallion Overlapping the Wave */}
         <div
           style={{ "--stagger-idx": 1 } as React.CSSProperties}
-          className="stagger-in relative z-10 -mt-10 mb-5 flex items-end justify-center gap-3.5 sm:gap-5"
+          className="stagger-in relative z-10 -mt-10 mb-5 flex items-end justify-center"
         >
-          {/* Ni Medallion */}
-          <button
-            type="button"
-            onClick={() => openNiChat(undefined, "ni")}
-            aria-label="محادثة Ni"
-            className="group flex flex-col items-center gap-1 transition active:scale-95"
-          >
-            <span className="relative grid size-[66px] place-items-center overflow-hidden rounded-full border-[3px] border-white bg-[#FCEBD8] ring-[1.5px] ring-[#1D1C2B] transition-transform duration-200 group-hover:-translate-y-0.5">
-              <NiRobot character="ni" mood="happy" size={52} />
-            </span>
-            <span className="rounded-full border border-foreground bg-[#1D1C2B] px-2.5 py-0.5 font-display text-[10px] font-extrabold text-white">
-              Ni
-            </span>
-          </button>
-
           {/* Center User Avatar Medallion */}
           <Link
             to="/profile"
@@ -1424,21 +2495,6 @@ export function HomePage() {
               {displayName}
             </span>
           </Link>
-
-          {/* NA Medallion */}
-          <button
-            type="button"
-            onClick={() => openNiChat(undefined, "na")}
-            aria-label="محادثة NA"
-            className="group flex flex-col items-center gap-1 transition active:scale-95"
-          >
-            <span className="relative grid size-[66px] place-items-center overflow-hidden rounded-full border-[3px] border-white bg-[#FCEBD8] ring-[1.5px] ring-[#1D1C2B] transition-transform duration-200 group-hover:-translate-y-0.5">
-              <NiRobot character="na" mood="wave" size={52} />
-            </span>
-            <span className="rounded-full border border-foreground bg-[#F7B986] px-2.5 py-0.5 font-display text-[10px] font-extrabold text-[#1D1C2B]">
-              NA
-            </span>
-          </button>
         </div>
 
         {/* 3. Crisp Horizontal Capsule Shortcut Strip */}
@@ -1603,6 +2659,8 @@ export function HomePage() {
                   <span>{started ? "متابعة المسار" : "ابدأ أول مرحلة"}</span>
                   <ArrowLeft className="size-4 transition-transform duration-150 group-hover:-translate-x-1" strokeWidth={2.2} />
                 </Link>
+
+                <PathBuddyCompanion anchorClassName="-top-10 left-5" size={52} />
               </div>
             </section>
 
@@ -1833,6 +2891,79 @@ export function HomePage() {
           </button>
         </div>
 
+        {/* Coming Soon Features at the Very Bottom */}
+        <section
+          aria-label="قريباً"
+          style={{ "--stagger-idx": 7 } as React.CSSProperties}
+          className="stagger-in mt-8 border-t border-foreground/15 pt-6"
+        >
+          <div className="mb-3 flex items-center justify-between px-0.5">
+            <h2 className="font-display text-[17px] font-extrabold tracking-tight text-foreground">
+              قريباً
+            </h2>
+            <span className="rounded-full border border-foreground bg-secondary px-2.5 py-0.5 text-[11px] font-extrabold text-foreground">
+              قيد التطوير
+            </span>
+          </div>
+          <div className="surface divide-y overflow-hidden rounded-[26px]" style={{ borderColor: "var(--list-divider)" }}>
+            {[
+              {
+                id: "ai-coach",
+                title: "المعلم الذكي",
+                sub: "الذكاء الاصطناعي · قراءة وتصحيح نطق",
+                icon: Sparkles,
+              },
+              {
+                id: "translate",
+                title: "المترجم الشامل",
+                sub: "صور، ملفات PDF، فيديو ونصوص",
+                icon: Languages,
+              },
+              {
+                id: "ni-na-chat",
+                title: "المحادثة مع نا وني",
+                sub: "دردشة وخطة ذكية مع Ni و NA",
+                icon: MessagesSquare,
+              },
+              {
+                id: "ni-na-call",
+                title: "المكالمة الصوتية",
+                sub: "حوار صوتي مباشر مع Ni و NA",
+                icon: Headphones,
+              },
+            ].map((item, idx) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => toast.info(`${item.title} ستتوفر قريباً`)}
+                  className={cn(
+                    "flex min-h-[60px] w-full items-center gap-3 px-3.5 py-2.5 text-start opacity-85 transition hover:bg-secondary/45 active:bg-secondary/70",
+                    idx < 3 && "border-b",
+                  )}
+                  style={idx < 3 ? { borderColor: "var(--list-divider)" } : undefined}
+                >
+                  <span className="grid size-10 shrink-0 place-items-center rounded-[13px] border-[1.5px] border-foreground bg-muted text-muted-foreground">
+                    <Icon className="size-[18px]" strokeWidth={1.9} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[14px] font-extrabold text-foreground">
+                      {item.title}
+                    </span>
+                    <span className="mt-0.5 block truncate text-[11.5px] font-medium text-muted-foreground">
+                      {item.sub}
+                    </span>
+                  </span>
+                  <span className="shrink-0 rounded-full border border-foreground bg-secondary px-2.5 py-0.5 text-[11px] font-extrabold text-foreground">
+                    قريباً
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
         {customizeOpen && (
           <Suspense fallback={null}>
             <LazyCustomizationSheet
@@ -1869,7 +3000,6 @@ export function HomePage() {
           todayMinutes={todayMinutes}
           dailyHoursFormatted={formatDailyHoursNumeric(appStats.dailyUsageSeconds)}
           niHidden={niHidden}
-          onOpenNi={() => openNiChat(undefined, "ni")}
           onToggleNiHidden={() => writeNiHidden(!niHidden)}
           onOpenCustomize={() => setCustomizeOpen(true)}
           onGoogleSignIn={signInWithGoogle}
@@ -1956,22 +3086,13 @@ export function HomePage() {
                 </span>
               </div>
             </Link>
-            <div className="flex flex-col justify-between gap-1.5">
-              <button
-                type="button"
-                onClick={() => openNiChat(undefined, "ni")}
-                className="flex flex-1 items-center justify-center rounded-xl border border-border bg-secondary/85 px-2 font-display text-[11px] font-bold text-foreground transition hover:bg-secondary"
-              >
-                Ni · NA
-              </button>
-              <button
-                type="button"
-                onClick={() => writeNiHidden(!niHidden)}
-                className="flex flex-1 items-center justify-center rounded-xl border border-border bg-secondary/60 px-2 text-[11px] font-semibold text-muted-foreground transition hover:text-foreground"
-              >
-                {niHidden ? "إظهار" : "إخفاء"}
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => writeNiHidden(!niHidden)}
+              className="flex items-center justify-center rounded-2xl border border-border bg-secondary/75 px-2 text-[11px] font-semibold text-muted-foreground transition hover:text-foreground"
+            >
+              {niHidden ? "إظهار Ni·NA" : "إخفاء Ni·NA"}
+            </button>
           </div>
           {!user && (
             <div className="mt-2.5 flex items-center justify-between gap-2 rounded-2xl border border-primary/25 bg-background/70 px-3 py-2">
@@ -2056,13 +3177,6 @@ export function HomePage() {
             </Link>
             <button
               type="button"
-              onClick={() => openNiChat(undefined, "ni")}
-              className="flex h-10 shrink-0 items-center justify-center rounded-2xl border border-border bg-secondary px-3 font-display text-xs font-bold text-foreground"
-            >
-              Ni · NA
-            </button>
-            <button
-              type="button"
               onClick={() => writeNiHidden(!niHidden)}
               className="flex h-10 shrink-0 items-center justify-center rounded-2xl border border-border bg-secondary px-3 text-xs font-semibold text-muted-foreground"
             >
@@ -2137,14 +3251,6 @@ export function HomePage() {
               <span>·</span>
               <button
                 type="button"
-                onClick={() => openNiChat(undefined, "ni")}
-                className="font-display font-bold text-foreground hover:text-primary"
-              >
-                Ni·NA
-              </button>
-              <span>·</span>
-              <button
-                type="button"
                 onClick={() => setCustomizeOpen(true)}
                 className="font-semibold text-foreground hover:text-primary"
               >
@@ -2182,13 +3288,6 @@ export function HomePage() {
                 <Compass className="size-3.5 text-primary" />
                 <span>دلّيني</span>
               </Link>
-              <button
-                type="button"
-                onClick={() => openNiChat(undefined, "ni")}
-                className="inline-flex h-8 items-center rounded-full bg-secondary px-2.5 font-display text-[11px] font-bold text-foreground"
-              >
-                Ni·NA
-              </button>
               <button
                 type="button"
                 onClick={() => setCustomizeOpen(true)}
@@ -2267,13 +3366,6 @@ export function HomePage() {
             >
               {started ? "متابعة القراءة والتعلّم" : "ابدأ أول مرحلة"} ({levelPct}%)
             </Link>
-            <button
-              type="button"
-              onClick={() => openNiChat(undefined, "ni")}
-              className="flex h-10 shrink-0 items-center justify-center rounded-xl border border-border bg-secondary px-3 font-display text-xs font-bold text-foreground"
-            >
-              Ni · NA
-            </button>
           </div>
         </section>
       ) : designId === "capsule" ? (
@@ -2323,13 +3415,6 @@ export function HomePage() {
               <Compass className="size-3.5 text-primary" />
               <span>دلّيني</span>
             </Link>
-            <button
-              type="button"
-              onClick={() => openNiChat(undefined, "ni")}
-              className="inline-flex h-10 items-center rounded-full border border-border bg-secondary px-3.5 font-display text-xs font-bold text-foreground"
-            >
-              Ni · NA
-            </button>
           </div>
         </section>
       ) : designId === "dashboard" ? (
@@ -2397,13 +3482,6 @@ export function HomePage() {
             >
               {started ? "متابعة المسار" : "ابدأ أول مرحلة"} · {levelPct}%
             </Link>
-            <button
-              type="button"
-              onClick={() => openNiChat(undefined, "ni")}
-              className="flex h-9 shrink-0 items-center justify-center rounded-xl border border-border bg-secondary px-3 font-display text-xs font-bold text-foreground"
-            >
-              Ni · NA
-            </button>
           </div>
         </section>
       ) : designId === "showcase" ? (
@@ -2473,13 +3551,6 @@ export function HomePage() {
             >
               {started ? "متابعة الرحلة" : "ابدأ أول مرحلة"}
             </Link>
-            <button
-              type="button"
-              onClick={() => openNiChat(undefined, "ni")}
-              className="flex h-10 shrink-0 items-center justify-center rounded-2xl border border-border bg-secondary px-3.5 font-display text-xs font-bold text-foreground"
-            >
-              Ni · NA
-            </button>
           </div>
         </section>
       ) : designId === "minimal" ? (
@@ -2525,13 +3596,6 @@ export function HomePage() {
               </Link>
               <button
                 type="button"
-                onClick={() => openNiChat(undefined, "ni")}
-                className="font-display font-semibold hover:text-foreground"
-              >
-                Ni·NA
-              </button>
-              <button
-                type="button"
                 onClick={() => setCustomizeOpen(true)}
                 className="hover:text-foreground hover:underline"
               >
@@ -2549,6 +3613,7 @@ export function HomePage() {
             designId === "classic" && "rounded-3xl",
           )}
         >
+          <PathBuddyCompanion anchorClassName="top-2.5 left-3" size={52} />
           {/* User Cover Banner */}
           <div
             className={cn(
@@ -2738,21 +3803,6 @@ export function HomePage() {
               </Link>
               <button
                 type="button"
-                onClick={() => openNiChat(undefined, "ni")}
-                aria-label="افتح المساعد الذكي NI و NA"
-                className={cn(
-                  "flex shrink-0 items-center justify-center border border-border bg-secondary/90 px-3 font-display text-[11px] font-bold tracking-wide text-foreground transition hover:bg-secondary active:scale-95 whitespace-nowrap",
-                  designId === "focus"
-                    ? "h-11 rounded-2xl"
-                    : designId === "editorial"
-                      ? "h-9 rounded-lg"
-                      : "h-9 rounded-full",
-                )}
-              >
-                Ni · NA
-              </button>
-              <button
-                type="button"
                 onClick={() => writeNiHidden(!niHidden)}
                 aria-label={niHidden ? "إظهار الروبوتين NI و NA" : "إخفاء الروبوتين NI و NA"}
                 className={cn(
@@ -2896,6 +3946,46 @@ export function HomePage() {
           <span>تخصيص شكل وترتيب الرئيسية · {activeDesignMeta.name}</span>
         </button>
       </div>
+
+      {/* Coming Soon Features at the Very Bottom */}
+      <section aria-label="قريباً" className="mt-8 border-t border-border/70 pt-5">
+        <div className="mb-2.5 flex items-center justify-between px-0.5">
+          <h2 className="text-sm font-bold text-foreground">قريباً</h2>
+          <span className="rounded-full border border-border bg-muted px-2.5 py-0.5 text-[10.5px] font-semibold text-muted-foreground">
+            قيد التطوير
+          </span>
+        </div>
+        <div className="surface divide-y divide-border overflow-hidden rounded-2xl">
+          <SectionRow
+            icon={Sparkles}
+            title="المعلم الذكي"
+            sub="الذكاء الاصطناعي · قراءة وتصحيح نطق"
+            comingSoon
+            onPress={() => toast.info("المعلم الذكي سيتوفر قريباً")}
+          />
+          <SectionRow
+            icon={Languages}
+            title="المترجم الشامل"
+            sub="صور، ملفات PDF، فيديو ونصوص"
+            comingSoon
+            onPress={() => toast.info("المترجم الشامل سيتوفر قريباً")}
+          />
+          <SectionRow
+            icon={MessagesSquare}
+            title="المحادثة مع نا وني"
+            sub="دردشة وخطة ذكية مع Ni و NA"
+            comingSoon
+            onPress={() => toast.info("المحادثة مع نا وني ستتوفر قريباً")}
+          />
+          <SectionRow
+            icon={Headphones}
+            title="المكالمة الصوتية"
+            sub="حوار صوتي مباشر مع Ni و NA"
+            comingSoon
+            onPress={() => toast.info("المكالمة الصوتية ستتوفر قريباً")}
+          />
+        </div>
+      </section>
 
       {customizeOpen && (
         <Suspense fallback={null}>

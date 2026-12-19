@@ -47,6 +47,9 @@ export interface AutoCompletedStoryFallback {
   coverPreset?: string;
   parts?: number;
   metaText?: string;
+  aiArtId?: string;
+  mood?: string;
+  subject?: string;
 }
 
 interface MergedShelfItem {

@@ -30,9 +30,10 @@ import {
 } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
+import { lazyWithRetry } from "../lib/lazyRetry";
 
-const LazyWardrobeSheet = lazy(() =>
+const LazyWardrobeSheet = lazyWithRetry(() =>
   import("../components/CompanionWardrobeSheet").then((m) => ({
     default: m.CompanionWardrobeSheet,
   })),

@@ -1291,7 +1291,7 @@ const DEFAULT_PREFS: Prefs = {
   haptics: true,
   level: "مبتدئ",
   deviceMode: "phone",
-  pathLayout: "rows",
+  pathLayout: "winding",
   ttsVoice: "m1",
 };
 

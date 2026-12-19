@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { syncColorModeAttr } from "./themes";
 
 export type HomeSectionBlockId =
   | "quickTabs"
@@ -13,6 +14,7 @@ export type HomeSectionBlockId =
 export type HomeGroupId = "review" | "start" | "media" | "special";
 
 export type StudioAppDesignId =
+  | "nova"
   | "raycast"
   | "stripe"
   | "cupertino"
@@ -145,18 +147,26 @@ export const DEFAULT_GROUP_ITEMS: Record<HomeGroupId, HomeItemId[]> = {
 };
 
 export const HOME_DESIGN_PRESETS: HomeDesignPresetMeta[] = [
-  // === Flagship Signature Identity (Default) ===
+  // === 9 Flagship Full-App Studio Designs (transform entire app: palette, fonts, nav, cards, home) ===
+  {
+    id: "nova",
+    name: "الأفق الليلي (الافتراضي)",
+    brandHint: "الشكل الافتراضي",
+    tagline: "كحلي ليلي عميق، مسار تعلّم متّصل، مترجم متوسط بين المكالمة والمعلم الذكي، ورفوف بيضاء ناصعة",
+    shapeLabel: "الافتراضي الكامل",
+    tier: "studio",
+    paletteSwatches: ["#080D1A", "#11192C", "#F59E0B", "#FFFFFF"],
+    sectionOrder: [...DEFAULT_SECTION_ORDER],
+  },
   {
     id: "signature",
-    name: "هوية Blobs · الحبر والخوخ (الأساسي)",
+    name: "هوية Blobs · الحبر والخوخ",
     tagline: "أبيض نقي مع حبر #1D1C2B وخوخ دافئ #F7B986 وموجات عضوية وشخصيتي نا وني",
-    shapeLabel: "الهوية الأساسية",
+    shapeLabel: "هوية كلاسيكية",
     tier: "layout",
     paletteSwatches: ["#FFFFFF", "#1D1C2B", "#F7B986", "#FCEBD8"],
     sectionOrder: [...DEFAULT_SECTION_ORDER],
   },
-
-  // === 8 Flagship Full-App Studio Designs (transform entire app: palette, fonts, nav, cards, home) ===
   {
     id: "raycast",
     name: "رايكاست الداكن",
@@ -529,7 +539,7 @@ export function isStudioAppDesign(id: HomeDesignPresetId): id is StudioAppDesign
 }
 
 export function getHomeDesignPreset(id: HomeDesignPresetId): HomeDesignPresetMeta {
-  return HOME_DESIGN_PRESETS.find((p) => p.id === id) ?? HOME_DESIGN_PRESETS.find((p) => p.id === "signature") ?? HOME_DESIGN_PRESETS[0];
+  return HOME_DESIGN_PRESETS.find((p) => p.id === id) ?? HOME_DESIGN_PRESETS.find((p) => p.id === "nova") ?? HOME_DESIGN_PRESETS[0];
 }
 
 export interface AppWallpaperConfig {
@@ -565,7 +575,7 @@ export const FONT_SCALE_PRESETS: Array<{ value: number; label: string }> = [
 ];
 
 const CUSTOMIZATION_KEY = "nearfa-app-customization-v1";
-const HOME_V2_KEY = "nearfa-home-v2";
+const HOME_V3_KEY = "nearfa-home-v3";
 const WALLPAPER_KEY = "nearfa-app-wallpaper-v1";
 const CUSTOMIZATION_EVENT = "nearfa-app-customization-change";
 
@@ -575,7 +585,7 @@ const ALL_ITEM_IDS = new Set<HomeItemId>(HOME_ITEM_CATALOG.map((item) => item.id
 
 function cloneDefaultHomeLayout(): HomeLayoutConfig {
   return {
-    designId: "signature",
+    designId: "nova",
     useDesignPalette: true,
     sectionOrder: [...DEFAULT_SECTION_ORDER],
     groupItems: {
@@ -686,7 +696,7 @@ function normalizeHomeLayout(raw: unknown): HomeLayoutConfig {
     obj.designId as HomeDesignPresetId,
   )
     ? (obj.designId as HomeDesignPresetId)
-    : "signature";
+    : "nova";
 
   const useDesignPalette = obj.useDesignPalette !== false;
 
@@ -717,7 +727,7 @@ export function readCustomizationState(): AppCustomizationState {
 
   try {
     const raw = localStorage.getItem(CUSTOMIZATION_KEY);
-    const hasHomeV2 = Boolean(localStorage.getItem(HOME_V2_KEY));
+    const hasHomeV3 = Boolean(localStorage.getItem(HOME_V3_KEY));
     if (raw) {
       const parsed = JSON.parse(raw) as {
         fontScale?: unknown;
@@ -729,9 +739,9 @@ export function readCustomizationState(): AppCustomizationState {
       dim = clampDim(parsed.wallpaperDim);
       blur = Boolean(parsed.wallpaperBlur);
       const normalized = normalizeHomeLayout(parsed.homeLayout);
-      homeLayout = hasHomeV2
+      homeLayout = hasHomeV3
         ? normalized
-        : { ...normalized, designId: "signature" };
+        : { ...normalized, designId: "nova", useDesignPalette: true };
     }
   } catch {
     // ignore invalid JSON
@@ -773,11 +783,12 @@ export function applyCustomizationToDom(state?: AppCustomizationState) {
     delete document.documentElement.dataset.appDesign;
     delete document.documentElement.dataset.appDesignPalette;
   }
+  syncColorModeAttr();
 }
 
 function saveCustomizationCore(next: AppCustomizationState): { ok: boolean; error?: string } {
   try {
-    localStorage.setItem(HOME_V2_KEY, "1");
+    localStorage.setItem(HOME_V3_KEY, "1");
     localStorage.setItem(
       CUSTOMIZATION_KEY,
       JSON.stringify({

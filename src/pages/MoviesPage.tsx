@@ -92,9 +92,9 @@ export function MoviesPage() {
           </div>
         </header>
 
-        <section className="hero-card mt-6 rounded-3xl p-6 text-primary-foreground shadow-sm">
+        <section className="hero-card mt-6 rounded-3xl p-6 shadow-sm">
           <div className="flex items-start gap-3">
-            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary-foreground/15">
+            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[var(--h-muted)] text-[var(--h-fg)]">
               <ShieldCheck className="size-6" />
             </span>
             <div>
@@ -244,10 +244,10 @@ export function MoviesPage() {
       {lastClipId && (
         <Link
           to={`/movies/${lastClipId}`}
-          className="hero-card mt-4 flex items-center justify-between gap-3 rounded-2xl px-4 py-3 text-primary-foreground transition hover:opacity-95"
+          className="hero-card mt-4 flex items-center justify-between gap-3 rounded-2xl px-4 py-3 transition hover:opacity-95"
         >
           <div className="flex min-w-0 items-center gap-3">
-            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary-foreground/15">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[var(--h-muted)] text-[var(--h-fg)]">
               <Play className="size-4 fill-current" />
             </span>
             <p className="truncate text-sm font-bold">متابعة آخر مشهد شاهدته</p>

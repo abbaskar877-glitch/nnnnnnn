@@ -431,6 +431,38 @@ export function getSavedCustomTheme(): CustomThemeConfig {
   }
 }
 
+const DARK_THEMES = new Set<string>([
+  "royal-midnight",
+  "obsidian",
+  "antique-wood",
+  "deep-amethyst",
+  "night",
+  "midnight",
+  "forest",
+]);
+
+const DARK_STUDIO_DESIGNS = new Set<string>(["nova", "raycast", "linear", "spotify"]);
+
+export function syncColorModeAttr() {
+  if (typeof document === "undefined") return;
+  const el = document.documentElement;
+  const appDesign = el.dataset.appDesign;
+  const paletteActive = el.dataset.appDesignPalette === "true";
+
+  let isDark = false;
+  if (appDesign && paletteActive) {
+    isDark = DARK_STUDIO_DESIGNS.has(appDesign);
+  } else {
+    const theme = el.dataset.theme;
+    if (theme === "custom") {
+      isDark = relativeLuminance(getSavedCustomTheme().bg) < 0.25;
+    } else {
+      isDark = DARK_THEMES.has(theme ?? DEFAULT_THEME);
+    }
+  }
+  el.dataset.colorMode = isDark ? "dark" : "light";
+}
+
 export function applyTheme(theme: ThemeId, custom?: CustomThemeConfig) {
   document.documentElement.dataset.theme = theme;
   if (theme === "custom") {
@@ -438,6 +470,7 @@ export function applyTheme(theme: ThemeId, custom?: CustomThemeConfig) {
   } else {
     clearCustomVars();
   }
+  syncColorModeAttr();
 }
 
 export function getThemeDisplayName(theme: ThemeId): string {

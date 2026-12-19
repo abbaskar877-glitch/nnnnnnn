@@ -10,7 +10,7 @@ import {
   GraduationCap,
   Layers,
   Palette,
-  PhoneCall,
+  Sparkles,
   X,
 } from "lucide-react";
 import type { AuthUser } from "../lib/auth";
@@ -111,15 +111,15 @@ function buildTourSteps(isEnglish: boolean): TourStep[] {
     {
       id: "top-features",
       image: imgTarget,
-      sectionLabel: "٣ من ٦ · أقوى المميزات الذكية",
-      title: "مكالمات صوتية حيّة وعدسة ذكية لعالمك",
-      body: "أسفل قسم التمرين تجد بطاقة تفاعلية تستعرض لك أبرز مميزات التطبيق العملية التي تختصر عليك أشهر من التعلّم التقليدي.",
+      sectionLabel: "٣ من ٦ · مختبرات بصرية تفاعلية",
+      title: "تشريح ثلاثي الأبعاد وعدسة ذكية لعالمك",
+      body: "اكتشف أدوات تفاعلية تختصر عليك أشهر من الحفظ التقليدي من خلال الرؤية المباشرة والتفاعل البصري.",
       highlights: [
-        "مكالمة صوتية مباشرة للتدرّب على النطق والمحادثة بحرية",
-        "عدسة الكاميرا لتصوير أي شيء حولك وترجمته فوراً مع التشريح 3D",
+        "التشريح ثلاثي الأبعاد للعظام والعضلات والأعصاب بالنطق الطبي",
+        "عدسة الكاميرا لتصوير أي غرض أمامك واستخراج كلماته وجمله فوراً",
       ],
-      routeHint: { path: "/ni-na-call", label: "جرّب المكالمة الصوتية" },
-      icon: PhoneCall,
+      routeHint: { path: "/anatomy", label: "استكشف التشريح 3D" },
+      icon: Sparkles,
     },
     {
       id: "stories-vocab",

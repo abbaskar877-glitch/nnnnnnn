@@ -555,7 +555,11 @@ export function CustomizationSheet({
                           <span className="truncate text-xs font-bold text-foreground">
                             {preset.name}
                           </span>
-                          {(preset.id === "raycast" || preset.id === "stripe") ? (
+                          {preset.id === "nova" ? (
+                            <span className="shrink-0 font-display text-[10px] font-bold text-primary">
+                              افتراضي · جديد
+                            </span>
+                          ) : (preset.id === "raycast" || preset.id === "stripe") ? (
                             <span className="shrink-0 font-display text-[10px] font-bold text-primary">
                               جديد · {preset.brandHint?.replace("طابع ", "")}
                             </span>
@@ -1203,6 +1207,48 @@ function StudioDesignMiniMockup({
   swatches: [string, string, string, string];
 }) {
   const [canvas, surface, accent, ink] = swatches;
+
+  if (id === "nova") {
+    return (
+      <div
+        className="flex h-[84px] flex-col justify-between p-2"
+        style={{
+          backgroundColor: canvas,
+          backgroundImage: `radial-gradient(85% 45% at 60% 0%, rgba(148,163,184,0.18), transparent)`,
+        }}
+      >
+        {/* Top wave hero */}
+        <div
+          className="relative flex h-6 items-center justify-between overflow-hidden rounded-lg border px-1.5"
+          style={{ backgroundColor: surface, borderColor: "rgba(255,255,255,0.12)" }}
+        >
+          <span className="h-1.5 w-10 rounded-full bg-white/85" />
+          <span className="h-2.5 w-7 rounded-full bg-white" />
+        </div>
+        {/* 3-card row: Voice Call + Compact Orange Translator + AI Coach */}
+        <div className="grid grid-cols-[1fr_1.3fr_1fr] gap-1">
+          <div
+            className="h-4 rounded-md border"
+            style={{ backgroundColor: "#141F3A", borderColor: "rgba(129,140,248,0.3)" }}
+          />
+          <div
+            className="h-4 rounded-md"
+            style={{ background: `linear-gradient(135deg, ${accent}, #EA580C)` }}
+          />
+          <div
+            className="h-4 rounded-md border"
+            style={{ backgroundColor: "#102528", borderColor: "rgba(52,211,153,0.3)" }}
+          />
+        </div>
+        {/* Crisp white shelf cards */}
+        <div className="grid grid-cols-3 gap-1">
+          <span className="h-3 rounded-sm" style={{ backgroundColor: ink }} />
+          <span className="h-3 rounded-sm" style={{ backgroundColor: ink }} />
+          <span className="h-3 rounded-sm" style={{ backgroundColor: ink, opacity: 0.9 }} />
+        </div>
+      </div>
+    );
+  }
 
   if (id === "raycast") {
     return (

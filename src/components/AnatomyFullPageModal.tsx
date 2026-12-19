@@ -834,7 +834,7 @@ export function AnatomyFullPageModal({
         {/* SECTION 3: COMPLETE UNIVERSITY LECTURE & CLINICAL ATLAS */}
         <section className={cardCls}>
           <div className="flex items-center gap-2 border-b pb-3 border-current/10">
-            <GraduationCap className="size-5 text-amber-600" />
+            <GraduationCap className="size-5 text-amber-600 dark:text-amber-400" />
             <h2 className="text-base font-extrabold sm:text-lg">{uiLabels.clinicalAtlasTitle}</h2>
           </div>
 

@@ -1107,7 +1107,7 @@ export function SpeakingVideoPlayerPage() {
                   <p
                     className={cn(
                       "mt-1 font-bold",
-                      shadowMatchScore >= 45 ? "text-success" : "text-amber-600",
+                      shadowMatchScore >= 45 ? "text-success" : "text-amber-600 dark:text-amber-400",
                     )}
                   >
                     نسبة التطابق: {shadowMatchScore}%{" "}
@@ -1271,7 +1271,7 @@ export function SpeakingVideoPlayerPage() {
                   >
                     <span>{opt}</span>
                     {quizAnswered && isRight && (
-                      <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
+                      <CheckCircle2 className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                     )}
                     {quizAnswered && picked && !isRight && (
                       <XCircle className="size-4 shrink-0 text-red-500" />

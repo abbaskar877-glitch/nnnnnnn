@@ -81,6 +81,51 @@ export function BottomNav() {
 
   const designId = customization.homeLayout.designId;
 
+  // 0. NOVA HORIZON (Deep midnight-navy dock with crisp white active highlight)
+  if (designId === "nova") {
+    return (
+      <nav
+        aria-label="التنقل الرئيسي"
+        className="navbar fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#0A101F]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl shadow-[0_-10px_28px_-14px_rgba(0,0,0,0.85)]"
+      >
+        <ul className="mx-auto grid max-w-3xl grid-cols-5 px-2 py-1.5">
+          {NAV_ITEMS.map(({ id, to, label, match }) => {
+            const active = match(pathname);
+            return (
+              <li key={to}>
+                <Link
+                  to={to}
+                  onMouseEnter={() => prefetchRoute(to)}
+                  onTouchStart={() => prefetchRoute(to)}
+                  onFocus={() => prefetchRoute(to)}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "group relative flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-xl py-1 text-[10.5px] transition-all duration-150 active:scale-95",
+                    active
+                      ? "text-white"
+                      : "text-slate-400 hover:text-slate-200",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "grid size-7 place-items-center rounded-lg transition-all duration-150 group-active:scale-90",
+                      active ? "bg-white text-[#080D1A] shadow-[0_2px_10px_rgba(255,255,255,0.22)]" : "",
+                    )}
+                  >
+                    <NavIcon kind={id} active={active} />
+                  </span>
+                  <span className={cn("leading-none", active ? "font-extrabold text-white" : "font-medium")}>
+                    {label}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    );
+  }
+
   // A. RAYCAST PRO (Smoky obsidian command dock with coral glowing accent bar)
   if (designId === "raycast") {
     return (

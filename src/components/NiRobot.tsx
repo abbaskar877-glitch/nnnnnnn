@@ -126,7 +126,7 @@ function RenderVectorLayers({ layers, prefix }: { layers: VectorLayerShape[]; pr
  *   and custom vector overlays) render consistently across Front, Back, and 3D slices.
  * - Strictly ZERO <text> elements.
  */
-export function NiRobot({
+export const NiRobot = React.memo(function NiRobot({
   mood = "idle",
   size = 56,
   className,
@@ -1572,4 +1572,4 @@ export function NiRobot({
       </div>
     </div>
   );
-}
+});

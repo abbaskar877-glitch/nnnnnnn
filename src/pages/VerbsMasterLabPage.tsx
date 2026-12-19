@@ -768,7 +768,7 @@ export function VerbsMasterLabPage() {
                           <span className="text-sm font-bold text-foreground">— {drillVerb.ar}</span>
                         </div>
                       </div>
-                      <div className="text-left text-xs font-extrabold text-amber-600 tabular-nums">
+                      <div className="text-left text-xs font-extrabold text-amber-600 dark:text-amber-400 tabular-nums">
                         سلسلة: {drillStreak}
                       </div>
                     </div>
@@ -1126,7 +1126,7 @@ export function VerbsMasterLabPage() {
                               onClick={() => speak(pair.rightEx, lang, 0.9)}
                               className="rounded-xl border border-border bg-card p-3 text-right transition hover:border-primary"
                             >
-                              <p className="text-[11px] font-bold text-emerald-600">{pair.rightTitle}</p>
+                              <p className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">{pair.rightTitle}</p>
                               <p
                                 dir={targetDir}
                                 className={cn(
@@ -1291,7 +1291,7 @@ export function VerbsMasterLabPage() {
                             targetDir === "rtl" ? "text-right" : "text-left",
                           )}
                         >
-                          <span className="mx-1.5 font-extrabold text-emerald-600">+</span>
+                          <span className="mx-1.5 font-extrabold text-emerald-600 dark:text-emerald-400">+</span>
                           {t.affirmative}
                         </button>
                         <button
@@ -1302,7 +1302,7 @@ export function VerbsMasterLabPage() {
                             targetDir === "rtl" ? "text-right" : "text-left",
                           )}
                         >
-                          <span className="mx-1.5 font-extrabold text-rose-600">−</span>
+                          <span className="mx-1.5 font-extrabold text-rose-600 dark:text-rose-400">−</span>
                           {t.negative}
                         </button>
                         <button
@@ -1356,7 +1356,7 @@ export function VerbsMasterLabPage() {
                   <section className="surface space-y-3 rounded-2xl p-4">
                     <div className="flex items-center justify-between text-xs text-muted-foreground">
                       <span>اختر التركيب الفعلي المناسب:</span>
-                      <span className="font-extrabold text-emerald-600 tabular-nums">نقاطك: {pvScore}</span>
+                      <span className="font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">نقاطك: {pvScore}</span>
                     </div>
                     <p
                       dir={targetDir}

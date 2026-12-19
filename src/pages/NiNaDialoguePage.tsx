@@ -1,11 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
+  ArrowRight,
   BookMarked,
   CheckCheck,
   ChevronRight,
   Keyboard,
   Loader2,
+  Lock,
   MessageSquareText,
   Mic,
   MicOff,
@@ -290,7 +292,38 @@ function inferLiveMoodsFromChunk(
   return null;
 }
 
+const COMING_SOON_LOCKED = true;
+
 export function NiNaDialoguePage() {
+  if (COMING_SOON_LOCKED) {
+    return (
+      <main className="mx-auto flex min-h-[82vh] max-w-md flex-col items-center justify-center px-5 py-10 text-center">
+        <div className="surface w-full rounded-3xl border border-border/80 p-7 shadow-sm">
+          <div className="mx-auto grid size-16 place-items-center rounded-2xl bg-muted text-muted-foreground">
+            <Lock className="size-7" />
+          </div>
+          <span className="mt-4 inline-block rounded-full border border-border bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">
+            قريباً
+          </span>
+          <h1 className="mt-3 text-xl font-bold text-foreground">المكالمة الصوتية مع Ni و NA</h1>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            هذا القسم قيد التطوير والتحسين وسيتوفر قريباً.
+          </p>
+          <Link
+            to="/"
+            className="mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-2xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition active:scale-[0.98]"
+          >
+            <ArrowRight className="size-4" />
+            <span>العودة إلى الرئيسية</span>
+          </Link>
+        </div>
+      </main>
+    );
+  }
+  return <NiNaDialogueInner />;
+}
+
+function NiNaDialogueInner() {
   const [prefs] = usePrefs();
   const lang = prefs.active || "en";
   const langInfo = getLangInfo(lang);

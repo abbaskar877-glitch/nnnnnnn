@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where([data-color-mode="dark"], [data-color-mode="dark"] *));
 
 @theme inline {
   --font-sans: "IBM Plex Sans Arabic", "Plus Jakarta Sans", system-ui, sans-serif;
@@ -1305,11 +1306,141 @@
   --reading-ring: #E7E6F5;
 }
 
+:root[data-theme="night"] {
+  --background: #0D0D0D;
+  --foreground: #FAFAFA;
+  --card: #181818;
+  --card-foreground: #FAFAFA;
+  --popover: #1E1E1E;
+  --popover-foreground: #FAFAFA;
+  --primary: #FAFAFA;
+  --primary-foreground: #121212;
+  --secondary: #242424;
+  --secondary-foreground: #F4F4F5;
+  --muted: #1E1E1E;
+  --muted-foreground: #A1A1AA;
+  --accent: #27272A;
+  --accent-foreground: #FAFAFA;
+  --border: rgba(255, 255, 255, 0.12);
+  --input: rgba(255, 255, 255, 0.18);
+  --ring: #FAFAFA;
+  --bar: #FAFAFA;
+  --success: #4ADE80;
+  --success-foreground: #052E16;
+  --destructive: #F87171;
+  --destructive-foreground: #2A0909;
+  --reward: #FBBF24;
+  --reward-foreground: #1C1302;
+
+  --s-bg: #181818;
+  --s-fg: #FAFAFA;
+  --s-muted-fg: #A1A1AA;
+  --s-muted: #121212;
+  --s-secondary: #242424;
+  --s-border: rgba(255, 255, 255, 0.12);
+  --s-primary: #FAFAFA;
+  --s-primary-fg: #121212;
+  --s-success: #4ADE80;
+
+  --h-bg: linear-gradient(160deg, #242424, #141414);
+  --h-fg: #FAFAFA;
+  --h-muted-fg: #A1A1AA;
+  --h-muted: rgba(255, 255, 255, 0.08);
+  --h-border: rgba(255, 255, 255, 0.14);
+  --h-primary: #FAFAFA;
+  --h-primary-fg: #121212;
+  --h-bar: #FAFAFA;
+  --h-shadow: 0 24px 44px -26px rgba(0, 0, 0, 0.9);
+
+  --n-bg: rgba(14, 14, 14, 0.96);
+  --n-fg: #FAFAFA;
+  --n-muted-fg: #8F8F8F;
+  --n-primary: #FAFAFA;
+  --n-primary-fg: #121212;
+  --n-border: rgba(255, 255, 255, 0.11);
+
+  --reading-bg: #FFFFFF;
+  --reading-fg: #141414;
+  --reading-ring: #1E1E1E;
+}
+
 /* ============================================================================
-   8 FLAGSHIP STUDIO FULL-APP DESIGN SYSTEMS
+   9 FLAGSHIP STUDIO FULL-APP DESIGN SYSTEMS
    Each system transforms typography, radius, surface physics, elevation,
    navigation chrome, and (when data-app-design-palette="true") full palette.
    ============================================================================ */
+
+/* 0. NOVA HORIZON (Midnight Navy Glass + Sweeping Silver Wave + Amber Accent) */
+:root[data-app-design="nova"] {
+  --font-sans: "IBM Plex Sans Arabic", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: "Alexandria", "Plus Jakarta Sans", "IBM Plex Sans Arabic", sans-serif;
+  --radius: 1.125rem;
+  --press-scale: 0.97;
+}
+:root[data-app-design="nova"][data-app-design-palette="true"] {
+  --background: #080D1A;
+  --foreground: #F8FAFC;
+  --card: #101829;
+  --card-foreground: #F8FAFC;
+  --popover: #111A2E;
+  --popover-foreground: #F8FAFC;
+  --primary: #F59E0B;
+  --primary-foreground: #090E1A;
+  --secondary: #152038;
+  --secondary-foreground: #E2E8F0;
+  --muted: #121B30;
+  --muted-foreground: #94A3B8;
+  --accent: #1B2845;
+  --accent-foreground: #F8FAFC;
+  --border: rgba(255, 255, 255, 0.095);
+  --input: rgba(255, 255, 255, 0.14);
+  --ring: #F59E0B;
+  --bar: #F59E0B;
+  --success: #34D399;
+  --success-foreground: #052218;
+  --destructive: #EF4444;
+  --destructive-foreground: #FFFFFF;
+  --reward: #FBBF24;
+  --reward-foreground: #1C1302;
+
+  --s-bg: linear-gradient(180deg, rgba(19, 28, 46, 0.96) 0%, rgba(13, 20, 36, 0.98) 100%);
+  --s-card: #1B2846;
+  --s-fg: #F8FAFC;
+  --s-muted-fg: #94A3B8;
+  --s-muted: #0D1526;
+  --s-secondary: #18233B;
+  --s-border: rgba(255, 255, 255, 0.095);
+  --s-primary: #F59E0B;
+  --s-primary-fg: #090E1A;
+  --s-success: #34D399;
+
+  --h-bg: linear-gradient(155deg, #16213A 0%, #0D1424 100%);
+  --h-fg: #F8FAFC;
+  --h-muted-fg: #94A3B8;
+  --h-muted: rgba(255, 255, 255, 0.06);
+  --h-border: rgba(255, 255, 255, 0.12);
+  --h-primary: #FFFFFF;
+  --h-primary-fg: #080D1A;
+  --h-bar: #F59E0B;
+  --h-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 22px 46px -22px rgba(2, 6, 18, 0.92);
+
+  --n-bg: rgba(9, 14, 26, 0.94);
+  --n-fg: #F8FAFC;
+  --n-muted-fg: #64748B;
+  --n-primary: #FFFFFF;
+  --n-primary-fg: #080D1A;
+  --n-border: rgba(255, 255, 255, 0.085);
+
+  --reading-bg: #FFFFFF;
+  --reading-fg: #090E1A;
+  --reading-ring: #F59E0B;
+
+  --seg-track: #11192C;
+  --seg-active-bg: #1B2742;
+  --seg-active-fg: #F8FAFC;
+  --seg-muted-fg: #94A3B8;
+  --list-divider: rgba(255, 255, 255, 0.075);
+}
 
 /* A. RAYCAST PRO (Obsidian Glass Command Studio + Electric Coral Accent) */
 :root[data-app-design="raycast"] {
@@ -1345,9 +1476,10 @@
   --reward-foreground: #1C1302;
 
   --s-bg: linear-gradient(180deg, rgba(24, 24, 29, 0.94) 0%, rgba(16, 16, 20, 0.98) 100%);
+  --s-card: #1E1E26;
   --s-fg: #FAFAFA;
   --s-muted-fg: #A1A1AA;
-  --s-muted: #16161B;
+  --s-muted: #121217;
   --s-secondary: #1E1E25;
   --s-border: rgba(255, 255, 255, 0.085);
   --s-primary: #FF6363;
@@ -1841,6 +1973,12 @@
   * {
     border-color: var(--border);
   }
+  :root[data-color-mode="dark"] {
+    color-scheme: dark;
+  }
+  :root[data-color-mode="light"] {
+    color-scheme: light;
+  }
   html {
     background-color: var(--color-background);
   }
@@ -1849,6 +1987,15 @@
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+  }
+  input,
+  select,
+  textarea {
+    color: var(--foreground);
+  }
+  option {
+    background-color: var(--popover);
+    color: var(--popover-foreground);
   }
   :root[data-has-wallpaper="true"] body {
     background-color: transparent;
@@ -1859,22 +2006,22 @@
   font-family: var(--font-display);
 }
 
-:root[data-theme="blobs-ink"] body {
+:root[data-theme="blobs-ink"]:not([data-app-design-palette="true"]) body {
   background-color: #FFFFFF;
   background-image: none;
 }
 
-:root[data-theme="blobs-ink"] .surface {
+:root[data-theme="blobs-ink"]:not([data-app-design-palette="true"]) .surface {
   border: 1.5px solid #1D1C2B;
   box-shadow: none;
 }
 
-:root[data-theme="royal-midnight"] body {
+:root[data-theme="royal-midnight"]:not([data-app-design-palette="true"]) body {
   background-image: radial-gradient(85% 36% at 50% 0%, rgba(52, 92, 182, 0.13), transparent 72%);
   background-repeat: no-repeat;
 }
 
-:root[data-theme="royal-midnight"] .surface {
+:root[data-theme="royal-midnight"]:not([data-app-design-palette="true"]) .surface {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
@@ -1884,9 +2031,9 @@
   color: var(--s-fg);
   --background: var(--s-muted);
   --foreground: var(--s-fg);
-  --card: var(--s-bg);
+  --card: var(--s-card, var(--s-bg));
   --card-foreground: var(--s-fg);
-  --popover: var(--s-bg);
+  --popover: var(--s-card, var(--s-bg));
   --popover-foreground: var(--s-fg);
   --muted-foreground: var(--s-muted-fg);
   --muted: var(--s-muted);
@@ -2017,6 +2164,17 @@
 }
 :root[data-app-design="stripe"] .surface {
   box-shadow: 0 1px 2px rgba(10, 37, 64, 0.04), 0 8px 20px -12px rgba(10, 37, 64, 0.12);
+}
+
+/* Nova Horizon: midnight-navy ambient glow & subtle crisp glass elevation */
+:root[data-app-design="nova"][data-app-design-palette="true"] body {
+  background-image:
+    radial-gradient(68% 28% at 50% 0%, rgba(56, 189, 248, 0.08), transparent 72%),
+    radial-gradient(50% 24% at 85% 4%, rgba(245, 158, 11, 0.065), transparent 75%);
+  background-repeat: no-repeat;
+}
+:root[data-app-design="nova"] .surface {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.065), 0 10px 26px -18px rgba(2, 6, 18, 0.88);
 }
 
 /* ============================================================================
@@ -2554,3 +2712,79 @@ a.surface:active,
     border-radius: 1.75rem;
   }
 }
+
+/* Living Wavy Borders for Nova Horizon Hero & Daily Training Cards */
+@keyframes nova-wave-rim-hero {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -600;
+  }
+}
+
+@keyframes nova-wave-rim-tile {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -320;
+  }
+}
+
+.nova-wave-rim-hero {
+  animation: nova-wave-rim-hero 6.5s linear infinite;
+}
+
+.nova-wave-rim-tile {
+  animation: nova-wave-rim-tile 5.2s linear infinite;
+}
+
+.nova-wave-rim-tile-alt {
+  animation: nova-wave-rim-tile 5.2s linear infinite reverse;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-wave-rim-hero,
+  .nova-wave-rim-tile,
+  .nova-wave-rim-tile-alt,
+  .path-buddy-float,
+  .path-buddy-hop {
+    animation: none !important;
+  }
+}
+
+/* Calm breathing float & gentle tap hop for the Path Box mascot */
+@keyframes path-buddy-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -3.5px, 0);
+  }
+}
+
+@keyframes path-buddy-hop {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  42% {
+    transform: translate3d(0, -8px, 0) scale(1.06, 0.96);
+  }
+  75% {
+    transform: translate3d(0, 1px, 0) scale(0.98, 1.03);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.path-buddy-float {
+  animation: path-buddy-float 4.2s ease-in-out infinite;
+}
+
+.path-buddy-hop {
+  animation: path-buddy-hop 400ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+

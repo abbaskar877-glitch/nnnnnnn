@@ -87,10 +87,8 @@ const SHORTCUT_OPTIONS: Array<{ label: string; href: string }> = [
   { label: "الاستماع", href: "/listening" },
   { label: "القواعد", href: "/grammar" },
   { label: "المراجعة", href: "/review" },
-  { label: "المحادثة الذكية", href: "/ai-coach" },
   { label: "التخصصات", href: "/specialties" },
   { label: "المناهج العربية (22 دولة)", href: "/school" },
-  { label: "الترجمة", href: "/translate" },
 ];
 
 export function Goals({

@@ -24,6 +24,7 @@ import {
   Zap,
 } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 import { useAuth } from "../lib/auth";
 import { NiBrain, type NiBrainSnapshot } from "../lib/niBrain";
 import {
@@ -165,6 +166,7 @@ interface DustPuff {
 const NI_HOME_SIZE = 44;
 const NI_HOME_H = Math.round((NI_HOME_SIZE * 440) / 380); // ~51px
 const NI_FEET_OFFSET_Y = Math.round((NI_HOME_H * 400) / 440); // ~46px
+const NI_CHAT_COMING_SOON = true;
 
 const AI_MODES: Array<{
   id: NiAssistantMode;
@@ -311,6 +313,8 @@ export function NiCompanion() {
 
   const actorRef = useRef<HTMLDivElement | null>(null);
   const naActorRef = useRef<HTMLDivElement | null>(null);
+  const ni3dRef = useRef<HTMLDivElement | null>(null);
+  const na3dRef = useRef<HTMLDivElement | null>(null);
   const brainRef = useRef<NiBrain | null>(null);
   const naBrainRef = useRef<NiBrain | null>(null);
   const duoRef = useRef<NiNaDuoDirector | null>(null);
@@ -486,6 +490,10 @@ export function NiCompanion() {
 
   useEffect(() => {
     return subscribeNiOpen((mode, persona) => {
+      if (NI_CHAT_COMING_SOON) {
+        toast.info("المحادثة مع نا وني ستتوفر قريباً");
+        return;
+      }
       if (mode) setActiveMode(mode);
       if (persona) {
         setActivePersona(persona);
@@ -833,8 +841,8 @@ export function NiCompanion() {
       lockedUntil: number;
     }
 
-    const startX = Math.max(52, Math.min(vw() - 125, vw() * 0.22));
-    const startY = Math.max(minYBound(), Math.min(maxYBound(), vh() * 0.78));
+    const startX = Math.max(52, Math.min(vw() - 125, vw() * 0.24));
+    const startY = Math.max(minYBound(), Math.min(maxYBound(), vh() * 0.62));
 
     const niPos: ActorPhys = {
       x: startX,
@@ -1753,8 +1761,12 @@ export function NiCompanion() {
         const ty = (niPos.y - NI_HOME_H / 2 - niPos.jumpZ + niFloat).toFixed(1);
         const scX = (niPos.sx * niPos.zDepth).toFixed(3);
         const scY = (niPos.sy * niPos.zDepth).toFixed(3);
-        el.style.transform = `translate3d(${tx}px, ${ty}px, 0) perspective(660px) rotateY(${(niPos.turnY + niSculptSway).toFixed(1)}deg) rotate(${niPos.tilt.toFixed(1)}deg) scale(${scX}, ${scY})`;
+        el.style.transform = `translate3d(${tx}px, ${ty}px, 0) rotate(${niPos.tilt.toFixed(1)}deg) scale(${scX}, ${scY})`;
         el.style.opacity = niPos.zDepth < 0.78 ? "0.92" : "1";
+      }
+      const el3d = ni3dRef.current;
+      if (el3d) {
+        el3d.style.transform = `perspective(660px) rotateY(${(niPos.turnY + niSculptSway).toFixed(1)}deg)`;
       }
       const naEl = naActorRef.current;
       if (naEl) {
@@ -1762,13 +1774,18 @@ export function NiCompanion() {
         const ty = (naPos.y - NI_HOME_H / 2 - naPos.jumpZ + naFloat).toFixed(1);
         const scX = (naPos.sx * naPos.zDepth).toFixed(3);
         const scY = (naPos.sy * naPos.zDepth).toFixed(3);
-        naEl.style.transform = `translate3d(${tx}px, ${ty}px, 0) perspective(660px) rotateY(${(naPos.turnY + naSculptSway).toFixed(1)}deg) rotate(${naPos.tilt.toFixed(1)}deg) scale(${scX}, ${scY})`;
+        naEl.style.transform = `translate3d(${tx}px, ${ty}px, 0) rotate(${naPos.tilt.toFixed(1)}deg) scale(${scX}, ${scY})`;
         naEl.style.opacity = naPos.zDepth < 0.78 ? "0.92" : "1";
+      }
+      const naEl3d = na3dRef.current;
+      if (naEl3d) {
+        naEl3d.style.transform = `perspective(660px) rotateY(${(naPos.turnY + naSculptSway).toFixed(1)}deg)`;
       }
     };
 
     const tick = (now: number) => {
       rafId = requestAnimationFrame(tick);
+      if (document.hidden) return;
       const dt = Math.min((now - lastTs) / 1000, 0.045);
       lastTs = now;
 
@@ -1779,7 +1796,7 @@ export function NiCompanion() {
       stepActor(niPos, "ni", dt, now);
       stepActor(naPos, "na", dt, now);
 
-      if (now - lastLookSyncTs > 85) {
+      if (now - lastLookSyncTs > 360) {
         lastLookSyncTs = now;
         const focusPointer = now - pointerPos.activeAt < 3500;
         const niTargetX = focusPointer ? pointerPos.x : naPos.x;
@@ -1787,14 +1804,21 @@ export function NiCompanion() {
         const naTargetX = focusPointer ? pointerPos.x : niPos.x;
         const naTargetY = focusPointer ? pointerPos.y : niPos.y;
 
-        setNiLook({
-          x: Math.max(-1, Math.min(1, (niTargetX - niPos.x) / 180)),
-          y: Math.max(-1, Math.min(1, (niTargetY - niPos.y) / 180)),
-        });
-        setNaLook({
-          x: Math.max(-1, Math.min(1, (naTargetX - naPos.x) / 180)),
-          y: Math.max(-1, Math.min(1, (naTargetY - naPos.y) / 180)),
-        });
+        const nextNiX = Math.max(-1, Math.min(1, (niTargetX - niPos.x) / 180));
+        const nextNiY = Math.max(-1, Math.min(1, (niTargetY - niPos.y) / 180));
+        const nextNaX = Math.max(-1, Math.min(1, (naTargetX - naPos.x) / 180));
+        const nextNaY = Math.max(-1, Math.min(1, (naTargetY - naPos.y) / 180));
+
+        setNiLook((prev) =>
+          Math.abs(nextNiX - prev.x) > 0.16 || Math.abs(nextNiY - prev.y) > 0.16
+            ? { x: Number(nextNiX.toFixed(2)), y: Number(nextNiY.toFixed(2)) }
+            : prev,
+        );
+        setNaLook((prev) =>
+          Math.abs(nextNaX - prev.x) > 0.16 || Math.abs(nextNaY - prev.y) > 0.16
+            ? { x: Number(nextNaX.toFixed(2)), y: Number(nextNaY.toFixed(2)) }
+            : prev,
+        );
       }
 
       applyTransform(now);
@@ -1855,6 +1879,10 @@ export function NiCompanion() {
   };
 
   const handleOpenPanel = (persona?: NiPersona) => {
+    if (NI_CHAT_COMING_SOON) {
+      toast.info("المحادثة مع نا وني ستتوفر قريباً");
+      return;
+    }
     if (persona) {
       setActivePersona(persona);
       writeNiPersona(persona);
@@ -2230,7 +2258,7 @@ export function NiCompanion() {
       {!isHidden && !isOpen && isHome && (
         <div
           aria-hidden="false"
-          className="pointer-events-none fixed inset-0 z-30 overflow-hidden"
+          className="pointer-events-none fixed inset-0 z-[35]"
         >
           {/* NI Companion — Tap for fun stunt, Double-tap for chat, Drag & Throw for bounce physics */}
           <div
@@ -2239,17 +2267,19 @@ export function NiCompanion() {
             onPointerMove={onHomePointerMove}
             onPointerUp={onHomePointerUp}
             onPointerCancel={onHomePointerUp}
-            style={{ width: NI_HOME_SIZE, height: NI_HOME_H, transformStyle: "preserve-3d" }}
+            style={{ width: NI_HOME_SIZE, height: NI_HOME_H }}
             className="pointer-events-auto fixed left-0 top-0 cursor-grab select-none touch-none will-change-transform active:cursor-grabbing"
           >
-            <NiRobot
-              character="ni"
-              mood={mood}
-              size={NI_HOME_SIZE}
-              external3d
-              lookX={niLook.x}
-              lookY={niLook.y}
-            />
+            <div ref={ni3dRef} style={{ width: NI_HOME_SIZE, height: NI_HOME_H, transformStyle: "preserve-3d" }}>
+              <NiRobot
+                character="ni"
+                mood={mood}
+                size={NI_HOME_SIZE}
+                external3d
+                lookX={niLook.x}
+                lookY={niLook.y}
+              />
+            </div>
           </div>
 
           {/* NA Companion — Tap for fun stunt, Double-tap for chat, Drag & Throw for bounce physics */}
@@ -2259,17 +2289,19 @@ export function NiCompanion() {
             onPointerMove={onHomePointerMove}
             onPointerUp={onHomePointerUp}
             onPointerCancel={onHomePointerUp}
-            style={{ width: NI_HOME_SIZE, height: NI_HOME_H, transformStyle: "preserve-3d" }}
+            style={{ width: NI_HOME_SIZE, height: NI_HOME_H }}
             className="pointer-events-auto fixed left-0 top-0 cursor-grab select-none touch-none will-change-transform active:cursor-grabbing"
           >
-            <NiRobot
-              character="na"
-              mood={naMood}
-              size={NI_HOME_SIZE}
-              external3d
-              lookX={naLook.x}
-              lookY={naLook.y}
-            />
+            <div ref={na3dRef} style={{ width: NI_HOME_SIZE, height: NI_HOME_H, transformStyle: "preserve-3d" }}>
+              <NiRobot
+                character="na"
+                mood={naMood}
+                size={NI_HOME_SIZE}
+                external3d
+                lookX={naLook.x}
+                lookY={naLook.y}
+              />
+            </div>
           </div>
         </div>
       )}

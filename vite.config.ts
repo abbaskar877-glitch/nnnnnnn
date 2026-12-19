@@ -133,7 +133,7 @@ export default defineConfig(() => {
           ],
         },
         devOptions: {
-          enabled: true,
+          enabled: false,
           type: 'module',
         },
       }),
@@ -163,11 +163,16 @@ export default defineConfig(() => {
     },
     server: {
       allowedHosts: true as const,
-      // HMR is disabled in AI Studio via DISABLE_HMR env var.
-      // Do not modify—file watching is disabled to prevent flickering during agent edits.
-      hmr: process.env.DISABLE_HMR !== 'true',
-      // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
-      watch: process.env.DISABLE_HMR === 'true' ? null : {},
+      // HMR is disabled in AI Studio via DISABLE_HMR or CONTROL_PLANE_PORT env var.
+      // Do not modify—file watching is disabled to prevent flickering and startup lag.
+      hmr:
+        process.env.DISABLE_HMR === 'true' || Boolean(process.env.CONTROL_PLANE_PORT)
+          ? false
+          : true,
+      watch:
+        process.env.DISABLE_HMR === 'true' || Boolean(process.env.CONTROL_PLANE_PORT)
+          ? null
+          : {},
     },
     build: {
       chunkSizeWarningLimit: 3500,

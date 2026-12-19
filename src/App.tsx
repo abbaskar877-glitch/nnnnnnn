@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Toaster, toast } from "sonner";
@@ -11,6 +11,7 @@ import { getTodayDateKey, recordUserVisit, startUsageTimeTracking } from "./lib/
 import { AuthProvider, useAuth } from "./lib/auth";
 import { PROGRESS_RESTORED_EVENT, startAutoCloudSync } from "./lib/cloudSync";
 import { useCustomization } from "./lib/customization";
+import { lazyWithRetry } from "./lib/lazyRetry";
 import { useLivePresenceTracker } from "./lib/locationPresence";
 import { usePrefs } from "./lib/prefs";
 import {
@@ -25,21 +26,21 @@ import { useTheme } from "./lib/themes";
 import { HomePage } from "./pages/HomePage";
 
 // Heavy overlays & companion are strictly lazy-loaded so first paint is ultra-fast!
-const LazyMandatoryAuthScreen = lazy(() =>
+const LazyMandatoryAuthScreen = lazyWithRetry(() =>
   import("./components/MandatoryAuthScreen").then((m) => ({ default: m.MandatoryAuthScreen })),
 );
-const LazyFirstTimeOnboarding = lazy(() =>
+const LazyFirstTimeOnboarding = lazyWithRetry(() =>
   import("./components/FirstTimeOnboarding").then((m) => ({ default: m.FirstTimeOnboarding })),
 );
-const LazyAppGuidedTour = lazy(() =>
+const LazyAppGuidedTour = lazyWithRetry(() =>
   import("./components/AppGuidedTour").then((m) => ({ default: m.AppGuidedTour })),
 );
-const LazyLocationPermissionPrompt = lazy(() =>
+const LazyLocationPermissionPrompt = lazyWithRetry(() =>
   import("./components/LocationPermissionPrompt").then((m) => ({
     default: m.LocationPermissionPrompt,
   })),
 );
-const LazyNiCompanion = lazy(() =>
+const LazyNiCompanion = lazyWithRetry(() =>
   import("./components/NiCompanion").then((m) => ({ default: m.NiCompanion })),
 );
 
